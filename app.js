@@ -123,7 +123,7 @@
     const filtered = entries.filter(item => {
       const meta = visualFor(item);
       const title = meta.title || item.title || item.key;
-      return (title + " " + item.key + " " + item.target + " " + (meta.category || "") + " " + (meta.collection || ""))
+      return (title + " " + item.key + " " + item.target + " " + (meta.category || "") + " " + (meta.collection || "") + " " + (meta.description || ""))
         .toLocaleLowerCase("pt-BR").includes(term);
     }).sort((a, b) => {
       const af = visualFor(a).featured ? 1 : 0;
@@ -131,46 +131,49 @@
       return bf - af || (visualFor(a).title || a.title || a.key).localeCompare(
         visualFor(b).title || b.title || b.key, "pt-BR", { sensitivity: "base" });
     });
-
     catalog.innerHTML = "";
     if (!filtered.length) {
       const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = entries.length ? "Nenhum desenho corresponde à busca." : "O mapa do cPanel não retornou links.";
+      empty.className = "empty-state";
+      empty.innerHTML = "<div class='empty-icon'>▶</div><h3>" +
+        (entries.length ? "Nenhum desenho encontrado" : "Sua biblioteca está pronta") +
+        "</h3><p>" + (entries.length ? "Tente outro termo de busca." : "O mapa do cPanel ainda não retornou desenhos.") + "</p>";
       catalog.appendChild(empty);
-      return;
+    } else {
+      const fragment = document.createDocumentFragment();
+      filtered.forEach(item => {
+        const meta = visualFor(item);
+        const title = meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+        const card = document.createElement("article");
+        card.className = "video-card" + (meta.featured ? " is-featured" : "");
+        const poster = document.createElement("div");
+        poster.className = "poster";
+        if (meta.poster) {
+          const img = document.createElement("img");
+          img.src = meta.poster; img.alt = title; img.loading = "lazy";
+          img.onerror = () => { img.remove(); };
+          poster.appendChild(img);
+        } else {
+          const fallback = document.createElement("span");
+          fallback.className = "poster-fallback"; fallback.textContent = "▶";
+          poster.appendChild(fallback);
+        }
+        const overlay = document.createElement("div");
+        overlay.className = "play-overlay";
+        const play = document.createElement("span"); play.textContent = "▶";
+        overlay.appendChild(play); poster.appendChild(overlay);
+        const info = document.createElement("div"); info.className = "video-meta";
+        const heading = document.createElement("h3"); heading.textContent = title;
+        const detail = document.createElement("p");
+        detail.textContent = [meta.category, meta.collection].filter(Boolean).join(" · ") || "Desenho";
+        info.append(heading, detail);
+        card.append(poster, info);
+        card.addEventListener("click", () => playVideo({ ...item, title }));
+        if (meta.fanart) card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" + String(meta.fanart).replace(/['"\\]/g,"") + "')";
+        fragment.appendChild(card);
+      });
+      catalog.appendChild(fragment);
     }
-
-    const fragment = document.createDocumentFragment();
-    filtered.forEach(item => {
-      const meta = visualFor(item);
-      const title = meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
-      const card = document.createElement("article");
-      card.className = "item visual-item" + (meta.featured ? " is-featured" : "");
-      const poster = meta.poster
-        ? safeImage(meta.poster, title, "item-poster")
-        : '<span class="item-icon">▶</span>';
-      const info = document.createElement("div");
-      info.className = "item-info";
-      const name = document.createElement("strong");
-      name.textContent = title;
-      const detail = document.createElement("small");
-      detail.textContent = [meta.category, meta.collection, meta.description].filter(Boolean).join(" · ") || "Abrir pelo Worker LUMITUBE";
-      info.append(name, detail);
-      const button = document.createElement("button");
-      button.className = "play";
-      button.type = "button";
-      button.textContent = "ASSISTIR";
-      button.addEventListener("click", () => playVideo({ ...item, title }));
-      card.innerHTML = poster;
-      card.append(info, button);
-      if (meta.fanart) {
-        card.style.setProperty("--item-fanart", 'url("' + String(meta.fanart).replace(/["\\\\]/g, "") + '")');
-        card.classList.add("has-fanart");
-      }
-      fragment.appendChild(card);
-    });
-    catalog.appendChild(fragment);
     const count = document.getElementById("catalogCount");
     if (count) count.textContent = filtered.length + (filtered.length === 1 ? " desenho" : " desenhos");
   }
