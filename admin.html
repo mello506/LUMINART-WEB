@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
   <link rel="stylesheet" href="./admin.css?v=20261231-local-upload-2">
-  <script src="./admin.js?v=20261231-individual-maps-3" defer></script>
+  <script src="./admin.js?v=20261231-series-catalog-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -30,6 +30,16 @@
         <p class="help">Destino: repositório mello506/LUMINART-WEB, arquivo catalogo_visual.json.</p>
       </div>
       <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishVisual">Publicar catálogo visual no GitHub</button></div>
+    </section>
+    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO GITHUB</p><h2>Catálogo automático de séries</h2><p>Publique os dois produtos gerados pelo B-SRS. O LUMINART-WEB passa a montar as séries e seus episódios automaticamente, sem cadastro manual.</p></div></div>
+      <div class="file-upload">
+        <label class="file-label">catalogo_visual_series.json<input id="fileVisualSeries" type="file" accept=".json,application/json"></label>
+        <p class="help">Metadados e apresentação das séries — versão 2.</p>
+        <label class="file-label">catalog_series.json<input id="fileCatalogSeries" type="file" accept=".json,application/json"></label>
+        <p class="help">Relação das séries, temporadas, episódios e links fantasia.</p>
+      </div>
+      <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishSeriesCatalog">Publicar catálogos de séries no GitHub</button></div>
     </section>
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO CPANEL</p><h2>Mapas de reprodução</h2><p>Selecione os cinco mapas cumulativos gerados localmente. Cada arquivo será enviado com seu nome oficial.</p></div></div>
