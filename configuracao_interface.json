@@ -1,7 +1,8 @@
 {
   "version": 1,
   "featured": [
-    "series:SRS_000000001"
+    "series:SRS_000000001",
+    "desenhos:DSH_000000001"
   ],
   "collections": [
     {
