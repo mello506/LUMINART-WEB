@@ -821,7 +821,7 @@
   loadVisualDraft();
   if (ADMIN_MODE) {
     $("visualAdminOpen").hidden = false;
-    $("visualAdminOpen").addEventListener("click", openVisualAdmin);
+    $("visualAdminOpen").addEventListener("click", () => { location.href = "./admin.html"; });
     $("visualItemSelect").addEventListener("change", loadVisualEditor);
     $("visualSaveItem").addEventListener("click", saveVisualEditor);
     $("publishVisualCatalog").addEventListener("click", publishVisualCatalog);
