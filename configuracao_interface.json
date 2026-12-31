@@ -1,5 +1,16 @@
 {
   "version": 1,
-  "featured": [],
-  "collections": []
+  "featured": [
+    "series:SRS_000000001"
+  ],
+  "collections": [
+    {
+      "id": "COL_JOHN-WICK",
+      "name": "John Wick",
+      "description": "",
+      "items": [
+        "series:SRS_000000001"
+      ]
+    }
+  ]
 }
