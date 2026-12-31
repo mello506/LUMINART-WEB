@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const MAP_URL = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/index.php?mapa=mapa_links_desenhos.json";
+  const MAP_INDEX_URL = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/index.php";
   const WORKER_URL = "https://tube.melloantoniocarlos506.workers.dev";
   const WORKER_HOST = new URL(WORKER_URL).hostname.toLowerCase();
 
@@ -130,8 +130,23 @@
   }
 
   function contentType(item) {
-    const value = String(visualFor(item).type || "DESENHOS").toUpperCase();
+    const value = String(visualFor(item).type || item.type || "DESENHOS").toUpperCase();
     return ["FILMES", "SERIES", "NOVELAS", "DESENHOS", "ANIMES"].includes(value) ? value : "DESENHOS";
+  }
+
+  function typeFromMapName(fileName) {
+    const name = String(fileName || "").toLowerCase();
+    const match = name.match(/^mapa_links_(.+)\\.json$/i);
+    const category = match ? match[1] : name.replace(/\\.json$/i, "").replace(/^mapa_links_?/i, "");
+    const types = {
+      filmes: "FILMES",
+      series: "SERIES",
+      séries: "SERIES",
+      novelas: "NOVELAS",
+      desenhos: "DESENHOS",
+      animes: "ANIMES"
+    };
+    return types[category] || "DESENHOS";
   }
 
   function itemTitle(item) {
@@ -426,7 +441,7 @@
     $("visualPoster").value = meta.poster || "";
     $("visualFanart").value = meta.fanart || "";
     $("visualDescription").value = meta.description || "";
-    $("visualType").value = meta.type || "DESENHOS";
+    $("visualType").value = meta.type || item.type || "DESENHOS";
     $("visualCategory").value = meta.category || "";
     $("visualCollection").value = meta.collection || "";
     $("visualFeatured").checked = meta.featured === true;
@@ -674,22 +689,86 @@
     message.className = "message";
     message.textContent = "";
     message.hidden = true;
-    setStatus("", "Lendo mapa do cPanel...");
+    setStatus("", "Lendo índice de mapas do cPanel...");
+
     try {
-      const response = await fetch(MAP_URL + "&v=" + Date.now(), {
+      const indexResponse = await fetch(MAP_INDEX_URL + "?v=" + Date.now(), {
         method: "GET",
         mode: "cors",
         cache: "no-store"
       });
-      if (!response.ok) throw new Error("O cPanel respondeu HTTP " + response.status + ".");
-      const data = await response.json();
-      const parsed = extractEntries(data);
-      if (!parsed.length) throw new Error("O JSON foi recebido, mas não encontrei entradas de links reconhecíveis.");
-      entries = parsed;
+
+      if (!indexResponse.ok) {
+        throw new Error("O índice do cPanel respondeu HTTP " + indexResponse.status + ".");
+      }
+
+      const indexData = await indexResponse.json();
+      const mapNames = indexData && Array.isArray(indexData.mapas)
+        ? [...new Set(indexData.mapas.filter(name =>
+            typeof name === "string" &&
+            /^mapa_links_[a-z0-9_-]+\\.json$/i.test(name.trim())
+          ).map(name => name.trim()))]
+        : [];
+
+      if (!mapNames.length) {
+        throw new Error("O índice do cPanel não informou arquivos mapa_links_*.json.");
+      }
+
+      const results = await Promise.all(mapNames.map(async mapName => {
+        const url = MAP_INDEX_URL + "?mapa=" + encodeURIComponent(mapName) + "&v=" + Date.now();
+        const response = await fetch(url, {
+          method: "GET",
+          mode: "cors",
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(mapName + ": HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        const parsed = extractEntries(data);
+        const type = typeFromMapName(mapName);
+
+        return parsed.map(item => ({
+          ...item,
+          type,
+          sourceMap: mapName
+        }));
+      }).map(promise => promise.catch(error => ({ mapError: error.message }))));
+
+      const loadedEntries = results.filter(Array.isArray).flat();
+      const failedMaps = results.filter(result => !Array.isArray(result));
+
+      if (!loadedEntries.length) {
+        const details = failedMaps.map(item => item.mapError).join("; ");
+        throw new Error(
+          "Nenhum conteúdo foi carregado dos mapas disponíveis." +
+          (details ? " " + details : "")
+        );
+      }
+
+      entries = loadedEntries;
       render();
-      message.textContent = "";
-      message.hidden = true;
       setStatus();
+
+      if (failedMaps.length) {
+        const details = failedMaps.map(item => item.mapError).join(" | ");
+        message.className = "message error";
+        message.textContent =
+          "Catálogo carregado parcialmente. Falha ao ler: " + details;
+        message.hidden = false;
+      } else {
+        message.textContent = "";
+        message.hidden = true;
+      }
+
+      console.info("LUMINART-WEB / Mapas carregados:", {
+        mapasDisponiveis: mapNames,
+        mapasComFalha: failedMaps.map(item => item.mapError),
+        totalConteudos: entries.length
+      });
+
     } catch (error) {
       entries = [];
       render();
@@ -697,7 +776,7 @@
       message.className = "message error";
       message.textContent = "Não foi possível atualizar o catálogo. " + reason;
       message.hidden = false;
-      setStatus("error", "Falha ao conectar ao mapa");
+      setStatus("error", "Falha ao conectar aos mapas");
     } finally {
       $("refreshButton").disabled = false;
       $("refreshButton").textContent = "Atualizar catálogo";
