@@ -150,13 +150,20 @@
   function isSeriesEpisodeEntry(item) {
     const fields = [item && item.key, item && item.title, item && item.target]
       .map(value => cleanText(value).replace(/\\/g, "/"));
-    if (fields.some(value => /^SRS_\\d+_S\\d+_EP\\d+$/i.test(value))) return true;
+    const combined = fields.join(" ").toLocaleLowerCase("pt-BR");
+    const episodePattern = /(?:^|[\s._-])(?:S|T)\d{1,2}[\s._-]*E(?:P)?\d{1,3}(?:$|[\s._-])|temporada[\s._-]*\d+.*epis[oó]dio[\s._-]*\d+/i;
+    if (fields.some(value => /^SRS_\d+_S\d+_EP\d+$/i.test(value))) return true;
 
-    const seriesIds = Object.keys(seriesVisualCatalog && seriesVisualCatalog.items || {});
-    return seriesIds.some(id => fields.some(value =>
-      value.toUpperCase().includes((id + "_S").toUpperCase()) &&
-      /_S\\d+_EP\\d+/i.test(value)
-    ));
+    const seriesItems = Object.entries(seriesVisualCatalog && seriesVisualCatalog.items || {});
+    return seriesItems.some(([id, meta]) => {
+      const seriesName = cleanText(meta && meta.name).toLocaleLowerCase("pt-BR");
+      const hasSeriesId = fields.some(value =>
+        value.toUpperCase().includes((id + "_S").toUpperCase()) &&
+        /_S\d+_EP\d+/i.test(value)
+      );
+      const hasSeriesName = seriesName.length > 5 && combined.includes(seriesName);
+      return hasSeriesId || (hasSeriesName && episodePattern.test(combined));
+    });
   }
 
   function rebuildEntries() {
@@ -180,7 +187,7 @@
   }
 
   let activeMain = "SERIES";
-  let activeSeriesType = "DESENHOS";
+  let activeSeriesType = "SERIES";
   let activeMode = "catalog";
   let activeValue = "";
   let activeView = "results";
@@ -651,7 +658,7 @@
     const id = item.seriesId;
     const meta = item.seriesMeta || {};
     const detail = $("collectionDetail");
-    const episodeRecords = Object.entries(seriesCatalog && seriesCatalog.episodes || {})
+    const catalogEpisodeRecords = Object.entries(seriesCatalog && seriesCatalog.episodes || {})
       .filter(([marker]) => marker.startsWith(id + "_"))
       .map(([marker, episode]) => {
         const match = marker.match(/_S(\d+)_EP(\d+)$/i);
@@ -662,7 +669,40 @@
           url: cleanText(episode && (episode.url || episode.link))
         };
       })
-      .filter(episode => episode.url)
+      .filter(episode => episode.url);
+
+    // Usa também o mapa publicado no cPanel quando catalog_series.json não estiver disponível.
+    const seriesIds = Object.keys(seriesVisualCatalog && seriesVisualCatalog.items || {});
+    const seriesMapEntries = mapEntries.filter(entry =>
+      /^mapa_links_series[.]json$/i.test(entry.sourceMap || "") && cleanText(entry.target)
+    );
+    const mapEpisodeRecords = seriesMapEntries.map(entry => {
+      const fields = [entry.key, entry.title, entry.target].map(cleanText);
+      const combined = fields.join(" ");
+      const match = combined.match(/(?:^|[\s._-])(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:$|[\s._-])/i)
+        || combined.match(/_S(\d+)_EP(\d+)/i)
+        || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
+      if (!match) return null;
+
+      const belongsToSeries = fields.some(value => value.toUpperCase().includes(id.toUpperCase()))
+        || seriesIds.length === 1;
+      if (!belongsToSeries) return null;
+
+      const season = Number(match[1]);
+      const number = Number(match[2]);
+      return {
+        marker: id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0"),
+        season, number,
+        name: cleanText(entry.title) || decodeName(entry.target),
+        url: cleanText(entry.target)
+      };
+    }).filter(Boolean);
+
+    const episodeMap = new Map();
+    [...catalogEpisodeRecords, ...mapEpisodeRecords].forEach(episode => {
+      if (!episodeMap.has(episode.marker)) episodeMap.set(episode.marker, episode);
+    });
+    const episodeRecords = [...episodeMap.values()]
       .sort((a, b) => a.season - b.season || a.number - b.number);
     const seasons = [...new Set(episodeRecords.map(episode => episode.season))].sort((a, b) => a - b);
     const fanart = cleanText(meta.fanart);
