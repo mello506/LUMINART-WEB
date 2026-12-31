@@ -181,6 +181,11 @@
     return /^[A-Z]$/.test(first) ? first : "#";
   }
 
+  function itemGenres(item) {
+    const value = visualFor(item).category || visualFor(item).genre || "";
+    return String(value).split(",").map(part => part.trim()).filter(Boolean);
+  }
+
   function selectMain(main) {
     activeMain = main === "FILMES" ? "FILMES" : "SERIES";
     if (activeMain === "FILMES") {
@@ -243,7 +248,7 @@
       if (activeMode === "collection" && activeValue) {
         filtered = pool.filter(item => visualFor(item).collection === activeValue);
       } else if (activeMode === "genre" && activeValue) {
-        filtered = pool.filter(item => (visualFor(item).category || visualFor(item).genre) === activeValue);
+        filtered = pool.filter(item => itemGenres(item).includes(activeValue));
       } else if (activeMode === "letter" && activeValue) {
         filtered = pool.filter(item => itemLetter(item) === activeValue);
       } else {
@@ -260,7 +265,7 @@
       const source = activeMode === "collection"
         ? pool.map(item => visualFor(item).collection)
         : activeMode === "genre"
-          ? pool.map(item => visualFor(item).category || visualFor(item).genre)
+          ? pool.flatMap(item => itemGenres(item))
           : pool.map(item => itemLetter(item));
       const options = [...new Set(source.map(value => String(value || "").trim()).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
