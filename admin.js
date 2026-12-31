@@ -236,6 +236,19 @@ async function action(fn){
   $("publicationToken").value="";
  }
 }
+document.querySelectorAll("[data-admin-tab]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  const target=button.dataset.adminTab;
+  document.querySelectorAll("[data-admin-tab]").forEach(tab=>{
+   const selected=tab===button;
+   tab.classList.toggle("active",selected);
+   tab.setAttribute("aria-selected",selected?"true":"false");
+  });
+  document.querySelectorAll(".admin-tab-panel").forEach(panel=>{
+   panel.hidden=panel.id!==target;
+  });
+ });
+});
 $("editorialCategory").addEventListener("change",renderEditorialItems);
 $("editorialCollection").addEventListener("change",renderEditorialItems);
 $("editorialItems").addEventListener("change",updateEditorialSelection);
