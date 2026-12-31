@@ -122,6 +122,22 @@
     return visualDraft[visualKey(item)] || {};
   }
 
+  let interfaceConfig = { version: 1, featured: [], collections: [] };
+  function editorialId(item) {
+    const category = contentType(item).toLowerCase();
+    const key = item && item.seriesId ? item.seriesId : (visualKey(item) || item.key);
+    return category + ":" + String(key || "");
+  }
+  function collectionsFor(item) {
+    const id = editorialId(item);
+    return (interfaceConfig.collections || []).filter(collection =>
+      Array.isArray(collection.items) && collection.items.includes(id)
+    );
+  }
+  function collectionNamesFor(item) {
+    return collectionsFor(item).map(collection => collection.name);
+  }
+
   function buildSeriesEntries() {
     const items = seriesVisualCatalog && seriesVisualCatalog.items;
     if (!items || typeof items !== "object" || Array.isArray(items)) return [];
@@ -132,7 +148,11 @@
   }
 
   function rebuildEntries() {
-    entries = mapEntries.filter(item => item.type !== "SERIES").concat(buildSeriesEntries());
+    // O mapa de séries contém links de episódios; a biblioteca principal recebe somente a capa da série.
+    entries = mapEntries.filter(item =>
+      item.type !== "SERIES" &&
+      !/^mapa_links_series[.]json$/i.test(item.sourceMap || "")
+    ).concat(buildSeriesEntries());
   }
 
   function activateCatalogItem(item) {
@@ -252,7 +272,9 @@
       filtered = pool.filter(matchesTerm);
     } else if (activeView === "results") {
       if (activeMode === "collection" && activeValue) {
-        filtered = pool.filter(item => visualFor(item).collection === activeValue);
+        const selectedCollection = (interfaceConfig.collections || []).find(collection => collection.id === activeValue);
+        const selectedIds = selectedCollection && Array.isArray(selectedCollection.items) ? selectedCollection.items : [];
+        filtered = pool.filter(item => selectedIds.includes(editorialId(item)));
       } else if (activeMode === "genre" && activeValue) {
         filtered = pool.filter(item => itemGenres(item).includes(activeValue));
       } else if (activeMode === "letter" && activeValue) {
@@ -269,22 +291,26 @@
 
     if (!searching && activeView === "chooser") {
       const source = activeMode === "collection"
-        ? pool.map(item => visualFor(item).collection)
+        ? (interfaceConfig.collections || []).filter(collection =>
+            pool.some(item => Array.isArray(collection.items) && collection.items.includes(editorialId(item)))
+          ).map(collection => collection.id)
         : activeMode === "genre"
           ? pool.flatMap(item => itemGenres(item))
           : pool.map(item => itemLetter(item));
-      const options = [...new Set(source.map(value => String(value || "").trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+      const options = [...new Set(source.map(value => String(value || "").trim()).filter(Boolean))];
+      if (activeMode !== "collection") options.sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
       const heading = activeMode === "collection" ? "Escolha uma coleção"
         : activeMode === "genre" ? "Escolha um gênero" : "Escolha uma letra";
       let choices = "";
       if (activeMode === "collection") {
-        choices = '<div class="collection-choice-grid">' + options.map(name => {
-          const meta = pool.map(item => visualFor(item)).find(item => item.collection === name) || {};
-          const count = pool.filter(item => visualFor(item).collection === name).length;
+        choices = '<div class="collection-choice-grid">' + options.map(id => {
+          const collection = (interfaceConfig.collections || []).find(item => item.id === id);
+          const count = collection ? collection.items.filter(itemId => pool.some(item => editorialId(item) === itemId)).length : 0;
+          const firstItem = collection ? pool.find(item => collection.items.includes(editorialId(item))) : null;
+          const meta = firstItem ? visualFor(firstItem) : {};
           const image = meta.fanart ? '<img src="' + escapeHtml(meta.fanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
-          return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(name) + '">' +
-            image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(name) +
+          return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(id) + '">' +
+            image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(collection ? collection.name : id) +
             '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></button>";
         }).join("") + "</div>";
       } else {
@@ -303,9 +329,11 @@
     collectionDetail.innerHTML = "";
     collectionDetail.classList.toggle("hidden", !showCollectionDetail);
     if (showCollectionDetail) {
-      const collectionMeta = pool.map(item => visualFor(item)).find(meta => meta.collection === activeValue) || {};
-      const art = collectionMeta.fanart
-        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionMeta.fanart) + '" alt="" onerror="this.remove()">'
+      const collectionMeta = (interfaceConfig.collections || []).find(item => item.id === activeValue) || {};
+      const firstCollectionItem = pool.find(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
+      const collectionVisual = firstCollectionItem ? visualFor(firstCollectionItem) : {};
+      const art = collectionVisual.fanart
+        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionVisual.fanart) + '" alt="" onerror="this.remove()">'
         : '<div class="collection-hero-placeholder"></div>';
       const description = collectionMeta.description || "Explore os conteúdos desta coleção.";
       const cards = filtered.map(item => {
@@ -341,8 +369,8 @@
     featuredHome.hidden = !showHome;
     featuredHome.classList.toggle("hidden", !showHome);
     if (showHome) {
-      const highlights = pool.filter(item => visualFor(item).featured);
-      const featured = (highlights.length ? highlights : pool).slice(0, 10);
+      const featuredIds = Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured : [];
+      const featured = pool.filter(item => featuredIds.includes(editorialId(item)));
       if (featured.length) {
         const row = document.createElement("div");
         row.className = "featured-row";
@@ -401,11 +429,8 @@
       catalog.appendChild(empty);
     } else if (showResults) {
       const fragment = document.createDocumentFragment();
-      filtered.sort((a, b) => {
-        const af = visualFor(a).featured ? 1 : 0;
-        const bf = visualFor(b).featured ? 1 : 0;
-        return bf - af || itemTitle(a).localeCompare(itemTitle(b), "pt-BR", { sensitivity: "base" });
-      }).forEach(item => {
+      filtered.sort((a, b) => itemTitle(a).localeCompare(itemTitle(b), "pt-BR", { sensitivity: "base" }))
+      .forEach(item => {
         const title = itemTitle(item);
         const meta = visualFor(item);
         const card = document.createElement("article");
@@ -432,7 +457,7 @@
         const info = document.createElement("div");
         info.className = "video-meta";
         info.innerHTML = "<h3>" + escapeHtml(title) + "</h3><p>" +
-          escapeHtml([meta.category || meta.genre, meta.collection].filter(Boolean).join(" · ") || $("libraryTitle").textContent) + "</p>";
+          escapeHtml([meta.category || meta.genre, collectionNamesFor(item).join(", ")].filter(Boolean).join(" · ") || $("libraryTitle").textContent) + "</p>";
         card.append(poster, info);
         if (meta.fanart) card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" +
           String(meta.fanart).replace(/['"\\]/g, "") + "')";
@@ -544,6 +569,23 @@
       button.disabled = false;
       button.textContent = "Publicar personalizações";
     }
+  }
+
+
+  async function loadInterfaceConfig() {
+    try {
+      const response = await fetch("./configuracao_interface.json?v=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      interfaceConfig = {
+        version: 1,
+        featured: Array.isArray(data.featured) ? data.featured : [],
+        collections: Array.isArray(data.collections) ? data.collections : []
+      };
+    } catch (error) {
+      console.warn("Configuração editorial não disponível:", error);
+    }
+    render();
   }
 
   async function loadVisualCatalog() {
@@ -988,5 +1030,5 @@
     });
   }
   $("visualAdminClose").addEventListener("click", () => $("visualAdminDialog").close());
-  Promise.all([loadMap(), loadVisualCatalog()]);
+  Promise.all([loadMap(), loadVisualCatalog(), loadInterfaceConfig()]);
 })();
