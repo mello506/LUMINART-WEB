@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const MAP_URL = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/mapa_links_desenhos.json";
+  const MAP_URL = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/index.php?mapa=mapa_links_desenhos.json";
   const WORKER_URL = "https://tube.melloantoniocarlos506.workers.dev";
   const WORKER_HOST = new URL(WORKER_URL).hostname.toLowerCase();
 
@@ -44,7 +44,20 @@
       let target = "";
       let title = "";
       if (typeof value === "string") {
-        target = value.trim();
+        const keyText = cleanText(key);
+        const keyIsUrl = /^https?:\\/\\//i.test(keyText);
+        const valueIsUrl = /^https?:\\/\\//i.test(value.trim());
+        // O mapa legado usa a URL fantasia como chave e o destino como valor.
+        // Para o novo Worker, a chave é a rota reproduzível quando ela já é uma URL.
+        if (keyIsUrl) {
+          target = keyText;
+          title = decodeName(keyText);
+        } else {
+          target = value.trim();
+          title = keyText;
+        }
+        // Compatibilidade com mapas em que a chave é um identificador e o valor é a URL.
+        if (!target && valueIsUrl) target = value.trim();
       } else if (value && typeof value === "object") {
         target = firstString(value, ["url", "link", "path", "src", "target", "href", "arquivo"]);
         title = firstString(value, ["title", "titulo", "name", "nome", "label"]);
