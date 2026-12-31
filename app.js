@@ -572,6 +572,166 @@
     console.error("LUMINART-WEB / Movi-Player:", message);
   }
 
+  function buildTrackControls(shell, player) {
+    const bar = document.createElement("div");
+    bar.className = "lumi-trackbar";
+    bar.setAttribute("aria-label", "Controles de áudio e legendas");
+
+    const audioButton = document.createElement("button");
+    audioButton.type = "button";
+    audioButton.className = "lumi-track-button";
+    audioButton.setAttribute("aria-label", "Selecionar áudio");
+    audioButton.title = "Áudio";
+    audioButton.innerHTML = '<span aria-hidden="true">♫</span>';
+
+    const subtitleButton = document.createElement("button");
+    subtitleButton.type = "button";
+    subtitleButton.className = "lumi-track-button";
+    subtitleButton.setAttribute("aria-label", "Selecionar legendas");
+    subtitleButton.title = "Legendas";
+    subtitleButton.innerHTML = '<span class="lumi-subtitle-icon" aria-hidden="true">▤</span>';
+
+    const audioMenu = document.createElement("div");
+    audioMenu.className = "lumi-track-menu";
+    audioMenu.hidden = true;
+    audioMenu.setAttribute("role", "menu");
+    audioMenu.setAttribute("aria-label", "Faixas de áudio");
+
+    const subtitleMenu = document.createElement("div");
+    subtitleMenu.className = "lumi-track-menu";
+    subtitleMenu.hidden = true;
+    subtitleMenu.setAttribute("role", "menu");
+    subtitleMenu.setAttribute("aria-label", "Faixas de legendas");
+
+    bar.append(audioButton, subtitleButton);
+    shell.append(audioMenu, subtitleMenu, bar);
+
+    const core = () => player.player || null;
+    const readTracks = type => {
+      const instance = core();
+      if (!instance) return [];
+      const method = type === "audio" ? "getAudioTracks" : "getSubtitleTracks";
+      try {
+        const tracks = typeof instance[method] === "function" ? instance[method]() : [];
+        return Array.isArray(tracks) ? tracks : [];
+      } catch (error) {
+        console.warn("Não foi possível consultar as faixas:", error);
+        return [];
+      }
+    };
+
+    const trackLabel = (track, index, type) => {
+      const language = track.language || track.lang || track.srclang || "";
+      const title = track.title || track.label || track.name || "";
+      const codec = track.codec || "";
+      const channels = track.channels ? (track.channels === 6 ? "5.1" : track.channels === 8 ? "7.1" : track.channels + " canais") : "";
+      const parts = [title, language ? String(language).toUpperCase() : "", codec, channels].filter(Boolean);
+      return parts.length ? parts.join(" · ") : (type === "audio" ? "Áudio " : "Legenda ") + (index + 1);
+    };
+
+    const closeMenus = () => {
+      audioMenu.hidden = true;
+      subtitleMenu.hidden = true;
+      audioButton.classList.remove("active");
+      subtitleButton.classList.remove("active");
+    };
+
+    const makeOption = (label, selected, action) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "lumi-track-option" + (selected ? " selected" : "");
+      option.setAttribute("role", "menuitem");
+      option.textContent = label;
+      option.addEventListener("click", async () => {
+        try {
+          await action();
+        } catch (error) {
+          console.error("Falha ao trocar faixa:", error);
+        }
+        closeMenus();
+      });
+      return option;
+    };
+
+    const refreshMenus = () => {
+      const audioTracks = readTracks("audio");
+      const subtitleTracks = readTracks("subtitle");
+      audioButton.disabled = audioTracks.length === 0;
+      subtitleButton.disabled = subtitleTracks.length === 0;
+      audioMenu.replaceChildren();
+      subtitleMenu.replaceChildren();
+
+      if (!audioTracks.length) {
+        const empty = document.createElement("div");
+        empty.className = "lumi-track-empty";
+        empty.textContent = "Nenhuma faixa de áudio disponível";
+        audioMenu.appendChild(empty);
+      } else {
+        audioTracks.forEach((track, index) => {
+          const selected = Boolean(track.active || track.selected || track.isSelected);
+          audioMenu.appendChild(makeOption(trackLabel(track, index, "audio"), selected, () => {
+            const instance = core();
+            if (typeof instance.setAudioTrack === "function") return instance.setAudioTrack(track.id);
+            if (typeof instance.selectAudioTrack === "function") return instance.selectAudioTrack(track.id);
+            if (typeof player.selectAudioLang === "function" && (track.language || track.lang)) {
+              return player.selectAudioLang(track.language || track.lang);
+            }
+            throw new Error("A versão do Movi-Player não disponibiliza a seleção programática de áudio.");
+          }));
+        });
+      }
+
+      subtitleMenu.appendChild(makeOption("Desativar legendas", false, () => {
+        const instance = core();
+        if (typeof instance.setSubtitleTrack === "function") return instance.setSubtitleTrack(null);
+        if (typeof instance.selectSubtitleTrack === "function") return instance.selectSubtitleTrack(null);
+        if (typeof player.selectSubtitleLang === "function") return player.selectSubtitleLang(null);
+        throw new Error("A versão do Movi-Player não disponibiliza a seleção programática de legendas.");
+      }));
+      if (!subtitleTracks.length) {
+        const empty = document.createElement("div");
+        empty.className = "lumi-track-empty";
+        empty.textContent = "Nenhuma legenda disponível";
+        subtitleMenu.appendChild(empty);
+      } else {
+        subtitleTracks.forEach((track, index) => {
+          const selected = Boolean(track.active || track.selected || track.isSelected);
+          subtitleMenu.appendChild(makeOption(trackLabel(track, index, "subtitle"), selected, () => {
+            const instance = core();
+            if (typeof instance.setSubtitleTrack === "function") return instance.setSubtitleTrack(track.id);
+            if (typeof instance.selectSubtitleTrack === "function") return instance.selectSubtitleTrack(track.id);
+            if (typeof player.selectSubtitleLang === "function" && (track.language || track.lang)) {
+              return player.selectSubtitleLang(track.language || track.lang);
+            }
+            throw new Error("A versão do Movi-Player não disponibiliza a seleção programática de legendas.");
+          }));
+        });
+      }
+    };
+
+    audioButton.addEventListener("click", () => {
+      const opening = audioMenu.hidden;
+      closeMenus();
+      if (opening) {
+        refreshMenus();
+        audioMenu.hidden = false;
+        audioButton.classList.add("active");
+      }
+    });
+    subtitleButton.addEventListener("click", () => {
+      const opening = subtitleMenu.hidden;
+      closeMenus();
+      if (opening) {
+        refreshMenus();
+        subtitleMenu.hidden = false;
+        subtitleButton.classList.add("active");
+      }
+    });
+    player.addEventListener("trackschange", refreshMenus);
+    player.addEventListener("loadedmetadata", refreshMenus, { once: true });
+    refreshMenus();
+  }
+
   async function playVideo(item) {
     destroyPlayer();
     const requestId = playerRequestId;
@@ -594,6 +754,9 @@
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
 
       host.innerHTML = "";
+      const shell = document.createElement("div");
+      shell.className = "lumi-player-shell";
+      host.appendChild(shell);
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
       player.setAttribute("controls", "");
@@ -666,9 +829,10 @@
       player.addEventListener("error", onPlaybackError);
       player.addEventListener("errordisplay", onPlaybackError);
 
-      host.appendChild(player);
+      shell.appendChild(player);
       activeMoviPlayer = player;
       player.src = source;
+      buildTrackControls(shell, player);
 
       playerLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
