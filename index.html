@@ -3,195 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131b">
-  <meta name="description" content="LUMITUBE — biblioteca compartilhada de vídeos.">
-  <title>LUMITUBE</title>
-  <script>
-    if (new URLSearchParams(window.location.search).get("modo") === "admin") {
-      document.documentElement.classList.add("admin-hub-mode");
-    }
-  </script>
-  <style>
-    .admin-hub-landing { display:none; }
-    html.admin-hub-mode body { min-height:100vh; background:#10131b; }
-    html.admin-hub-mode body > header,
-    html.admin-hub-mode body > main.page,
-    html.admin-hub-mode body > footer { display:none !important; }
-    html.admin-hub-mode .admin-hub-landing {
-      min-height:100vh; display:flex; flex-direction:column; justify-content:center;
-      align-items:center; padding:28px; box-sizing:border-box; color:#f5f7fb;
-    }
-    .admin-hub-panel { width:min(560px,100%); padding:34px; border:1px solid #ffffff22;
-      border-radius:20px; background:#171d29; box-sizing:border-box; text-align:center; }
-    .admin-hub-panel .eyebrow { color:#9daec8; letter-spacing:.14em; font-size:12px; }
-    .admin-hub-panel h1 { margin:10px 0; font-size:clamp(26px,5vw,38px); }
-    .admin-hub-panel p { color:#aeb9cb; margin:0 0 26px; }
-    .admin-hub-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
-    .admin-hub-actions > * { min-height:76px; display:flex; align-items:center; justify-content:center;
-      font-size:18px; text-decoration:none; cursor:pointer; }
-    @media(max-width:420px){.admin-hub-actions{grid-template-columns:1fr;}}
-  </style>
-  <link rel="stylesheet" href="./styles.css?v=20261230-integracao">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+  <meta name="theme-color" content="#090b12">
+  <title>LUMITUBE · Desenhos</title>
+  <link rel="stylesheet" href="./styles.css?v=20261230-cpanel">
+  <script src="./app.js?v=20261230-cpanel" defer></script>
 </head>
 <body>
-  <main class="admin-hub-landing" id="adminHubLanding">
-    <section class="admin-hub-panel">
-      <p class="eyebrow">LUMITUBE · CONTROLE</p>
-      <h1>Administração</h1>
-      <p>Escolha qual catálogo deseja administrar.</p>
-      <div class="admin-hub-actions">
-        <button class="button button-primary" id="openAdminFilms" type="button">ADM FLM</button>
-        <a class="button button-outline" href="./admin-series.html">ADM OBRAS</a>
-      </div>
-    </section>
-  </main>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="LUMITUBE início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">TUBE</span></span></a>
-    <div class="top-actions">
-      <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
-      <button class="button button-outline" id="adminOpen" type="button">Administração</button>
-    </div>
+    <a class="brand" href="./" aria-label="LUMITUBE início"><span class="brand-mark">L</span><span>LUMI<span>TUBE</span></span></a>
+    <div class="source-status"><i id="statusDot"></i><span id="statusText">Conectando ao mapa do cPanel...</span></div>
   </header>
-
-  <main class="page">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">BIBLIOTECA DE VÍDEOS</p>
-        <h1>Bem-vindo ao <span>LUMITUBE</span></h1>
-        <p class="hero-subtitle">Seus vídeos organizados em um só lugar.</p>
-      </div>
-      <div class="hero-symbol" aria-hidden="true"><span>▶</span></div>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">BIBLIOTECA CONECTADA</p>
+      <h1>Desenhos</h1>
+      <p class="subtitle">Conteúdos carregados diretamente do mapa publicado no cPanel e reproduzidos pelo Worker.</p>
     </section>
-
-    <section class="library-section">
-      <div class="section-heading">
-        <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Filmes</h2></div>
-        <span class="result-count" id="resultCount">0 vídeos</span>
-      </div>
-      <nav id="mainNav" class="catalog-main-nav" aria-label="Tipo principal">
-        <button class="catalog-tab active" type="button" data-main="FILMES">FILMES</button>
-        <button class="catalog-tab" type="button" data-main="SERIES">SÉRIES</button>
-      </nav>
-      <nav id="subNav" class="catalog-sub-nav hidden" aria-label="Tipos de séries"></nav>
-      <nav id="detailNav" class="catalog-detail-nav" aria-label="Filtros do catálogo"></nav>
-      <section id="featuredHome" class="featured-home" aria-label="Destaques da página inicial">
-        <div class="featured-row" id="featuredMoviesRow">
-          <div class="featured-heading"><h2>Filmes em destaque</h2></div>
-          <div class="featured-track" id="featuredMovies"></div>
-        </div>
-        <div class="featured-row" id="featuredSeriesRow">
-          <div class="featured-heading"><h2>Séries em destaque</h2></div>
-          <div class="featured-track" id="featuredSeries"></div>
-        </div>
-      </section>
-      <section id="selectionView" class="selection-view" aria-live="polite"></section>
-      <div id="resultsToolbar" class="results-toolbar hidden">
-        <button id="backToSelection" class="button button-outline" type="button">← Voltar às opções</button>
-        <span id="selectionLabel"></span>
-      </div>
-      <div id="collectionDetail" class="collection-detail hidden"></div>
-      <div id="videoGrid" class="video-grid hidden"></div>
-      <div id="emptyState" class="empty-state">
-        <div class="empty-icon">▶</div>
-        <h3>Sua biblioteca está pronta</h3>
-        <p>Adicione o primeiro vídeo pelo botão Administração.</p>
-        <button class="button button-primary" id="emptyAdd" type="button">Adicionar primeiro vídeo</button>
-      </div>
+    <section class="toolbar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar desenho..." autocomplete="off"></label>
+      <button id="refreshButton" class="refresh" type="button">Atualizar mapa</button>
     </section>
+    <div id="message" class="message" role="status">Lendo o mapa do cPanel...</div>
+    <section id="catalog" class="catalog" aria-live="polite"></section>
+    <footer><span>Fonte: mapa publicado no cPanel</span><span>Reprodução: Worker LUMITUBE</span></footer>
   </main>
-
-  <footer class="footer"><span>LUMITUBE</span><span>Catálogo pessoal de vídeos</span></footer>
-
-
-  <dialog id="adminDialog" class="dialog admin-dialog">
-    <div class="dialog-header"><div><p class="eyebrow">LUMITUBE · CONTROLE</p><h2>Painel administrativo</h2></div><button class="icon-button" id="adminClose" aria-label="Fechar" type="button">×</button></div>
-    <p class="notice admin-notice">O ADM trabalha por pesquisa e páginas de resultados. O acervo completo permanece nos catálogos; não é carregado inteiro na tela.</p>
-    <div class="form-actions series-admin-launch"><a class="button button-outline" href="./admin.html">Central com os painéis ADM FLM e ADM SRS</a></div>
-    
-    <section class="admin-dashboard" aria-label="Resumo da biblioteca">
-      <article class="admin-stat"><span>ACERVO TOTAL</span><strong id="adminTotal">0</strong><small>conteúdos cadastrados</small></article>
-      <article class="admin-stat"><span>FILMES</span><strong id="adminFilmsTotal">0</strong><small>no catálogo</small></article>
-      <article class="admin-stat"><span>SÉRIES E OUTROS</span><strong id="adminSeriesTotal">0</strong><small>no catálogo</small></article>
-      <article class="admin-stat admin-stat-accent"><span>DESTAQUES</span><strong id="adminHighlightsTotal">0</strong><small>na página inicial</small></article>
-    </section>
-    <section class="admin-section admin-feature-section">
-      <div class="admin-section-heading"><div><p class="eyebrow">PÁGINA INICIAL</p><h3>Destaques selecionados</h3></div><span id="adminHighlightSummary" class="admin-summary-count">Filmes: 0/10 · Séries e outros: 0/10</span></div>
-      <div id="adminHighlights" class="admin-highlights"><span class="small-note">Nenhum destaque selecionado.</span></div>
-      <p class="small-note">Use a estrela nos resultados para marcar ou desmarcar. Limite: 10 filmes e 10 conteúdos de séries/outros.</p>
-    </section>
-    <details class="admin-section admin-collapsible" id="adminCollections">
-      <summary><span><b>Gerenciar coleções</b><small>Criar coleções e associar vários conteúdos de uma só vez</small></span><span class="admin-summary-plus">＋</span></summary>
-      <div class="collection-manager">
-        <label class="collection-name-label">Nome da coleção
-          <input id="collectionName" type="text" list="collectionNames" maxlength="100" placeholder="Ex.: Jurassic Park, 007, Máfia...">
-          <datalist id="collectionNames"></datalist>
-        </label>
-        <p class="small-note">Digite um nome novo ou escolha uma coleção existente. Marque os conteúdos que farão parte dela. Um conteúdo pode pertencer a uma coleção por vez.</p>
-        <label class="collection-name-label">Descrição da coleção
-          <textarea id="collectionDescription" rows="3" maxlength="800" placeholder="Apresente esta coleção..."></textarea>
-        </label>
-        <div class="collection-art-editor">
-          <label class="collection-name-label">URL da fanart (Hostinger ou outro endereço HTTPS)
-            <input id="collectionFanartUrl" type="url" placeholder="https://seu-dominio.com/imagens/fanart.jpg">
-          </label>
-          <img id="collectionFanartPreview" class="collection-fanart-preview hidden" alt="Prévia da fanart da coleção">
-          <p class="small-note">Cole aqui o endereço HTTPS da imagem hospedada. O LUMITUBE guarda apenas a URL no catálogo; a imagem continua hospedada no seu servidor.</p>
-        </div>
-        <input id="collectionSearch" class="collection-search" type="search" placeholder="Filtrar conteúdos por título, ID ou categoria..." autocomplete="off">
-        <div class="collection-list-toolbar"><span id="collectionSelectedCount">0 selecionado(s)</span><span>Selecione os conteúdos</span></div>
-        <div id="collectionFilmList" class="collection-film-list"><p class="small-note">Carregando conteúdos...</p></div>
-        <p id="adminActionStatus" class="admin-action-status hidden" role="status" aria-live="polite"></p>
-        <div class="form-actions collection-actions">
-          <button class="button button-primary" id="saveCollection" type="button" disabled>Salvar coleção</button>
-          <button class="button button-outline button-delete" id="clearCollection" type="button" disabled>Desvincular todos</button>
-        </div>
-      </div>
-    </details>
-    <section class="admin-section">
-      <div class="admin-section-heading"><div><p class="eyebrow">BIBLIOTECA</p><h3>Localizar conteúdo</h3></div><span id="adminCount" class="admin-summary-count">0</span></div>
-      <div class="admin-search-row">
-        <input id="adminSearch" type="search" placeholder="Pesquisar título, ID, coleção ou gênero..." autocomplete="off">
-        <select id="adminFilterType" aria-label="Filtrar categoria">
-          <option value="TODOS">Todas as categorias</option><option value="FILMES">Filmes</option><option value="SERIES">Séries</option><option value="NOVELAS">Novelas</option><option value="DESENHOS">Desenhos</option><option value="ANIMES">Animes</option>
-        </select>
-      </div>
-      <div class="admin-list-toolbar"><span id="adminResultsInfo">Digite para localizar um conteúdo.</span><span id="adminPageInfo">Página 1 de 1</span></div>
-      <div id="adminList" class="admin-list"></div>
-      <div class="admin-pagination"><button class="button button-outline" id="adminPrev" type="button" disabled>← Anterior</button><button class="button button-outline" id="adminNext" type="button" disabled>Próxima →</button></div>
-    </section>
-    <details id="adminEditor" class="admin-section admin-collapsible">
-      <summary><span><b>Adicionar conteúdo</b><small>Cadastrar ou editar um item manualmente</small></span><span class="admin-summary-plus">＋</span></summary>
-      <form id="videoForm" class="video-form">
-        <input type="hidden" id="videoId">
-        <label>Título<input id="videoTitle" required maxlength="120" placeholder="Nome do vídeo"></label>
-        <div class="form-row"><label>Categoria principal<select id="videoType" required><option value="FILMES">FILMES</option><option value="SERIES">SÉRIES</option><option value="NOVELAS">NOVELAS</option><option value="DESENHOS">DESENHOS</option><option value="ANIMES">ANIMES</option></select></label><label>Duração (opcional)<input id="videoDuration" maxlength="20" placeholder="1h 35min"></label></div>
-        <div class="form-row"><label>Coleção<input id="videoCollection" maxlength="100" placeholder="Saga, franquia ou coleção"></label><label>Gênero<input id="videoCategory" maxlength="50" placeholder="Ação, aventura, drama..."></label></div>
-        <label>Letra do índice alfabético<input id="videoLetter" maxlength="1" pattern="[A-Za-zÀ-ÿ]" placeholder="Gerada automaticamente pelo título"></label>
-        <label>Endereço do vídeo<input id="videoUrl" type="url" required placeholder="Link fantasia ou URL do vídeo"></label>
-        <label>Endereço da capa (opcional)<input id="videoPoster" type="url" placeholder="https://..."></label>
-        <label>Descrição<textarea id="videoDescription" rows="3" maxlength="600" placeholder="Descrição breve"></textarea></label>
-        <label class="featured-toggle"><input id="videoFeatured" type="checkbox"> Incluir nos destaques da página inicial</label>
-        <div class="form-actions"><button class="button button-primary" type="submit" id="saveVideo">Salvar conteúdo</button><button class="button button-outline" type="button" id="cancelEdit">Limpar formulário</button></div>
-      </form>
-    </details>
-    <details class="admin-section admin-collapsible">
-      <summary><span><b>Publicar biblioteca</b><small>Enviar os cinco catálogos para o GitHub</small></span><span class="admin-summary-plus">＋</span></summary>
-      <div class="admin-publish-panel"><label>Token GitHub do administrador<input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label><button class="button button-primary" id="publishCatalog" type="button">Publicar catálogos compartilhados</button><p id="publishStatus" class="publish-status" role="status" aria-live="assertive">Aguardando publicação.</p><p class="small-note">O token é usado somente durante a publicação e não é gravado nos catálogos. Não compartilhe esse token.</p></div>
-    </details>
-    <details class="admin-section admin-collapsible">
-      <summary><span><b>Importar ou exportar</b><small>Operações com arquivos JSON</small></span><span class="admin-summary-plus">＋</span></summary>
-      <div class="data-actions"><button class="button button-outline" id="exportCatalog" type="button">Exportar catálogo JSON</button><label class="button button-outline import-label">Importar catálogo JSON<input id="importCatalog" type="file" accept=".json,application/json" hidden></label></div>
-    </details>
-  </dialog>
-  <dialog id="playerDialog" class="dialog player-dialog">
-    <div class="dialog-header"><div><p class="eyebrow">REPRODUZINDO</p><h2 id="playerTitle">Vídeo</h2></div><button class="icon-button" id="playerClose" aria-label="Fechar" type="button">×</button></div>
-    <div id="playerHost" class="player-host"></div>
-    <p id="playerDescription" class="player-description"></p>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="./app.js?v=20261230-integracao" defer></script>
 </body>
 </html>
