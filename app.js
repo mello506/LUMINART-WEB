@@ -1,57 +1,43 @@
 (() => {
 "use strict";
-const MAP_INDEX = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/index.php";
-const DRAWINGS_MAP = "https://luminart.online/Add-on-v19/01-LUMITUBE/maps/mapa_links_desenhos.json";
+
 const WORKER = "https://tube.melloantoniocarlos506.workers.dev";
-const checks = document.getElementById("checks");
+const input = document.getElementById("fantasy");
 const result = document.getElementById("result");
+const testButton = document.getElementById("test");
 
-async function checkUrl(url, label, asJson) {
-  try {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    const body = await response.text();
-    if (asJson) {
-      const data = JSON.parse(body);
-      const total = data && typeof data === "object" ? Object.keys(data).length : 0;
-      return label + ": OK — HTTP " + response.status + " — " + total + " registros/chaves";
-    }
-    return label + ": OK — HTTP " + response.status;
-  } catch (error) {
-    return label + ": FALHOU — " + error.message + " (pode ser bloqueio CORS do navegador)";
-  }
-}
-
-async function checkConnections() {
-  const lines = await Promise.all([
-    checkUrl(MAP_INDEX, "Índice cPanel", false),
-    checkUrl(DRAWINGS_MAP, "Mapa desenhos", true)
-  ]);
-  checks.textContent = lines.join("\n");
-}
 function makeWorkerUrl(value) {
-  const raw = value.trim();
+  const raw = String(value || "").trim();
   if (!raw) throw new Error("Informe o link fantasia.");
+
   let path;
   if (/^https?:\/\//i.test(raw)) {
-    const parsed = new URL(raw);
-    path = parsed.pathname + parsed.search;
+    const source = new URL(raw);
+    path = source.pathname + source.search;
   } else {
     path = raw.startsWith("/") ? raw : "/" + raw;
   }
-  return WORKER.replace(/\/$/, "") + path;
+
+  // O navegador encaminha o caminho ao Worker. O Worker consulta
+  // index.json e os mapas do cPanel; esta página não os carrega.
+  return new URL(path, WORKER).href;
 }
-document.getElementById("test").addEventListener("click", () => {
+
+function openThroughWorker() {
   try {
-    const url = makeWorkerUrl(document.getElementById("fantasy").value);
-    result.textContent = "Abrindo pelo Worker:\n" + url;
-    window.open(url, "_blank", "noopener");
+    const url = makeWorkerUrl(input.value);
+    result.textContent = "Encaminhando diretamente ao Worker:\n" + url;
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      result.textContent += "\nO navegador bloqueou a nova aba. Permita pop-ups para este site.";
+    }
   } catch (error) {
-    result.textContent = error.message;
+    result.textContent = error.message || "Não foi possível preparar o endereço.";
   }
+}
+
+testButton.addEventListener("click", openThroughWorker);
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") openThroughWorker();
 });
-document.getElementById("fantasy").addEventListener("keydown", event => {
-  if (event.key === "Enter") document.getElementById("test").click();
-});
-checkConnections();
 })();
