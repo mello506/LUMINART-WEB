@@ -666,9 +666,16 @@
       .filter(([marker]) => marker.startsWith(id + "_"))
       .map(([marker, episode]) => {
         const match = marker.match(/_S(\d+)_EP(\d+)$/i);
+        const number = match ? Number(match[2]) : 0;
+        const groupedNumbers = Array.isArray(episode && episode.episodes)
+          ? episode.episodes.map(Number).filter(Number.isFinite)
+          : [];
         return {
           marker, season: match ? Number(match[1]) : 0,
-          number: match ? Number(match[2]) : 0,
+          number,
+          numberEnd: Number(episode && (episode.number_end || episode.episode_end)) ||
+            (groupedNumbers.length ? Math.max(...groupedNumbers) : number),
+          thumbnail: Number(episode && episode.thumbnail) || number,
           name: cleanText(episode && (episode.nome || episode.name || episode.title)) || marker,
           url: cleanText(episode && (episode.url || episode.link))
         };
@@ -696,7 +703,7 @@
       const number = Number(match[2]);
       return {
         marker: id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0"),
-        season, number,
+        season, number, numberEnd: number, thumbnail: number,
         name: cleanText(entry.title) || decodeName(entry.target),
         url: cleanText(entry.target)
       };
@@ -731,11 +738,20 @@
     const list = $("seriesEpisodePosters");
     function renderSeason(season) {
       const selected = episodeRecords.filter(episode => episode.season === season);
-      list.innerHTML = selected.map(episode =>
-        '<button class="series-episode-poster" type="button" data-episode-marker="' + escapeHtml(episode.marker) + '">' +
-        '<div class="poster"><span class="poster-fallback">▶</span></div>' +
-        '<div class="video-meta"><h3>' + escapeHtml(episode.name) + '</h3></div></button>'
-      ).join("");
+      list.innerHTML = selected.map(episode => {
+        const thumbnailNumber = Number(episode.thumbnail) || Number(episode.number) || 0;
+        const thumbnailDigits = activeSeriesType === "NOVELAS" ? 3 : 2;
+        const thumbnailUrl = thumbnailNumber > 0
+          ? "https://luminart.online/Add-on-v19/01-LUMITUBE/SRS-TUBE/" +
+            String(thumbnailNumber).padStart(thumbnailDigits, "0") + "-thumb.png"
+          : "";
+        const poster = thumbnailUrl
+          ? '<img src="' + escapeHtml(thumbnailUrl) + '" alt="' + escapeHtml(episode.name) + '" loading="lazy">'
+          : '<span class="poster-fallback">▶</span>';
+        return '<button class="series-episode-poster" type="button" data-episode-marker="' + escapeHtml(episode.marker) + '">' +
+          '<div class="poster">' + poster + '</div>' +
+          '<div class="video-meta"><h3>' + escapeHtml(episode.name) + '</h3></div></button>';
+      }).join("");
       list.querySelectorAll("[data-episode-marker]").forEach(button => {
         button.addEventListener("click", () => {
           const episode = episodeRecords.find(record => record.marker === button.dataset.episodeMarker);
