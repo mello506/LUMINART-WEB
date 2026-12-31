@@ -56,7 +56,7 @@ async function publishMaps(){
   $("publishStatus").textContent="Envio interrompido após "+results.length+" mapa(s): "+(e.message||String(e));
   return false;
  }finally{
-  button.disabled=false;button.textContent="Publicar mapas no cPanel";
+  button.disabled=false;button.textContent="Publicar mapas no cPanel";$("publicationToken").value="";
  }
 }
 async function publishAll(){
@@ -64,8 +64,8 @@ async function publishAll(){
  if(!token){$("publishStatus").textContent="Cole o token no campo Token de publicação.";return}
  const button=$("publishAll");button.disabled=true;button.textContent="Publicando tudo...";
  try{
-  await publish();
-  if($("publishStatus").textContent.includes("recusou")||$("publishStatus").textContent.includes("Não foi possível")||$("publishStatus").textContent.includes("Informe"))return;
+  const githubOk=await publish();
+  if(!githubOk)return;
   $("publicationToken").value=token;
   await publishMaps();
  }finally{button.disabled=false;button.textContent="Publicar tudo"}
