@@ -922,30 +922,29 @@
 
     // Identifica episódios pelo caminho fantasia e também pelo nome original do arquivo.
     // O mapa pode usar URL como chave e URL do Drive como valor; o episódio está no caminho fantasia.
-    const normalizeDrawingPath = value => normalizeCatalogMatch(decodeMapField(value));
     const decodeMapField = value => {
       let text = cleanText(value);
       try { text = decodeURIComponent(text); } catch {}
-      return text.replace(/\\\\/g, "/");
+      return text.replace(/\\/g, "/");
     };
     const drawingName = normalizeCatalogMatch(meta.name || meta.title || itemTitle(item));
     const allDrawingIds = Object.keys(drawingsVisualCatalog && drawingsVisualCatalog.items || {});
     const episodeRecords = [];
 
-    drawingMapEntries.forEach((entry, index) => {
+    drawingMapEntries.forEach(entry => {
       const fields = [entry.key, entry.title, entry.target, entry.driveUrl]
         .map(decodeMapField).filter(Boolean);
       const combined = fields.join(" ");
-      const normalizedCombined = normalizeDrawingPath(combined);
-      const markerMatch = combined.match(/(DSH_\\d+_S\\d{1,2}_EP\\d{1,3})/i);
-      const episodeMatch = combined.match(/(?:^|[^a-z0-9])(?:S|T)\\s*0*(\\d{1,2})[\\s._-]*E(?:P)?\\s*0*(\\d{1,3})(?:$|[^0-9])/i)
-        || combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
-        || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+      const normalizedCombined = normalizeCatalogMatch(combined);
+      const markerMatch = combined.match(/(DSH_\d+_S\d{1,2}_EP\d{1,3})/i);
+      const episodeMatch = combined.match(/(?:^|[^a-z0-9])(?:S|T)\s*0*(\d{1,2})[\s._-]*E(?:P)?\s*0*(\d{1,3})(?:$|[^0-9])/i)
+        || combined.match(/_S(\d{1,2})_EP(\d{1,3})/i)
+        || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
       let season;
       let number;
       if (markerMatch) {
         if (!markerMatch[0].toUpperCase().startsWith(id.toUpperCase() + "_")) return;
-        const markerParts = markerMatch[0].match(/_S(\\d{1,2})_EP(\\d{1,3})$/i);
+        const markerParts = markerMatch[0].match(/_S(\d{1,2})_EP(\d{1,3})$/i);
         if (!markerParts) return;
         season = Number(markerParts[1]);
         number = Number(markerParts[2]);
