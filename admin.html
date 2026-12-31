@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-local-upload-2">
-  <script src="./admin.js?v=20261231-series-catalog-2" defer></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-pares-categorias-1">
+  <script src="./admin.js?v=20261231-pares-categorias-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -15,37 +15,52 @@
   </header>
   <main class="shell">
     <section class="intro">
-      <div><p class="eyebrow">DISTRIBUIÇÃO DE ARQUIVOS</p><h1>Central de Administração</h1><p>Selecione os arquivos cumulativos produzidos pelo gerador local e publique-os nos destinos da LUMINART-WEB.</p></div>
+      <div><p class="eyebrow">DISTRIBUIÇÃO DE ARQUIVOS</p><h1>Central de Administração</h1><p>Selecione o mapa de reprodução e o catálogo visual cumulativos da mesma categoria. Um único botão publica os dois nos destinos corretos.</p></div>
       <div class="intro-mark">L</div>
     </section>
     <section class="panel" style="margin-top:18px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">AUTENTICAÇÃO</p><h2>Token de publicação</h2><p>O mesmo token é utilizado para autenticar a publicação no GitHub e no cPanel.</p></div></div>
+      <div class="panel-heading"><div><p class="eyebrow">AUTENTICAÇÃO</p><h2>Token de publicação</h2><p>O mesmo token autentica as publicações no GitHub e no cPanel.</p></div></div>
       <label class="file-label">Token de publicação<input id="publicationToken" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui o token de acesso"></label>
       <p class="help warning" style="margin-top:9px">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p>
     </section>
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO GITHUB</p><h2>Catálogo automático de séries</h2><p>Selecione os dois produtos gerados pelo B-SRS. O LUMINART-WEB monta as séries e os episódios automaticamente, sem cadastro manual.</p></div></div>
+      <div class="panel-heading"><div><p class="eyebrow">PUBLICAÇÃO POR CATEGORIA</p><h2>Mapas + catálogos visuais</h2><p>Em cada rodada, selecione os dois arquivos atualizados. O mapa vai para o cPanel e o catálogo visual vai para o GitHub.</p></div></div>
       <div class="file-upload">
-        <label class="file-label">catalogo_visual_series.json<input id="fileVisualSeries" type="file" accept=".json,application/json"></label>
-        <p class="help">Metadados e apresentação das séries — versão 2.</p>
-        <label class="file-label">catalog_series.json<input id="fileCatalogSeries" type="file" accept=".json,application/json"></label>
-        <p class="help">Relação das séries, temporadas, episódios e links fantasia.</p>
-      </div>
-      <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishSeriesCatalog">Publicar catálogos de séries no GitHub</button></div>
-    </section>
-ARQUIVOS DO CPANEL</p><h2>Mapas de reprodução</h2><p>Selecione os cinco mapas cumulativos gerados localmente. Cada arquivo será enviado com seu nome oficial.</p></div></div>
-      <div class="map-publish-list">
-        <div class="map-publish-row"><label class="file-label">mapa_links_filmes.json<input id="fileFilmes" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapFilmes">Publicar mapa de filmes</button></div>
-        <div class="map-publish-row"><label class="file-label">mapa_links_series.json<input id="fileSeries" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapSeries">Publicar mapa de séries</button></div>
-        <div class="map-publish-row"><label class="file-label">mapa_links_novelas.json<input id="fileNovelas" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapNovelas">Publicar mapa de novelas</button></div>
-        <div class="map-publish-row"><label class="file-label">mapa_links_desenhos.json<input id="fileDesenhos" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapDesenhos">Publicar mapa de desenhos</button></div>
-        <div class="map-publish-row"><label class="file-label">mapa_links_animes.json<input id="fileAnimes" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapAnimes">Publicar mapa de animes</button></div>
+        <div class="category-publish">
+          <h3>Séries</h3>
+          <label class="file-label">Procurar mapa_links_series.json<input id="fileMapSeries" type="file" accept=".json,application/json"></label>
+          <label class="file-label">Procurar catalogo_visual_series.json<input id="fileVisualSeries" type="file" accept=".json,application/json"></label>
+          <button class="btn btn-primary" id="publishSeries">Publicar os dois arquivos de séries</button>
+        </div>
+        <div class="category-publish">
+          <h3>Filmes</h3>
+          <label class="file-label">Procurar mapa_links_filmes.json<input id="fileMapFilmes" type="file" accept=".json,application/json"></label>
+          <label class="file-label">Procurar catalogo_visual_filmes.json<input id="fileVisualFilmes" type="file" accept=".json,application/json"></label>
+          <button class="btn btn-primary" id="publishFilmes">Publicar os dois arquivos de filmes</button>
+        </div>
+        <div class="category-publish">
+          <h3>Desenhos</h3>
+          <label class="file-label">Procurar mapa_links_desenhos.json<input id="fileMapDesenhos" type="file" accept=".json,application/json"></label>
+          <label class="file-label">Procurar catalogo_visual_desenhos.json<input id="fileVisualDesenhos" type="file" accept=".json,application/json"></label>
+          <button class="btn btn-primary" id="publishDesenhos">Publicar os dois arquivos de desenhos</button>
+        </div>
+        <div class="category-publish">
+          <h3>Novelas</h3>
+          <label class="file-label">Procurar mapa_links_novelas.json<input id="fileMapNovelas" type="file" accept=".json,application/json"></label>
+          <label class="file-label">Procurar catalogo_visual_novelas.json<input id="fileVisualNovelas" type="file" accept=".json,application/json"></label>
+          <button class="btn btn-primary" id="publishNovelas">Publicar os dois arquivos de novelas</button>
+        </div>
+        <div class="category-publish">
+          <h3>Animes</h3>
+          <label class="file-label">Procurar mapa_links_animes.json<input id="fileMapAnimes" type="file" accept=".json,application/json"></label>
+          <label class="file-label">Procurar catalogo_visual_animes.json<input id="fileVisualAnimes" type="file" accept=".json,application/json"></label>
+          <button class="btn btn-primary" id="publishAnimes">Publicar os dois arquivos de animes</button>
+        </div>
       </div>
     </section>
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <p class="status" id="publishStatus" role="status" aria-live="polite"></p>
-      <p class="help">Publique somente o mapa alterado em cada rodada. O catálogo visual é publicado separadamente no GitHub. O XML do Kodi continua no sistema próprio de upload.</p>
+      <p class="help">O mapa é publicado no cPanel; o catálogo visual é publicado no GitHub. Arquivos de controle interno, como catalog_series.json, não são enviados. O XML do Kodi continua no sistema próprio de upload.</p>
     </section>
     <footer>LUMINART · Central de Publicação <span id="footerStatus">Aguardando arquivos</span></footer>
   </main>
