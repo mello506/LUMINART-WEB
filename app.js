@@ -559,98 +559,30 @@
     host.appendChild(box);
   }
 
-  function formatTime(seconds) {
-    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-    const value = Math.floor(seconds);
-    return Math.floor(value / 60) + ":" + String(value % 60).padStart(2, "0");
-  }
-
-  function setupCustomControls(player, video, container) {
-    const controls = container.querySelector(".lumi-controls");
-    const playButton = controls.querySelector("[data-action=play]");
-    const seek = controls.querySelector("[data-action=seek]");
-    const current = controls.querySelector("[data-time=current]");
-    const duration = controls.querySelector("[data-time=duration]");
-    const volume = controls.querySelector("[data-action=volume]");
-    const audio = controls.querySelector("[data-track=audio]");
-    const subtitles = controls.querySelector("[data-track=subtitles]");
-    const fullscreen = controls.querySelector("[data-action=fullscreen]");
-    const updatePlay = () => {
-      playButton.textContent = video.paused ? "▶" : "Ⅱ";
-      playButton.setAttribute("aria-label", video.paused ? "Reproduzir" : "Pausar");
-    };
-    video.addEventListener("play", updatePlay);
-    video.addEventListener("pause", updatePlay);
-    playButton.addEventListener("click", () => video.paused ? video.play().catch(() => {}) : video.pause());
-    video.addEventListener("loadedmetadata", () => {
-      duration.textContent = formatTime(video.duration);
-      seek.max = Number.isFinite(video.duration) ? video.duration : 0;
-    });
-    video.addEventListener("timeupdate", () => {
-      current.textContent = formatTime(video.currentTime);
-      if (!seek.matches(":active")) seek.value = video.currentTime || 0;
-    });
-    seek.addEventListener("input", () => current.textContent = formatTime(Number(seek.value)));
-    seek.addEventListener("change", () => video.currentTime = Number(seek.value));
-    volume.addEventListener("input", () => {
-      video.volume = Number(volume.value);
-      video.muted = video.volume === 0;
-    });
-    fullscreen.addEventListener("click", () => {
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      else container.requestFullscreen().catch(() => {});
-    });
-
-    const variants = player.getVariantTracks();
-    const active = variants.find(track => track.active) || variants.find(track => track.videoId != null) || variants[0];
-    const audioTracks = [];
-    const seenAudio = new Set();
-    variants.forEach(track => {
-      if (track.audioId == null || seenAudio.has(track.audioId)) return;
-      seenAudio.add(track.audioId);
-      audioTracks.push(track);
-    });
-    audio.innerHTML = "";
-    if (audioTracks.length) {
-      audioTracks.forEach((track, index) => {
-        const option = new Option(track.label || track.language || ("Áudio " + (index + 1)), String(track.audioId));
-        option.selected = !!(active && track.audioId === active.audioId);
-        audio.add(option);
-      });
-      audio.disabled = audioTracks.length < 2;
-      audio.addEventListener("change", () => {
-        const chosen = audioTracks.find(track => String(track.audioId) === audio.value);
-        if (!chosen) return;
-        const matches = variants.filter(track => track.audioId === chosen.audioId);
-        player.selectVariantTrack(matches.find(track => active && track.videoId === active.videoId) || matches[0], true);
-      });
-    } else {
-      audio.add(new Option("Áudio indisponível", ""));
-      audio.disabled = true;
+  function setupShakaControls(shaka, player, video, container) {
+    if (!shaka.ui || !shaka.ui.Overlay) {
+      throw new Error("A interface de controles do Shaka Player não foi carregada.");
     }
 
-    const textTracks = player.getTextTracks();
-    subtitles.innerHTML = "";
-    subtitles.add(new Option("Desativadas", "off"));
-    textTracks.forEach((track, index) => subtitles.add(new Option(track.label || track.language || ("Legenda " + (index + 1)), String(track.id))));
-    subtitles.disabled = textTracks.length === 0;
-    subtitles.addEventListener("change", () => {
-      if (subtitles.value === "off") {
-        player.setTextTrackVisibility(false);
-      } else {
-        const chosen = textTracks.find(track => String(track.id) === subtitles.value);
-        if (chosen) {
-          player.selectTextTrack(chosen);
-          player.setTextTrackVisibility(true);
-        }
-      }
+    activeShakaUi = new shaka.ui.Overlay(player, container, video);
+    activeShakaUi.configure({
+      controlPanelElements: [
+        "play_pause",
+        "time_and_duration",
+        "spacer",
+        "mute",
+        "volume",
+        "fullscreen",
+        "overflow_menu"
+      ],
+      overflowMenuButtons: [
+        "captions",
+        "language",
+        "playback_rate",
+        "picture_in_picture"
+      ],
+      enableTooltips: true
     });
-    if (!variants.some(track => track.videoId != null)) {
-      const statusBox = container.querySelector(".lumi-player-status");
-      statusBox.textContent = "O fluxo chegou ao player, mas não foi identificada uma faixa de vídeo compatível. O áudio sozinho não comprova que o vídeo possa ser decodificado.";
-      statusBox.hidden = false;
-    }
-    updatePlay();
   }
 
   async function playVideo(item) {
@@ -674,20 +606,20 @@
       const host = $("playerHost");
       host.innerHTML = "";
       const container = document.createElement("div");
-      container.className = "lumi-player";
-      container.innerHTML = '<video class="lumi-video" playsinline preload="metadata"></video>' +
-        '<div class="lumi-player-status" hidden></div>' +
-        '<div class="lumi-controls">' +
-        '<button class="lumi-control-button" data-action="play" type="button" aria-label="Reproduzir">▶</button>' +
-        '<span class="lumi-time" data-time="current">0:00</span>' +
-        '<input class="lumi-seek" data-action="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Posição do vídeo">' +
-        '<span class="lumi-time" data-time="duration">0:00</span>' +
-        '<label class="lumi-track"><span>ÁUDIO</span><select data-track="audio" aria-label="Selecionar áudio"></select></label>' +
-        '<label class="lumi-track"><span>LEGENDAS</span><select data-track="subtitles" aria-label="Selecionar legendas"></select></label>' +
-        '<label class="lumi-volume"><span>VOLUME</span><input data-action="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume"></label>' +
-        '<button class="lumi-control-button" data-action="fullscreen" type="button" aria-label="Tela cheia">⛶</button></div>';
+      container.className = "shaka-video-container";
+      container.style.cssText = "position:relative;width:100%;height:100%;min-height:360px;background:#000";
+      const video = document.createElement("video");
+      video.className = "shaka-video";
+      video.setAttribute("playsinline", "");
+      video.setAttribute("autoplay", "");
+      video.preload = "metadata";
+      video.style.cssText = "display:block;width:100%;height:100%;object-fit:contain;background:#000";
+      const statusBox = document.createElement("div");
+      statusBox.className = "lumi-player-status";
+      statusBox.hidden = true;
+      statusBox.style.cssText = "position:absolute;z-index:5;left:12px;right:12px;top:12px;padding:10px 12px;background:#4b1717e8;color:#fff;border-radius:6px;font-size:12px";
+      container.append(video, statusBox);
       host.appendChild(container);
-      const video = container.querySelector("video");
       const player = new shaka.Player();
       activeShakaPlayer = player;
       await player.attach(video);
@@ -707,7 +639,7 @@
       const isMkv = /\.mkv$/i.test(path);
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
-      setupCustomControls(player, video, container);
+      setupShakaControls(shaka, player, video, container);
       await video.play().catch(() => {});
       console.info("LUMINART-WEB / Player:", {
         audioTracks: player.getVariantTracks().filter(track => track.audioId != null).length,
