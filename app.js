@@ -12,12 +12,18 @@
   const search = $("searchInput");
   let entries = [];
   let mapEntries = [];
-  let visualCatalog = { version: 1, items: {} };
+  let visualCatalog = { version: 2, items: {} };
+  const SPECIALIZED_VISUAL_FILES = [
+    "catalogo_visual_filmes.json",
+    "catalogo_visual_series.json",
+    "catalogo_visual_desenhos.json",
+    "catalogo_visual_novelas.json",
+    "catalogo_visual_animes.json"
+  ];
   let seriesVisualCatalog = { version: 2, items: {} };
   let seriesCatalog = { version: 2, series: {}, episodes: {} };
   let visualDraft = {};
   const ADMIN_MODE = new URLSearchParams(location.search).get("modo") === "admin";
-  const VISUAL_FILE = "catalogo_visual.json";
   const VISUAL_DRAFT_KEY = "luminart_visual_draft_v1";
 
   function setStatus() {
@@ -543,33 +549,46 @@
   async function loadVisualCatalog() {
     const stamp = Date.now();
     const requests = await Promise.allSettled([
-      fetch("./" + VISUAL_FILE + "?v=" + stamp, { cache: "no-store" }),
-      fetch("./catalogo_visual_series.json?v=" + stamp, { cache: "no-store" }),
+      ...SPECIALIZED_VISUAL_FILES.map(file =>
+        fetch("./" + file + "?v=" + stamp, { cache: "no-store" })
+      ),
       fetch("./catalog_series.json?v=" + stamp, { cache: "no-store" })
     ]);
-    if (requests[0].status === "fulfilled" && requests[0].value.ok) {
+
+    const mergedItems = {};
+    for (let index = 0; index < SPECIALIZED_VISUAL_FILES.length; index++) {
+      const request = requests[index];
+      if (request.status !== "fulfilled" || !request.value.ok) continue;
       try {
-        const data = await requests[0].value.json();
-        if (data && data.items && typeof data.items === "object") visualCatalog = data;
-      } catch (error) { console.warn("Catálogo visual geral inválido:", error); }
+        const data = await request.value.json();
+        if (!data || !data.items || typeof data.items !== "object" || Array.isArray(data.items)) {
+          console.warn("Catálogo visual especializado inválido:", SPECIALIZED_VISUAL_FILES[index]);
+          continue;
+        }
+        Object.assign(mergedItems, data.items);
+        if (SPECIALIZED_VISUAL_FILES[index] === "catalogo_visual_series.json" && Number(data.version) >= 2) {
+          seriesVisualCatalog = data;
+        }
+      } catch (error) {
+        console.warn("Não foi possível ler " + SPECIALIZED_VISUAL_FILES[index] + ":", error);
+      }
     }
-    if (requests[1].status === "fulfilled" && requests[1].value.ok) {
+    visualCatalog = { version: 2, items: mergedItems };
+
+    const episodesRequest = requests[SPECIALIZED_VISUAL_FILES.length];
+    if (episodesRequest.status === "fulfilled" && episodesRequest.value.ok) {
       try {
-        const data = await requests[1].value.json();
-        if (data && data.version >= 2 && data.items && typeof data.items === "object") seriesVisualCatalog = data;
-      } catch (error) { console.warn("Catálogo visual de séries inválido:", error); }
-    }
-    if (requests[2].status === "fulfilled" && requests[2].value.ok) {
-      try {
-        const data = await requests[2].value.json();
+        const data = await episodesRequest.value.json();
         if (data && data.series && data.episodes) seriesCatalog = data;
-      } catch (error) { console.warn("Catálogo de episódios inválido:", error); }
+      } catch (error) {
+        console.warn("Catálogo interno de episódios inválido:", error);
+      }
     }
+
     visualDraft = { ...(visualCatalog.items || {}), ...visualDraft };
     rebuildEntries();
     render();
   }
-
 
   function openSeriesDetail(item) {
     const id = item.seriesId;
