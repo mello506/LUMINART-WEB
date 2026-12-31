@@ -147,11 +147,25 @@
     })).filter(item => item.title);
   }
 
+  function isSeriesEpisodeEntry(item) {
+    const fields = [item && item.key, item && item.title, item && item.target]
+      .map(value => cleanText(value).replace(/\\/g, "/"));
+    if (fields.some(value => /^SRS_\\d+_S\\d+_EP\\d+$/i.test(value))) return true;
+
+    const seriesIds = Object.keys(seriesVisualCatalog && seriesVisualCatalog.items || {});
+    return seriesIds.some(id => fields.some(value =>
+      value.toUpperCase().includes((id + "_S").toUpperCase()) &&
+      /_S\\d+_EP\\d+/i.test(value)
+    ));
+  }
+
   function rebuildEntries() {
-    // O mapa de séries contém links de episódios; a biblioteca principal recebe somente a capa da série.
+    // Episódios de séries nunca aparecem soltos em Desenhos ou noutra categoria.
+    // A biblioteca recebe apenas o card da série, com a capa do catálogo visual de Séries.
     entries = mapEntries.filter(item =>
       item.type !== "SERIES" &&
-      !/^mapa_links_series[.]json$/i.test(item.sourceMap || "")
+      !/^mapa_links_series[.]json$/i.test(item.sourceMap || "") &&
+      !isSeriesEpisodeEntry(item)
     ).concat(buildSeriesEntries());
   }
 
