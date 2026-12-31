@@ -42,3 +42,28 @@ footer{display:flex;justify-content:space-between;gap:12px;margin-top:48px;paddi
 .player-host .shaka-video{width:100%;height:100%;object-fit:contain}
 .player-message{height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;padding:30px;color:#e7eaf2;text-align:center;font-size:14px;line-height:1.65}
 @media(max-width:600px){.player-host{height:55vh;min-height:240px}.player-dialog-header{height:56px}}
+
+
+/* Player LUMITUBE: controles próprios em uma única barra inferior. */
+.player-dialog{width:min(1160px,96vw);max-width:96vw;border:1px solid #30394a;border-radius:18px;overflow:hidden}
+.player-dialog-header{height:66px;padding:0 22px;background:#101522}
+.player-dialog-header strong{font-size:15px;letter-spacing:.2px}
+.player-dialog-header small{font-size:11px;color:#aab4c7}
+.player-host{height:auto;min-height:0;background:#05070b}
+.lumi-player{position:relative;width:100%;background:#05070b;display:flex;flex-direction:column}
+.lumi-video{display:block;width:100%;height:auto;max-height:calc(78vh - 124px);aspect-ratio:16/9;object-fit:contain;background:#000}
+.lumi-controls{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 16px;background:linear-gradient(180deg,#171e2b,#0d121c);border-top:1px solid #30394a}
+.lumi-control-button{flex:0 0 42px;width:42px;height:42px;border:1px solid #3a4559;border-radius:11px;background:#222c3d;color:#fff;font-size:19px;cursor:pointer}
+.lumi-control-button:hover{background:#34425a;border-color:#7889a7}
+.lumi-time{flex:0 0 auto;color:#d5dbea;font-size:12px;font-variant-numeric:tabular-nums}
+.lumi-seek{flex:1 1 100px;min-width:60px;accent-color:#9b7cff;cursor:pointer}
+.lumi-track,.lumi-volume{display:flex;flex-direction:column;gap:5px;min-width:125px}
+.lumi-track span,.lumi-volume span{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#9da9bd}
+.lumi-track select{width:100%;height:34px;padding:0 9px;border:1px solid #3a4559;border-radius:8px;background:#171f2d;color:#f2f4fa;font-size:12px;outline:none}
+.lumi-track select:disabled{opacity:.55}
+.lumi-volume{min-width:95px;max-width:110px}
+.lumi-volume input{width:100%;accent-color:#9b7cff;cursor:pointer}
+.lumi-player-status{position:absolute;top:14px;left:14px;right:14px;padding:12px 15px;border:1px solid #755d39;border-radius:10px;background:#211b12ed;color:#ffe2ad;font-size:12px;line-height:1.5}
+.lumi-player-status[hidden]{display:none}
+@media(max-width:850px){.lumi-controls{flex-wrap:wrap;gap:9px;padding:10px}.lumi-seek{order:2;flex-basis:calc(100% - 100px)}.lumi-track{flex:1 1 130px}.lumi-volume{flex:1 1 90px}.lumi-video{max-height:62vh}}
+@media(max-width:520px){.player-dialog{width:98vw;max-width:98vw}.player-dialog-header{height:56px;padding:0 12px}.lumi-controls{gap:7px}.lumi-control-button{flex-basis:36px;width:36px;height:36px}.lumi-time{font-size:10px}.lumi-track{min-width:calc(50% - 8px)}.lumi-track select{font-size:11px}.lumi-volume{min-width:80px}}
