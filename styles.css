@@ -673,3 +673,21 @@ body.series-standalone .collection-movie-grid.series-episode-posters{margin:0 au
 .player-host movi-player.lumi-movi-player{display:block!important;width:100%!important;height:100%!important;min-height:220px!important;aspect-ratio:16/9!important}
 .player-host .lumi-player-status{position:absolute;z-index:20;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #d66b6b;background:#401b1bf2;color:#fff;border-radius:7px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .player-host .lumi-player-status[hidden]{display:none!important}
+
+
+/* Seletor de áudio e legendas visível abaixo do vídeo */
+.player-host{aspect-ratio:auto!important;min-height:0!important}
+.lumi-player-shell{position:relative;width:100%;background:#05070b}
+.player-host movi-player.lumi-movi-player{display:block!important;width:100%!important;height:auto!important;min-height:220px!important;aspect-ratio:16/9!important}
+.lumi-trackbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:48px;padding:7px 14px;background:#111722;border-top:1px solid #ffffff18}
+.lumi-track-button{display:grid;place-items:center;width:38px;height:34px;padding:0;border:1px solid #ffffff30;border-radius:6px;background:#252d3e;color:#fff;font-size:24px;line-height:1;cursor:pointer;transition:background .15s,border-color .15s}
+.lumi-track-button:hover,.lumi-track-button.active{background:#39465d;border-color:var(--accent)}
+.lumi-track-button:disabled{opacity:.38;cursor:not-allowed}
+.lumi-track-button .lumi-subtitle-icon{font-size:21px;line-height:1}
+.lumi-track-menu{position:absolute;z-index:30;right:12px;bottom:54px;display:flex;flex-direction:column;gap:3px;min-width:220px;max-width:min(340px,calc(100% - 24px));max-height:min(45vh,300px);overflow:auto;padding:7px;border:1px solid #ffffff2b;border-radius:9px;background:#171e2bf5;color:#f4f6fb;box-shadow:0 10px 30px #0009;backdrop-filter:blur(12px)}
+.lumi-track-menu[hidden]{display:none!important}
+.lumi-track-option{width:100%;padding:10px 12px;border:0;border-radius:5px;background:transparent;color:#f4f6fb;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+.lumi-track-option:hover,.lumi-track-option.selected{background:#ffffff18}
+.lumi-track-option.selected:before{content:"✓ ";color:var(--accent);font-weight:700}
+.lumi-track-empty{padding:12px;color:#aeb8ca;font-size:12px}
+@media(max-width:650px){.lumi-trackbar{min-height:44px;padding:6px 10px}.lumi-track-menu{right:8px;bottom:50px}}
