@@ -12,10 +12,11 @@ const MAP_FILES=[
 ];
 const $=id=>document.getElementById(id);
 let busy=false;
+const MAP_BUTTONS=["publishVisual","publishMapFilmes","publishMapSeries","publishMapNovelas","publishMapDesenhos","publishMapAnimes"];
 function status(message){$("publishStatus").textContent=message}
 function setBusy(value,label){
  busy=value;
- ["publishVisual","publishMaps","publishAll"].forEach(id=>{$(id).disabled=value});
+ MAP_BUTTONS.forEach(id=>{$(id).disabled=value});
  if(value)$("footerStatus").textContent=label||"Publicando arquivos";
  else $("footerStatus").textContent="Aguardando arquivos";
 }
@@ -85,44 +86,31 @@ async function runVisual(){
  try{await publishVisualFile(token,prepared);status("Catálogo visual publicado com sucesso no GitHub.");}
  finally{setBusy(false);$("publicationToken").value=""}
 }
-async function runMaps(){
+async function runOneMap(id,name){
  const token=await getToken();
- const prepared=[];
- for(const [id,name] of MAP_FILES)prepared.push({name,data:await readJson(id,name,false)});
- setBusy(true,"Enviando mapas ao cPanel");
+ const prepared=await readJson(id,name,false);
+ setBusy(true,"Enviando "+name+" ao cPanel");
  try{
-  for(let i=0;i<prepared.length;i++){
-   status("Enviando mapa "+(i+1)+" de "+prepared.length+": "+prepared[i].name);
-   await publishMapFile(token,prepared[i].name,prepared[i].data);
-  }
-  status("Concluído: os cinco mapas foram publicados no cPanel.");
- }catch(e){status("Publicação interrompida. "+(e.message||String(e)));throw e}
- finally{setBusy(false);$("publicationToken").value=""}
-}
-async function runAll(){
- const token=await getToken();
- const visual=await readJson("fileVisual",VISUAL_FILE,true);
- const maps=[];
- for(const [id,name] of MAP_FILES)maps.push({name,data:await readJson(id,name,false)});
- setBusy(true,"Publicando catálogo e mapas");
- try{
-  status("1/6 — Publicando catálogo visual no GitHub...");
-  await publishVisualFile(token,visual);
-  for(let i=0;i<maps.length;i++){
-   status((i+2)+"/6 — Enviando "+maps[i].name+" ao cPanel...");
-   await publishMapFile(token,maps[i].name,maps[i].data);
-  }
-  status("Concluído: catálogo visual no GitHub e cinco mapas no cPanel.");
- }catch(e){status("Publicação interrompida. "+(e.message||String(e)));throw e}
- finally{setBusy(false);$("publicationToken").value=""}
+  status("Validando e enviando "+name+" ao cPanel...");
+  await publishMapFile(token,name,prepared);
+  status(name+" publicado com sucesso no cPanel.");
+ }finally{setBusy(false);$("publicationToken").value=""}
 }
 async function action(fn){
  if(busy)return;
  try{await fn()}catch(e){status(e.message||String(e));$("footerStatus").textContent="Verifique os arquivos e tente novamente";$("publicationToken").value=""}
 }
 $("publishVisual").addEventListener("click",()=>action(runVisual));
-$("publishMaps").addEventListener("click",()=>action(runMaps));
-$("publishAll").addEventListener("click",()=>action(runAll));
+const mapButtons=[
+ ["publishMapFilmes","fileFilmes","mapa_links_filmes.json"],
+ ["publishMapSeries","fileSeries","mapa_links_series.json"],
+ ["publishMapNovelas","fileNovelas","mapa_links_novelas.json"],
+ ["publishMapDesenhos","fileDesenhos","mapa_links_desenhos.json"],
+ ["publishMapAnimes","fileAnimes","mapa_links_animes.json"]
+];
+for(const [buttonId,inputId,name] of mapButtons){
+ $(buttonId).addEventListener("click",()=>action(()=>runOneMap(inputId,name)));
+}
 for(const [id,name] of [["fileVisual",VISUAL_FILE],...MAP_FILES]){
  $(id).addEventListener("change",()=>{
   const file=$(id).files&&$(id).files[0];
