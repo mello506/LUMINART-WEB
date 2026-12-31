@@ -1,47 +1,56 @@
 (() => {
-"use strict";
+    "use strict";
 
-const WORKER = "https://tube.melloantoniocarlos506.workers.dev";
-const WORKER_HOST = new URL(WORKER).hostname.toLowerCase();
-const input = document.getElementById("fantasy");
-const result = document.getElementById("result");
-const testButton = document.getElementById("test");
+    const WORKER = "https://tube.melloantoniocarlos506.workers.dev";
+    const WORKER_HOST = new URL(WORKER).hostname.toLowerCase();
 
-function makeWorkerUrl(value) {
-  const raw = String(value || "").trim();
-  if (!raw) throw new Error("Informe o link fantasia.");
+    const input = document.getElementById("fantasy");
+    const result = document.getElementById("result");
+    const button = document.getElementById("test");
 
-  // Se já for o endereço do Worker, usa a URL original sem reconstruir
-  // o caminho. Isso preserva exatamente /0:/, acentos e percent-encoding.
-  if (/^https?:\/\//i.test(raw)) {
-    const source = new URL(raw);
-    if (source.hostname.toLowerCase() === WORKER_HOST) {
-      return raw;
+    function makeWorkerUrl(value) {
+        const raw = String(value || "").trim();
+
+        if (!raw) {
+            throw new Error("Informe o link fantasia.");
+        }
+
+        if (/^https?:\\/\\//i.test(raw)) {
+            const source = new URL(raw);
+
+            if (source.hostname.toLowerCase() === WORKER_HOST) {
+                return source.href;
+            }
+
+            return WORKER + source.pathname + source.search + source.hash;
+        }
+
+        const path = raw.startsWith("/") ? raw : "/" + raw;
+        return WORKER + path;
     }
 
-    // Links fantasia de outros domínios são encaminhados ao Worker,
-    // mantendo o caminho e a query string.
-    return WORKER + source.pathname + source.search;
-  }
+    function openThroughWorker() {
+        try {
+            const url = makeWorkerUrl(input.value);
 
-  const path = raw.startsWith("/") ? raw : "/" + raw;
-  return WORKER + path;
-}
+            result.textContent = "Conectando ao servidor de reprodução...";
+            result.className = "result success";
 
-function openThroughWorker() {
-  try {
-    const url = makeWorkerUrl(input.value);
-    result.textContent = "Abrindo pelo Worker:\n" + url;
-    // Não usar noopener aqui: window.open pode retornar null mesmo
-    // quando a aba abriu, gerando falso aviso de bloqueio.
-    window.open(url, "_blank");
-  } catch (error) {
-    result.textContent = error.message || "Não foi possível preparar o endereço.";
-  }
-}
+            // Navegação na aba atual: não usa window.open nem depende de pop-ups/F5.
+            window.location.assign(url);
 
-testButton.addEventListener("click", openThroughWorker);
-input.addEventListener("keydown", event => {
-  if (event.key === "Enter") openThroughWorker();
-});
+        } catch (error) {
+            result.textContent = error.message || "Não foi possível preparar o endereço.";
+            result.className = "result error";
+        }
+    }
+
+    button.addEventListener("click", openThroughWorker);
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            openThroughWorker();
+        }
+    });
 })();
