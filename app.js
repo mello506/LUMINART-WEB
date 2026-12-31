@@ -518,7 +518,7 @@
 
   function loadMoviPlayer() {
     if (!moviPlayerPromise) {
-      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player/dist/element.js")
+      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player@0.4.1/dist/element.js")
         .then(() => customElements.whenDefined("movi-player"))
         .catch(error => {
           moviPlayerPromise = null;
