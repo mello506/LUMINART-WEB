@@ -2,7 +2,6 @@
 "use strict";
 const CPANEL_UPLOAD="https://luminart.online/Add-on-v19/01-LUMITUBE/upload_lumitube.php";
 const REPO="mello506/LUMINART-WEB";
-const VISUAL_FILE="catalogo_visual.json";
 const SERIES_VISUAL_FILE="catalogo_visual_series.json";
 const SERIES_CATALOG_FILE="catalog_series.json";
 const MAP_FILES=[
@@ -14,7 +13,7 @@ const MAP_FILES=[
 ];
 const $=id=>document.getElementById(id);
 let busy=false;
-const MAP_BUTTONS=["publishVisual","publishSeriesCatalog","publishMapFilmes","publishMapSeries","publishMapNovelas","publishMapDesenhos","publishMapAnimes"];
+const MAP_BUTTONS=["publishSeriesCatalog","publishMapFilmes","publishMapSeries","publishMapNovelas","publishMapDesenhos","publishMapAnimes"];
 function status(message){$("publishStatus").textContent=message}
 function setBusy(value,label){
  busy=value;
@@ -35,8 +34,8 @@ async function readJson(id,expectedName,isVisual){
  try{data=JSON.parse(await file.text())}catch{throw Error("O arquivo "+expectedName+" não contém JSON válido.")}
  if(!data||typeof data!=="object"||Array.isArray(data))throw Error("Estrutura inválida em "+expectedName+": esperado um objeto JSON.");
  if(isVisual){
-  if(!data.items||typeof data.items!=="object"||Array.isArray(data.items))throw Error("catalogo_visual.json precisa conter um objeto 'items'.");
-  if(Object.keys(data.items).length===0)throw Error("catalogo_visual.json está sem obras. Publicação bloqueada para evitar apagar o catálogo online.");
+  if(!data.items||typeof data.items!=="object"||Array.isArray(data.items))throw Error(expectedName+" precisa conter um objeto 'items'.");
+  if(Object.keys(data.items).length===0)throw Error(expectedName+" está sem obras. Publicação bloqueada para evitar apagar o catálogo online.");
  }else if(Object.keys(data).length===0)throw Error(expectedName+" está vazio. Publicação bloqueada.");
  return {file,data};
 }
@@ -63,9 +62,6 @@ async function publishGithubJson(token,name,data,messageText){
   throw Error("GitHub recusou "+name+": HTTP "+response.status+(result.message?" — "+result.message:""));
  }
 }
-async function publishVisualFile(token,prepared){
- await publishGithubJson(token,VISUAL_FILE,prepared.data,"Publica catálogo visual cumulativo da LUMINART");
-}
 async function publishSeriesCatalogFiles(token,visual,catalog){
  await publishGithubJson(token,SERIES_VISUAL_FILE,visual.data,"Publica catálogo visual de séries da LUMINART");
  await publishGithubJson(token,SERIES_CATALOG_FILE,catalog.data,"Publica catálogo de episódios de séries da LUMINART");
@@ -85,14 +81,6 @@ async function getToken(){
  const token=$("publicationToken").value.trim();
  if(!token)throw Error("Informe o token de publicação.");
  return token;
-}
-async function runVisual(){
- const token=await getToken();
- const prepared=await readJson("fileVisual",VISUAL_FILE,true);
- setBusy(true,"Enviando catálogo ao GitHub");
- status("Validando e publicando catalogo_visual.json...");
- try{await publishVisualFile(token,prepared);status("Catálogo visual publicado com sucesso no GitHub.");}
- finally{setBusy(false);$("publicationToken").value=""}
 }
 async function runSeriesCatalog(){
  const token=await getToken();
@@ -127,7 +115,6 @@ async function action(fn){
  if(busy)return;
  try{await fn()}catch(e){status(e.message||String(e));$("footerStatus").textContent="Verifique os arquivos e tente novamente";$("publicationToken").value=""}
 }
-$("publishVisual").addEventListener("click",()=>action(runVisual));
 $("publishSeriesCatalog").addEventListener("click",()=>action(runSeriesCatalog));
 const mapButtons=[
  ["publishMapFilmes","fileFilmes","mapa_links_filmes.json"],
@@ -139,7 +126,7 @@ const mapButtons=[
 for(const [buttonId,inputId,name] of mapButtons){
  $(buttonId).addEventListener("click",()=>action(()=>runOneMap(inputId,name)));
 }
-for(const [id,name] of [["fileVisual",VISUAL_FILE],["fileVisualSeries",SERIES_VISUAL_FILE],["fileCatalogSeries",SERIES_CATALOG_FILE],...MAP_FILES]){
+for(const [id,name] of [["fileVisualSeries",SERIES_VISUAL_FILE],["fileCatalogSeries",SERIES_CATALOG_FILE],...MAP_FILES]){
  $(id).addEventListener("change",()=>{
   const file=$(id).files&&$(id).files[0];
   if(file)$("footerStatus").textContent=name+" selecionado";
