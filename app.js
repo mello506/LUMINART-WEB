@@ -748,9 +748,12 @@
         const poster = thumbnailUrl
           ? '<img src="' + escapeHtml(thumbnailUrl) + '" alt="' + escapeHtml(episode.name) + '" loading="lazy">'
           : '<span class="poster-fallback">▶</span>';
+        const displayName = String(episode.name || "")
+          .replace(/^\\s*(?:(?:temporada|temp\\.?|t)\\s*\\d{1,2}\\s*[-_. ]*|s\\d{1,2}\\s*[-_. ]*)?(?:epis[oó]dio\\s*)?(?:e(?:p)?\\s*)?\\d{1,3}\\s*[-_.):]+\\s*/i, "")
+          .trim() || episode.name;
         return '<button class="series-episode-poster" type="button" data-episode-marker="' + escapeHtml(episode.marker) + '">' +
           '<div class="poster">' + poster + '</div>' +
-          '<div class="video-meta"><h3>' + escapeHtml(episode.name) + '</h3></div></button>';
+          '<div class="video-meta"><h3>' + escapeHtml(displayName) + '</h3></div></button>';
       }).join("");
       list.querySelectorAll("[data-episode-marker]").forEach(button => {
         button.addEventListener("click", () => {
