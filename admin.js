@@ -3,6 +3,8 @@
 const CPANEL_UPLOAD="https://luminart.online/Add-on-v19/01-LUMITUBE/upload_lumitube.php";
 const REPO="mello506/LUMINART-WEB";
 const VISUAL_FILE="catalogo_visual.json";
+const SERIES_VISUAL_FILE="catalogo_visual_series.json";
+const SERIES_CATALOG_FILE="catalog_series.json";
 const MAP_FILES=[
  ["fileFilmes","mapa_links_filmes.json"],
  ["fileSeries","mapa_links_series.json"],
@@ -12,7 +14,7 @@ const MAP_FILES=[
 ];
 const $=id=>document.getElementById(id);
 let busy=false;
-const MAP_BUTTONS=["publishVisual","publishMapFilmes","publishMapSeries","publishMapNovelas","publishMapDesenhos","publishMapAnimes"];
+const MAP_BUTTONS=["publishVisual","publishSeriesCatalog","publishMapFilmes","publishMapSeries","publishMapNovelas","publishMapDesenhos","publishMapAnimes"];
 function status(message){$("publishStatus").textContent=message}
 function setBusy(value,label){
  busy=value;
@@ -44,23 +46,29 @@ function toBase64(text){
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
  return btoa(binary);
 }
-async function publishVisualFile(token,prepared){
- const url="https://api.github.com/repos/"+REPO+"/contents/"+VISUAL_FILE;
+async function publishGithubJson(token,name,data,messageText){
+ const url="https://api.github.com/repos/"+REPO+"/contents/"+name;
  const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28"};
  const current=await fetch(url,{headers,cache:"no-store"});
  let sha="";
  if(current.ok){const existing=await current.json();sha=existing.sha}
- else if(current.status!==404)throw Error("Não foi possível consultar catalogo_visual.json no GitHub: HTTP "+current.status);
- const content=JSON.stringify(prepared.data,null,2);
+ else if(current.status!==404)throw Error("Não foi possível consultar "+name+" no GitHub: HTTP "+current.status);
  const response=await fetch(url,{method:"PUT",headers:headers,body:JSON.stringify({
-  message:"Publica catálogo visual cumulativo da LUMINART",
-  content:toBase64(content),
+  message:messageText,
+  content:toBase64(JSON.stringify(data,null,2)),
   ...(sha?{sha}: {})
  })});
  if(!response.ok){
   const result=await response.json().catch(()=>({}));
-  throw Error("GitHub recusou catalogo_visual.json: HTTP "+response.status+(result.message?" — "+result.message:""));
+  throw Error("GitHub recusou "+name+": HTTP "+response.status+(result.message?" — "+result.message:""));
  }
+}
+async function publishVisualFile(token,prepared){
+ await publishGithubJson(token,VISUAL_FILE,prepared.data,"Publica catálogo visual cumulativo da LUMINART");
+}
+async function publishSeriesCatalogFiles(token,visual,catalog){
+ await publishGithubJson(token,SERIES_VISUAL_FILE,visual.data,"Publica catálogo visual de séries da LUMINART");
+ await publishGithubJson(token,SERIES_CATALOG_FILE,catalog.data,"Publica catálogo de episódios de séries da LUMINART");
 }
 async function publishMapFile(token,name,prepared){
  const form=new FormData();
@@ -86,6 +94,25 @@ async function runVisual(){
  try{await publishVisualFile(token,prepared);status("Catálogo visual publicado com sucesso no GitHub.");}
  finally{setBusy(false);$("publicationToken").value=""}
 }
+async function runSeriesCatalog(){
+ const token=await getToken();
+ const visual=await readJson("fileVisualSeries",SERIES_VISUAL_FILE,true);
+ const catalog=await readJson("fileCatalogSeries",SERIES_CATALOG_FILE,false);
+ if(Number(visual.data.version)!==2)throw Error(SERIES_VISUAL_FILE+" precisa estar na versão 2.");
+ if(!catalog.data.series||typeof catalog.data.series!=="object"||Array.isArray(catalog.data.series)||
+    !catalog.data.episodes||typeof catalog.data.episodes!=="object"||Array.isArray(catalog.data.episodes)){
+  throw Error(SERIES_CATALOG_FILE+" precisa conter os objetos 'series' e 'episodes'.");
+ }
+ if(Object.keys(catalog.data.series).length===0||Object.keys(catalog.data.episodes).length===0){
+  throw Error(SERIES_CATALOG_FILE+" está sem séries ou episódios. Publicação bloqueada.");
+ }
+ setBusy(true,"Enviando catálogos de séries ao GitHub");
+ status("Validando e publicando os dois catálogos de séries...");
+ try{
+  await publishSeriesCatalogFiles(token,visual,catalog);
+  status("Catálogo visual de séries e catálogo de episódios publicados com sucesso no GitHub.");
+ }finally{setBusy(false);$("publicationToken").value=""}
+}
 async function runOneMap(id,name){
  const token=await getToken();
  const prepared=await readJson(id,name,false);
@@ -101,6 +128,7 @@ async function action(fn){
  try{await fn()}catch(e){status(e.message||String(e));$("footerStatus").textContent="Verifique os arquivos e tente novamente";$("publicationToken").value=""}
 }
 $("publishVisual").addEventListener("click",()=>action(runVisual));
+$("publishSeriesCatalog").addEventListener("click",()=>action(runSeriesCatalog));
 const mapButtons=[
  ["publishMapFilmes","fileFilmes","mapa_links_filmes.json"],
  ["publishMapSeries","fileSeries","mapa_links_series.json"],
@@ -111,7 +139,7 @@ const mapButtons=[
 for(const [buttonId,inputId,name] of mapButtons){
  $(buttonId).addEventListener("click",()=>action(()=>runOneMap(inputId,name)));
 }
-for(const [id,name] of [["fileVisual",VISUAL_FILE],...MAP_FILES]){
+for(const [id,name] of [["fileVisual",VISUAL_FILE],["fileVisualSeries",SERIES_VISUAL_FILE],["fileCatalogSeries",SERIES_CATALOG_FILE],...MAP_FILES]){
  $(id).addEventListener("change",()=>{
   const file=$(id).files&&$(id).files[0];
   if(file)$("footerStatus").textContent=name+" selecionado";
