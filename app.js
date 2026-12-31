@@ -250,6 +250,43 @@
         (options.length ? choices : '<div class="selection-empty">Ainda não há opções cadastradas nesta categoria.</div>');
     }
 
+    const collectionDetail = $("collectionDetail");
+    const showCollectionDetail = !searching && activeView === "results" && activeMode === "collection" && Boolean(activeValue);
+    collectionDetail.innerHTML = "";
+    collectionDetail.classList.toggle("hidden", !showCollectionDetail);
+    if (showCollectionDetail) {
+      const collectionMeta = pool.map(item => visualFor(item)).find(meta => meta.collection === activeValue) || {};
+      const art = collectionMeta.fanart
+        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionMeta.fanart) + '" alt="" onerror="this.remove()">'
+        : '<div class="collection-hero-placeholder"></div>';
+      const description = collectionMeta.description || "Explore os conteúdos desta coleção.";
+      const cards = filtered.map(item => {
+        const meta = visualFor(item);
+        const title = itemTitle(item);
+        const poster = meta.poster
+          ? '<img src="' + escapeHtml(meta.poster) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.remove()">'
+          : '<span class="poster-fallback">▶</span>';
+        return '<article class="video-card" data-collection-play="' + escapeHtml(item.key) + '"><div class="poster">' +
+          poster + '<div class="play-overlay"><span>▶</span></div></div><div class="video-meta"><h3>' +
+          escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || "Conteúdo") + '</p></div></article>';
+      }).join("");
+      collectionDetail.innerHTML =
+        '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-collection>← Voltar às coleções</button></div>' +
+        '<section class="collection-hero">' + art + '<div class="collection-hero-shade"></div>' +
+        '<div class="collection-hero-copy"><span class="eyebrow">COLEÇÃO</span><h2>' + escapeHtml(activeValue) +
+        '</h2><p>' + escapeHtml(description) + '</p><span class="collection-film-count">' +
+        filtered.length + (filtered.length === 1 ? " conteúdo" : " conteúdos") + '</span></div></section>' +
+        '<section class="collection-posters-section" aria-label="Conteúdos da coleção">' +
+        '<div class="collection-posters-heading"><h2>Conteúdos da coleção</h2></div>' +
+        '<div class="collection-movie-grid">' + cards + '</div></section>';
+      collectionDetail.querySelectorAll("[data-collection-play]").forEach(card => {
+        card.addEventListener("click", () => {
+          const item = entries.find(entry => entry.key === card.dataset.collectionPlay);
+          if (item) playVideo({ ...item, title: itemTitle(item) });
+        });
+      });
+    }
+
     const featuredHome = $("featuredHome");
     const showHome = !searching && activeView === "home";
     featuredHome.innerHTML = "";
@@ -294,8 +331,8 @@
     }
 
     catalog.innerHTML = "";
-    catalog.classList.toggle("hidden", !showResults);
-    $("resultsToolbar").classList.toggle("hidden", !showResults);
+    catalog.classList.toggle("hidden", !showResults || showCollectionDetail);
+    $("resultsToolbar").classList.toggle("hidden", !showResults || showCollectionDetail);
     $("selectionLabel").textContent = searching ? "Resultados da busca"
       : activeMode === "collection" ? "Coleção: " + activeValue
         : activeMode === "genre" ? "Gênero: " + activeValue
@@ -754,6 +791,13 @@
     if (choice) {
       activeValue = choice.dataset.value;
       activeView = "results";
+      render();
+    }
+  });
+  $("collectionDetail").addEventListener("click", event => {
+    if (event.target.closest("[data-close-collection]")) {
+      activeValue = "";
+      activeView = "chooser";
       render();
     }
   });
