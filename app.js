@@ -11,6 +11,11 @@
   const status = document.querySelector(".source-status");
   const search = $("searchInput");
   let entries = [];
+  let visualCatalog = { version: 1, items: {} };
+  let visualDraft = {};
+  const ADMIN_MODE = new URLSearchParams(location.search).get("modo") === "admin";
+  const VISUAL_FILE = "catalogo_visual.json";
+  const VISUAL_DRAFT_KEY = "luminart_visual_draft_v1";
 
   function setStatus(state, text) {
     status.className = "source-status " + state;
@@ -100,10 +105,32 @@
     return WORKER_URL + (raw.startsWith("/") ? raw : "/" + raw);
   }
 
+  function visualKey(item) {
+    return String(item.target || "").trim().replace(/\\/g, "/").toLocaleLowerCase("pt-BR");
+  }
+
+  function visualFor(item) {
+    return visualDraft[visualKey(item)] || {};
+  }
+
+  function safeImage(url, alt, className) {
+    if (!url) return "";
+    return '<img class="' + className + '" src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt || "") + '" loading="lazy" onerror="this.style.display=\'none\'">';
+  }
+
   function render() {
     const term = search.value.trim().toLocaleLowerCase("pt-BR");
-    const filtered = entries.filter(item => (item.title + " " + item.key + " " + item.target)
-      .toLocaleLowerCase("pt-BR").includes(term));
+    const filtered = entries.filter(item => {
+      const meta = visualFor(item);
+      const title = meta.title || item.title || item.key;
+      return (title + " " + item.key + " " + item.target + " " + (meta.category || "") + " " + (meta.collection || ""))
+        .toLocaleLowerCase("pt-BR").includes(term);
+    }).sort((a, b) => {
+      const af = visualFor(a).featured ? 1 : 0;
+      const bf = visualFor(b).featured ? 1 : 0;
+      return bf - af || (visualFor(a).title || a.title || a.key).localeCompare(
+        visualFor(b).title || b.title || b.key, "pt-BR", { sensitivity: "base" });
+    });
 
     catalog.innerHTML = "";
     if (!filtered.length) {
@@ -116,30 +143,152 @@
 
     const fragment = document.createDocumentFragment();
     filtered.forEach(item => {
-      const title = item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+      const meta = visualFor(item);
+      const title = meta.title || item.title || (/^LINK[_-]?\\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
       const card = document.createElement("article");
-      card.className = "item";
-      const icon = document.createElement("span");
-      icon.className = "item-icon";
-      icon.textContent = "▶";
+      card.className = "item visual-item" + (meta.featured ? " is-featured" : "");
+      const poster = meta.poster
+        ? safeImage(meta.poster, title, "item-poster")
+        : '<span class="item-icon">▶</span>';
       const info = document.createElement("div");
       info.className = "item-info";
       const name = document.createElement("strong");
       name.textContent = title;
       const detail = document.createElement("small");
-      detail.textContent = "Abrir pelo Worker LUMITUBE";
+      detail.textContent = [meta.category, meta.collection, meta.description].filter(Boolean).join(" · ") || "Abrir pelo Worker LUMITUBE";
       info.append(name, detail);
       const button = document.createElement("button");
       button.className = "play";
       button.type = "button";
       button.textContent = "ASSISTIR";
-      button.addEventListener("click", () => playVideo(item));
-      card.append(icon, info, button);
+      button.addEventListener("click", () => playVideo({ ...item, title }));
+      card.innerHTML = poster;
+      card.append(info, button);
+      if (meta.fanart) {
+        card.style.setProperty("--item-fanart", 'url("' + String(meta.fanart).replace(/["\\\\]/g, "") + '")');
+        card.classList.add("has-fanart");
+      }
       fragment.appendChild(card);
     });
     catalog.appendChild(fragment);
+    const count = document.getElementById("catalogCount");
+    if (count) count.textContent = filtered.length + (filtered.length === 1 ? " desenho" : " desenhos");
   }
 
+  function loadVisualDraft() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VISUAL_DRAFT_KEY) || "{}");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) visualDraft = saved;
+    } catch { visualDraft = {}; }
+  }
+
+  function openVisualAdmin() {
+    const dialog = $("visualAdminDialog");
+    const select = $("visualItemSelect");
+    select.innerHTML = "";
+    entries.forEach((item, index) => {
+      const meta = visualFor(item);
+      const option = new Option(meta.title || item.title || decodeName(item.target), String(index));
+      select.add(option);
+    });
+    if (entries.length) {
+      select.value = "0";
+      loadVisualEditor();
+    }
+    dialog.showModal();
+  }
+
+  function loadVisualEditor() {
+    const index = Number($("visualItemSelect").value);
+    const item = entries[index];
+    if (!item) return;
+    const meta = visualFor(item);
+    $("visualTitle").value = meta.title || item.title || decodeName(item.target);
+    $("visualPoster").value = meta.poster || "";
+    $("visualFanart").value = meta.fanart || "";
+    $("visualDescription").value = meta.description || "";
+    $("visualCategory").value = meta.category || "";
+    $("visualCollection").value = meta.collection || "";
+    $("visualFeatured").checked = meta.featured === true;
+    $("visualPreview").innerHTML = safeImage(meta.poster, "Prévia da capa", "visual-preview-image") || "";
+  }
+
+  function saveVisualEditor() {
+    const item = entries[Number($("visualItemSelect").value)];
+    if (!item) return;
+    const key = visualKey(item);
+    visualDraft[key] = {
+      title: $("visualTitle").value.trim(),
+      poster: $("visualPoster").value.trim(),
+      fanart: $("visualFanart").value.trim(),
+      description: $("visualDescription").value.trim(),
+      category: $("visualCategory").value.trim(),
+      collection: $("visualCollection").value.trim(),
+      featured: $("visualFeatured").checked
+    };
+    localStorage.setItem(VISUAL_DRAFT_KEY, JSON.stringify(visualDraft));
+    visualCatalog = { version: 1, items: visualDraft };
+    render();
+    loadVisualEditor();
+    $("visualAdminStatus").textContent = "Personalização salva neste navegador. Publique no GitHub para disponibilizar aos outros dispositivos.";
+  }
+
+  async function publishVisualCatalog() {
+    const token = $("visualGithubToken").value.trim();
+    if (!token) {
+      $("visualAdminStatus").textContent = "Informe o token GitHub para publicar.";
+      return;
+    }
+    const button = $("publishVisualCatalog");
+    button.disabled = true;
+    button.textContent = "Publicando...";
+    try {
+      const api = "https://api.github.com/repos/mello506/LUMINART-WEB/contents/" + VISUAL_FILE;
+      const headers = { "Accept": "application/vnd.github+json", "Authorization": "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28" };
+      const current = await fetch(api, { headers });
+      let sha = "";
+      if (current.ok) sha = (await current.json()).sha;
+      else if (current.status !== 404) throw new Error("Leitura do GitHub: HTTP " + current.status);
+      const content = JSON.stringify({ version: 1, updated_at: new Date().toISOString(), items: visualDraft }, null, 2);
+      const bytes = new TextEncoder().encode(content);
+      let binary = "";
+      bytes.forEach(byte => binary += String.fromCharCode(byte));
+      const response = await fetch(api, {
+        method: "PUT",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: "Atualiza personalizações visuais do catálogo de desenhos",
+          content: btoa(binary),
+          ...(sha ? { sha } : {})
+        })
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error("Publicação recusada: HTTP " + response.status + (detail.message ? " — " + detail.message : ""));
+      }
+      $("visualAdminStatus").textContent = "Personalizações publicadas no GitHub. A atualização do site pode levar alguns instantes.";
+      $("visualGithubToken").value = "";
+    } catch (error) {
+      $("visualAdminStatus").textContent = error.message || String(error);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Publicar personalizações";
+    }
+  }
+
+  async function loadVisualCatalog() {
+    try {
+      const response = await fetch("./" + VISUAL_FILE + "?v=" + Date.now(), { cache: "no-store" });
+      if (response.ok) {
+        const data = await response.json();
+        if (data && data.items && typeof data.items === "object") visualCatalog = data;
+      }
+    } catch (error) {
+      console.warn("Catálogo visual ainda não disponível:", error);
+    }
+    visualDraft = { ...(visualCatalog.items || {}), ...visualDraft };
+    render();
+  }
 
   let shakaPromise = null;
   let activeShakaPlayer = null;
@@ -390,5 +539,17 @@
 
   search.addEventListener("input", render);
   $("refreshButton").addEventListener("click", loadMap);
-  loadMap();
+  loadVisualDraft();
+  if (ADMIN_MODE) {
+    $("visualAdminOpen").hidden = false;
+    $("visualAdminOpen").addEventListener("click", openVisualAdmin);
+    $("visualItemSelect").addEventListener("change", loadVisualEditor);
+    $("visualSaveItem").addEventListener("click", saveVisualEditor);
+    $("publishVisualCatalog").addEventListener("click", publishVisualCatalog);
+    $("visualPoster").addEventListener("input", () => {
+      $("visualPreview").innerHTML = safeImage($("visualPoster").value.trim(), "Prévia da capa", "visual-preview-image");
+    });
+  }
+  $("visualAdminClose").addEventListener("click", () => $("visualAdminDialog").close());
+  Promise.all([loadMap(), loadVisualCatalog()]);
 })();
