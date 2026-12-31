@@ -176,24 +176,60 @@
     ).concat(buildSeriesEntries());
   }
 
+  function normalizeCatalogMatch(value) {
+    return cleanText(value)
+      .replace(/\\\\/g, "/")
+      .normalize("NFD")
+      .replace(/[\\u0300-\\u036f]/g, "")
+      .toLocaleLowerCase("pt-BR")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  function resolveSeriesCatalogItem(item) {
+    if (!item) return null;
+    const visualItems = seriesVisualCatalog && seriesVisualCatalog.items || {};
+    const ids = Object.keys(visualItems);
+    const rawFields = [item.seriesId, item.key, item.target, item.title]
+      .map(cleanText).filter(Boolean);
+    const normalizedFields = rawFields.map(normalizeCatalogMatch);
+    const decodedTarget = normalizeCatalogMatch(decodeName(item.target || ""));
+    const title = normalizeCatalogMatch(itemTitle(item));
+
+    let id = rawFields.find(value => Object.prototype.hasOwnProperty.call(visualItems, value));
+    if (!id) {
+      id = ids.find(candidate => rawFields.some(value =>
+        value.toLocaleUpperCase("pt-BR") === candidate.toLocaleUpperCase("pt-BR") ||
+        value.toLocaleUpperCase("pt-BR").includes(candidate.toLocaleUpperCase("pt-BR") + "_S")
+      ));
+    }
+    if (!id) {
+      id = ids.find(candidate => {
+        const meta = visualItems[candidate] || {};
+        const names = [meta.name, meta.title].map(normalizeCatalogMatch).filter(Boolean);
+        return names.some(name =>
+          (title && title === name) ||
+          (decodedTarget && decodedTarget === name) ||
+          normalizedFields.some(field => field === name)
+        );
+      });
+    }
+    return id && visualItems[id] ? { id, meta: visualItems[id] } : null;
+  }
+
   function activateCatalogItem(item) {
     if (!item) return;
-    const visualItems = seriesVisualCatalog && seriesVisualCatalog.items || {};
-    const title = itemTitle(item).trim().toLocaleLowerCase("pt-BR");
-    const seriesId = item.seriesId || Object.keys(visualItems).find(id => {
-      const meta = visualItems[id] || {};
-      const metaName = cleanText(meta.name || meta.title).toLocaleLowerCase("pt-BR");
-      return id === item.key || id === item.target || (metaName && metaName === title);
-    });
-    if (seriesId && visualItems[seriesId]) {
-      const meta = visualItems[seriesId];
+    const resolved = resolveSeriesCatalogItem(item);
+    if (resolved) {
+      const { id, meta } = resolved;
+      activeSeriesType = "SERIES";
       openSeriesDetail({
         ...item,
-        key: seriesId,
-        target: seriesId,
-        title: cleanText(meta.name || meta.title) || item.title,
+        key: id,
+        target: id,
+        title: cleanText(meta.name || meta.title) || itemTitle(item),
         type: "SERIES",
-        seriesId,
+        seriesId: id,
         seriesMeta: meta
       });
       return;
