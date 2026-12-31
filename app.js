@@ -274,7 +274,8 @@
       if (activeMode === "collection" && activeValue) {
         const selectedCollection = (interfaceConfig.collections || []).find(collection => collection.id === activeValue);
         const selectedIds = selectedCollection && Array.isArray(selectedCollection.items) ? selectedCollection.items : [];
-        filtered = pool.filter(item => selectedIds.includes(editorialId(item)));
+        filtered = pool.filter(item => selectedIds.includes(editorialId(item)))
+          .sort((a, b) => selectedIds.indexOf(editorialId(a)) - selectedIds.indexOf(editorialId(b)));
       } else if (activeMode === "genre" && activeValue) {
         filtered = pool.filter(item => itemGenres(item).includes(activeValue));
       } else if (activeMode === "letter" && activeValue) {
@@ -349,7 +350,7 @@
       collectionDetail.innerHTML =
         '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-collection>← Voltar às coleções</button></div>' +
         '<section class="collection-hero">' + art + '<div class="collection-hero-shade"></div>' +
-        '<div class="collection-hero-copy"><span class="eyebrow">COLEÇÃO</span><h2>' + escapeHtml(activeValue) +
+        '<div class="collection-hero-copy"><span class="eyebrow">COLEÇÃO</span><h2>' + escapeHtml(collectionMeta.name || activeValue) +
         '</h2><p>' + escapeHtml(description) + '</p><span class="collection-film-count">' +
         filtered.length + (filtered.length === 1 ? " conteúdo" : " conteúdos") + '</span></div></section>' +
         '<section class="collection-posters-section" aria-label="Conteúdos da coleção">' +
@@ -358,7 +359,7 @@
       collectionDetail.querySelectorAll("[data-collection-play]").forEach(card => {
         card.addEventListener("click", () => {
           const item = entries.find(entry => entry.key === card.dataset.collectionPlay);
-          if (item) playVideo({ ...item, title: itemTitle(item) });
+          if (item) activateCatalogItem(item);
         });
       });
     }
@@ -370,7 +371,7 @@
     featuredHome.classList.toggle("hidden", !showHome);
     if (showHome) {
       const featuredIds = Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured : [];
-      const featured = pool.filter(item => featuredIds.includes(editorialId(item)));
+      const featured = featuredIds.map(id => pool.find(item => editorialId(item) === id)).filter(Boolean);
       if (featured.length) {
         const row = document.createElement("div");
         row.className = "featured-row";
