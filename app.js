@@ -131,50 +131,127 @@
       return bf - af || (visualFor(a).title || a.title || a.key).localeCompare(
         visualFor(b).title || b.title || b.key, "pt-BR", { sensitivity: "base" });
     });
+
+    const featuredHome = $("featuredHome");
     catalog.innerHTML = "";
+    featuredHome.innerHTML = "";
+
+    function displayTitle(item) {
+      const meta = visualFor(item);
+      return meta.title || item.title || (/^LINK[_-]?\\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+    }
+
+    function makePoster(item, title, featured) {
+      const meta = visualFor(item);
+      const poster = document.createElement("div");
+      poster.className = "poster";
+      if (meta.poster) {
+        const img = document.createElement("img");
+        img.src = meta.poster;
+        img.alt = title;
+        img.loading = "lazy";
+        img.onerror = () => { img.remove(); };
+        poster.appendChild(img);
+      } else if (featured) {
+        const placeholder = document.createElement("div");
+        placeholder.className = "featured-poster-placeholder";
+        const icon = document.createElement("span");
+        icon.textContent = "▶";
+        const label = document.createElement("strong");
+        label.textContent = title;
+        placeholder.append(icon, label);
+        poster.appendChild(placeholder);
+      } else {
+        const fallback = document.createElement("span");
+        fallback.className = "poster-fallback";
+        fallback.textContent = "▶";
+        poster.appendChild(fallback);
+      }
+      if (!featured) {
+        const overlay = document.createElement("div");
+        overlay.className = "play-overlay";
+        const play = document.createElement("span");
+        play.textContent = "▶";
+        overlay.appendChild(play);
+        poster.appendChild(overlay);
+      }
+      return poster;
+    }
+
+    function makeInfo(item, title, featured) {
+      const meta = visualFor(item);
+      const info = document.createElement("div");
+      info.className = "video-meta";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const detail = document.createElement("p");
+      detail.textContent = [meta.category, meta.collection].filter(Boolean).join(" · ") || "Desenho";
+      info.append(heading, detail);
+      return info;
+    }
+
+    function bindCardBackground(card, item) {
+      const fanart = visualFor(item).fanart;
+      if (fanart) {
+        card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" +
+          String(fanart).replace(/['"\\\\]/g, "") + "')";
+      }
+    }
+
+    const featuredItems = term ? [] : filtered.filter(item => visualFor(item).featured).slice(0, 12);
+    featuredHome.hidden = featuredItems.length === 0;
+    if (featuredItems.length) {
+      const row = document.createElement("div");
+      row.className = "featured-row";
+      const heading = document.createElement("div");
+      heading.className = "featured-heading";
+      const headingText = document.createElement("h2");
+      headingText.textContent = "Desenhos em destaque";
+      heading.appendChild(headingText);
+      const track = document.createElement("div");
+      track.className = "featured-track";
+      featuredItems.forEach(item => {
+        const title = displayTitle(item);
+        const card = document.createElement("article");
+        card.className = "featured-card";
+        card.append(makePoster(item, title, true), makeInfo(item, title, true));
+        card.addEventListener("click", () => playVideo({ ...item, title }));
+        bindCardBackground(card, item);
+        track.appendChild(card);
+      });
+      row.append(heading, track);
+      featuredHome.appendChild(row);
+    }
+
     if (!filtered.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.innerHTML = "<div class='empty-icon'>▶</div><h3>" +
-        (entries.length ? "Nenhum desenho encontrado" : "Sua biblioteca está pronta") +
-        "</h3><p>" + (entries.length ? "Tente outro termo de busca." : "O mapa do cPanel ainda não retornou desenhos.") + "</p>";
+      const icon = document.createElement("div");
+      icon.className = "empty-icon";
+      icon.textContent = "▶";
+      const heading = document.createElement("h3");
+      heading.textContent = entries.length ? "Nenhum desenho encontrado" : "Sua biblioteca está pronta";
+      const description = document.createElement("p");
+      description.textContent = entries.length
+        ? "Tente outro termo de busca."
+        : "O mapa do cPanel ainda não retornou desenhos.";
+      empty.append(icon, heading, description);
       catalog.appendChild(empty);
     } else {
       const fragment = document.createDocumentFragment();
       filtered.forEach(item => {
-        const meta = visualFor(item);
-        const title = meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+        const title = displayTitle(item);
         const card = document.createElement("article");
-        card.className = "video-card" + (meta.featured ? " is-featured" : "");
-        const poster = document.createElement("div");
-        poster.className = "poster";
-        if (meta.poster) {
-          const img = document.createElement("img");
-          img.src = meta.poster; img.alt = title; img.loading = "lazy";
-          img.onerror = () => { img.remove(); };
-          poster.appendChild(img);
-        } else {
-          const fallback = document.createElement("span");
-          fallback.className = "poster-fallback"; fallback.textContent = "▶";
-          poster.appendChild(fallback);
-        }
-        const overlay = document.createElement("div");
-        overlay.className = "play-overlay";
-        const play = document.createElement("span"); play.textContent = "▶";
-        overlay.appendChild(play); poster.appendChild(overlay);
-        const info = document.createElement("div"); info.className = "video-meta";
-        const heading = document.createElement("h3"); heading.textContent = title;
-        const detail = document.createElement("p");
-        detail.textContent = [meta.category, meta.collection].filter(Boolean).join(" · ") || "Desenho";
-        info.append(heading, detail);
-        card.append(poster, info);
+        card.className = "video-card" + (visualFor(item).featured ? " is-featured" : "");
+        card.append(makePoster(item, title, false), makeInfo(item, title, false));
         card.addEventListener("click", () => playVideo({ ...item, title }));
-        if (meta.fanart) card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" + String(meta.fanart).replace(/['"\\]/g,"") + "')";
+        bindCardBackground(card, item);
         fragment.appendChild(card);
       });
       catalog.appendChild(fragment);
     }
-    const count = document.getElementById("catalogCount");
+
+    const count = $("catalogCount");
     if (count) count.textContent = filtered.length + (filtered.length === 1 ? " desenho" : " desenhos");
   }
 
