@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
   <title>Central de Administração | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20261230-admin-2">
-  <script src="./admin.js?v=20261230-admin-2" defer></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-publish-1">
+  <script src="./admin.js?v=20261231-publish-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -68,7 +68,7 @@
     <section class="panel tab-panel" id="panel-publish" hidden>
       <div class="panel-heading"><div><p class="eyebrow">SINCRONIZAÇÃO</p><h2>Publicação e cópia de segurança</h2><p>Publique o catálogo visual para que as alterações apareçam em todos os dispositivos.</p></div></div>
       <div class="publish-grid">
-        <div class="publish-card"><h3>Publicar no GitHub</h3><p>Atualiza o arquivo catalogo_visual.json do repositório LUMINART-WEB. Não altera o mapa do cPanel nem o Worker.</p><label>Token de acesso GitHub<input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="Token com permissão Contents: Read and write"></label><button class="btn btn-primary" id="publish">Publicar catálogo visual</button><p class="status" id="publishStatus" role="status"></p><p class="help warning">O token é utilizado temporariamente pelo navegador durante a publicação. Para autenticação realmente protegida, a publicação deverá ser transferida para um endpoint privado no servidor.</p></div>
+        <div class="publish-card"><h3>Publicação da biblioteca</h3><p>Informe uma única vez o token. A central utiliza o mesmo valor para autenticar a publicação no GitHub e o envio dos mapas ao cPanel.</p><label>Token de publicação<input id="publicationToken" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui o token de acesso"></label><div class="button-row"><button class="btn btn-primary" id="publish">Publicar catálogo visual no GitHub</button><button class="btn btn-ghost" id="publishMaps">Publicar mapas no cPanel</button><button class="btn btn-primary" id="publishAll">Publicar tudo</button></div><p class="status" id="publishStatus" role="status"></p><p class="help warning">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p></div>
         <div class="publish-card"><h3>Cópia de segurança</h3><p>Copie o conteúdo JSON para guardar uma cópia ou cole uma cópia anterior para restaurar as personalizações.</p><textarea id="backupData" rows="12" spellcheck="false" placeholder="O JSON do catálogo aparecerá aqui..."></textarea><div class="button-row"><button class="btn btn-ghost" id="makeBackup">Gerar cópia</button><button class="btn btn-ghost" id="copyBackup">Copiar JSON</button><button class="btn btn-ghost" id="restoreBackup">Restaurar JSON colado</button></div><p class="status" id="backupStatus" role="status"></p></div>
       </div>
     </section>
