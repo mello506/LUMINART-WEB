@@ -748,3 +748,180 @@ body.series-standalone .series-episode-posters .series-episode-poster .video-met
     grid-auto-columns:minmax(112px,36vw)!important;
   }
 }
+
+
+/* CORREÇÃO DEFINITIVA — detalhe de séries em tela cheia */
+body.series-standalone{
+  position:relative!important;
+  width:100%!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  overflow:hidden!important;
+  background:#080b12!important;
+}
+body.series-standalone .page,
+body.series-standalone .library-section{
+  display:block!important;
+  position:static!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+body.series-standalone #collectionDetail{
+  display:block!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:5!important;
+  width:100vw!important;
+  height:100dvh!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#080b12!important;
+}
+body.series-standalone .collection-page-toolbar{
+  position:fixed!important;
+  top:18px!important;
+  left:clamp(16px,3vw,48px)!important;
+  z-index:30!important;
+  margin:0!important;
+}
+body.series-standalone .collection-hero{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  aspect-ratio:auto!important;
+  overflow:hidden!important;
+  background:#080b12!important;
+}
+body.series-standalone .collection-hero-art,
+body.series-standalone .collection-hero-placeholder{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+body.series-standalone .collection-hero-shade{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  background:linear-gradient(90deg,#05070dd9 0%,#05070d70 42%,#05070d12 82%),linear-gradient(0deg,#080b12 0%,#080b1266 28%,transparent 65%)!important;
+}
+body.series-standalone .collection-hero-copy{
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  bottom:clamp(190px,30vh,300px)!important;
+  z-index:3!important;
+  width:min(850px,90vw)!important;
+  max-width:850px!important;
+  padding:clamp(22px,4vw,64px)!important;
+  color:#fff!important;
+  text-shadow:0 2px 8px #000!important;
+}
+body.series-standalone .collection-hero-copy h2,
+body.series-standalone .collection-hero-copy p,
+body.series-standalone .collection-hero-copy .eyebrow,
+body.series-standalone .collection-film-count{
+  color:#fff!important;
+  text-shadow:0 2px 8px #000!important;
+}
+body.series-standalone .series-episodes-section{
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:5!important;
+  width:100%!important;
+  max-height:36dvh!important;
+  margin:0!important;
+  padding:14px clamp(18px,4vw,64px) 12px!important;
+  overflow:hidden!important;
+  background:linear-gradient(0deg,#080b12f5 0%,#080b12dc 68%,#080b1200 100%)!important;
+}
+body.series-standalone .series-season-picker{
+  margin:0 auto 10px!important;
+}
+body.series-standalone .collection-movie-grid.series-episode-posters{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-auto-columns:104px!important;
+  gap:12px!important;
+  max-width:1600px!important;
+  margin:0 auto!important;
+  padding:0 0 8px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+body.series-standalone .series-episode-posters .series-episode-poster{
+  display:block!important;
+  width:104px!important;
+  min-width:104px!important;
+}
+body.series-standalone .series-episode-posters .series-episode-poster .poster{
+  width:104px!important;
+  height:104px!important;
+  aspect-ratio:1/1!important;
+  overflow:hidden!important;
+}
+body.series-standalone .series-episode-posters .series-episode-poster .poster img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+@media(max-width:650px){
+  body.series-standalone .collection-page-toolbar{
+    top:12px!important;
+    left:12px!important;
+  }
+  body.series-standalone .collection-hero-copy{
+    bottom:clamp(190px,31vh,250px)!important;
+    width:100%!important;
+    padding:18px!important;
+  }
+  body.series-standalone .collection-hero-copy h2{
+    font-size:clamp(27px,7vw,36px)!important;
+  }
+  body.series-standalone .series-episodes-section{
+    max-height:39dvh!important;
+    padding:10px 13px 8px!important;
+  }
+  body.series-standalone .series-season-picker{
+    margin-bottom:8px!important;
+  }
+  body.series-standalone .collection-movie-grid.series-episode-posters{
+    grid-auto-columns:88px!important;
+    gap:9px!important;
+  }
+  body.series-standalone .series-episode-posters .series-episode-poster{
+    width:88px!important;
+    min-width:88px!important;
+  }
+  body.series-standalone .series-episode-posters .series-episode-poster .poster{
+    width:88px!important;
+    height:88px!important;
+  }
+}
