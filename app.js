@@ -749,7 +749,7 @@
           ? '<img src="' + escapeHtml(thumbnailUrl) + '" alt="' + escapeHtml(episode.name) + '" loading="lazy">'
           : '<span class="poster-fallback">▶</span>';
         const displayName = String(episode.name || "")
-          .replace(/^\\s*(?:(?:temporada|temp\\.?|t)\\s*\\d{1,2}\\s*[-_. ]*|s\\d{1,2}\\s*[-_. ]*)?(?:epis[oó]dio\\s*)?(?:e(?:p)?\\s*)?\\d{1,3}\\s*[-_.):]+\\s*/i, "")
+          .replace(/^\s*(?:s\s*\d{1,2}\s*[-_. ]*e\s*\d{1,3}|s\s*\d{1,2}\s*e\s*\d{1,3}|temporada\s*\d{1,2}\s*[-_. ]*(?:epis[oó]dio\s*)?\d{1,3}|(?:epis[oó]dio|ep)\s*\d{1,3}|\d{1,3})\s*[-_.):–—]+\s*/i, "")
           .trim() || episode.name;
         return '<button class="series-episode-poster" type="button" data-episode-marker="' + escapeHtml(episode.marker) + '">' +
           '<div class="poster">' + poster + '</div>' +
