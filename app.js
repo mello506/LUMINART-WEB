@@ -557,6 +557,10 @@
 
   function showMoviError(host, message, requestId) {
     if (requestId !== playerRequestId || !$("playerDialog").open) return;
+    if (playerLoadTimer) {
+      clearTimeout(playerLoadTimer);
+      playerLoadTimer = null;
+    }
     let box = host.querySelector(".lumi-player-status");
     if (!box) {
       box = document.createElement("div");
@@ -593,6 +597,7 @@
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
       player.setAttribute("controls", "");
+      player.setAttribute("autoplay", "");
       player.setAttribute("playsinline", "");
       player.setAttribute("preload", "metadata");
       player.setAttribute("theme", "dark");
