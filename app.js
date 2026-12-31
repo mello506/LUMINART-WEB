@@ -666,9 +666,11 @@
       player.addEventListener("error", onPlaybackError);
       player.addEventListener("errordisplay", onPlaybackError);
 
-      host.appendChild(player);
+      // Entrega a origem antes de conectar o custom element ao DOM.
+      // O Movi inicializa o demuxer ao conectar e lê o atributo src nesse ciclo.
+      player.setAttribute("src", source);
       activeMoviPlayer = player;
-      player.src = source;
+      host.appendChild(player);
 
       playerLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
