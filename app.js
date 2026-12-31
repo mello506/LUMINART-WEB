@@ -630,8 +630,6 @@
       host.appendChild(container);
       const player = new shaka.Player();
       activeShakaPlayer = player;
-      setupShakaControls(shaka, player, video, container);
-      video.controls = false;
       await player.attach(video);
       if (requestId !== playerRequestId || !$("playerDialog").open) {
         destroyPlayer();
@@ -644,6 +642,10 @@
         statusBox.textContent = "Falha no fluxo de mídia: " + (error.message || error.code || "erro de rede ou decodificação");
         statusBox.hidden = false;
       });
+
+      // Reproduz a sequência já usada no LUMITUBE: attach, Overlay, configure, load.
+      setupShakaControls(shaka, player, video, container);
+      video.controls = false;
       player.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 2 }, abr: { enabled: true } });
       const path = decodeURIComponent(new URL(source).pathname);
       const isMkv = /\.mkv$/i.test(path);
