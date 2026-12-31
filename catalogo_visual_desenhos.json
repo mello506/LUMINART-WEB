@@ -1,5 +1,16 @@
 {
   "version": 2,
   "category": "DESENHOS",
-  "items": {}
+  "items": {
+    "DSH_000000001": {
+      "name": "Bom-Bom e Mau-Mau",
+      "year": 1968,
+      "genre": "Animação, Comédia",
+      "poster": "https://image.tmdb.org/t/p/original/7QHhFs985O0Bm5DJ5zjLO6qh3fw.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/ysP7WYmj4H29EaIdVCYUjKqfJyQ.jpg",
+      "overview": "Conta a história de Bom-Bom, um rapaz bondoso, gentil e educado, sempre vestido de branco e de Mau-Mau, invejoso, vestido de preto e armando confusão para Bom-Bom. No final Mau-Mau sempre se dá mal.",
+      "seasons": 1,
+      "episodes": 10
+    }
+  }
 }
