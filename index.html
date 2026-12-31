@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261231-shaka-native-gear-9"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261231-series-layout-fix-3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
 </head>
 
 <body>
@@ -24,7 +24,7 @@
   </section>
   <section class="library-section">
     <div class="section-heading">
-      <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Desenhos</h2></div>
+      <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Séries</h2></div>
       <span class="result-count" id="catalogCount">0 desenhos</span>
     </div>
     <div id="message" class="message" role="status" aria-live="polite" hidden></div>
@@ -33,9 +33,8 @@
       <button class="catalog-tab active" type="button" data-main="SERIES">SÉRIES</button>
     </nav>
     <nav id="subNav" class="catalog-sub-nav" aria-label="Categorias de séries">
-      <button class="catalog-chip" type="button" data-series-type="SERIES">Séries</button>
+      <button class="catalog-chip active" type="button" data-series-type="SERIES">Séries</button>
       <button class="catalog-chip" type="button" data-series-type="NOVELAS">Novelas</button>
-      <button class="catalog-chip active" type="button" data-series-type="DESENHOS">Desenhos</button>
       <button class="catalog-chip" type="button" data-series-type="ANIMES">Animes</button>
     </nav>
     <nav id="detailNav" class="catalog-detail-nav" aria-label="Filtros do catálogo">
@@ -94,6 +93,6 @@
     </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js" defer></script>
-  <script src="./app.js?v=20261231-editorial-admin-1" defer></script>
+  <script src="./app.js?v=20261231-series-layout-fix-3" defer></script>
 </body>
 </html>
