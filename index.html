@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="LUMITUBE — biblioteca de filmes, séries, desenhos, animes e novelas.">
+  <title>LUMITUBE</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.12.8/shaka-player.compiled.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="LUMITUBE início"><span class="brand-mark">L</span><span>LUMI<span>TUBE</span></span></a>
+      <nav class="main-nav" aria-label="Categorias">
+        <button class="nav-item active" data-category="Todos">Início</button>
+        <button class="nav-item" data-category="Filmes">Filmes</button>
+        <button class="nav-item" data-category="Séries">Séries</button>
+        <button class="nav-item" data-category="Desenhos">Desenhos</button>
+        <button class="nav-item" data-category="Animes">Animes</button>
+        <button class="nav-item" data-category="Novelas">Novelas</button>
+      </nav>
+      <div class="top-actions">
+        <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar no acervo..." autocomplete="off"></label>
+        <button id="reloadButton" class="icon-button" title="Atualizar biblioteca" aria-label="Atualizar biblioteca">↻</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">SUA BIBLIOTECA DIGITAL</p>
+          <h1>Seu universo de <span>entretenimento.</span></h1>
+          <p class="welcome-copy">Filmes, séries, desenhos, animes e novelas em um só lugar.</p>
+        </div>
+        <div class="welcome-orbit" aria-hidden="true"><span>▶</span></div>
+      </section>
+
+      <section class="library-section">
+        <div class="section-heading">
+          <div><p class="eyebrow">ACERVO</p><h2 id="sectionTitle">Todos os títulos</h2></div>
+          <div class="library-meta"><span id="itemCount">0 títulos</span><span id="loadStatus" class="status"><i></i> Conectando</span></div>
+        </div>
+        <div id="categoryChips" class="category-chips" aria-label="Filtrar por categoria">
+          <button class="chip selected" data-category="Todos">Todos</button>
+          <button class="chip" data-category="Filmes">Filmes</button>
+          <button class="chip" data-category="Séries">Séries</button>
+          <button class="chip" data-category="Desenhos">Desenhos</button>
+          <button class="chip" data-category="Animes">Animes</button>
+          <button class="chip" data-category="Novelas">Novelas</button>
+        </div>
+        <div id="libraryGrid" class="library-grid">
+          <div class="empty-state"><div class="loader"></div><p>Carregando biblioteca...</p></div>
+        </div>
+      </section>
+    </main>
+    <footer><span class="brand-small">LUMITUBE</span><span>Biblioteca pessoal</span></footer>
+  </div>
+
+  <div id="playerModal" class="player-modal" aria-hidden="true">
+    <div class="player-backdrop" data-close-player></div>
+    <section class="player-window" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+      <header class="player-header"><div><p class="eyebrow">REPRODUZINDO</p><h2 id="playerTitle">Título</h2></div><button id="closePlayer" class="icon-button close-button" aria-label="Fechar player">×</button></header>
+      <div class="video-wrap"><video id="videoPlayer" controls playsinline preload="metadata"></video></div>
+      <p id="playerMessage" class="player-message">Preparando reprodução...</p>
+    </section>
+  </div>
+</body>
+</html>
