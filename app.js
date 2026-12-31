@@ -136,8 +136,8 @@
 
   function typeFromMapName(fileName) {
     const name = String(fileName || "").toLowerCase();
-    const match = name.match(/^mapa_links_(.+)\\.json$/i);
-    const category = match ? match[1] : name.replace(/\\.json$/i, "").replace(/^mapa_links_?/i, "");
+    const match = name.match(/^mapa_links_(.+)[.]json$/i);
+    const category = match ? match[1] : name.replace(/[.]json$/i, "").replace(/^mapa_links_?/i, "");
     const types = {
       filmes: "FILMES",
       series: "SERIES",
@@ -706,7 +706,7 @@
       const mapNames = indexData && Array.isArray(indexData.mapas)
         ? [...new Set(indexData.mapas.filter(name =>
             typeof name === "string" &&
-            /^mapa_links_[a-z0-9_-]+\\.json$/i.test(name.trim())
+            /^mapa_links_[a-z0-9_-]+[.]json$/i.test(name.trim())
           ).map(name => name.trim()))]
         : [];
 
