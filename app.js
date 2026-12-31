@@ -920,6 +920,25 @@
       cleanText(entry.target)
     );
 
+    // Os mapas do cPanel podem guardar o identificador do episódio no
+    // endereço original do Drive, enquanto o link fantasia usa o nome amigável.
+    // Por isso, a identificação considera key, title, target e driveUrl.
+    const decodeMapField = value => {
+      let text = cleanText(value);
+      try { text = decodeURIComponent(text); } catch {}
+      return text.replace(/\\\\/g, "/");
+    };
+    const drawingIdPattern = new RegExp(
+      id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\    const drawingMapEntries = mapEntries.filter(entry =>
+      /^mapa_links_desenhos[.]json$/i.test(entry.sourceMap || "") &&
+      cleanText(entry.target)
+    );
+
+    const episodeRecords = [];
+    drawingVideos.forEach((video, index) => {"),
+      "i"
+    );
+
     const episodeRecords = [];
     drawingVideos.forEach((video, index) => {
       const fantasyUrl = cleanText(video.url || video.link);
@@ -951,19 +970,27 @@
 
     if (!episodeRecords.length) {
       drawingMapEntries.forEach((entry, index) => {
-        const fields = [entry.key, entry.title, entry.target].map(cleanText);
+        const fields = [entry.key, entry.title, entry.target, entry.driveUrl]
+          .map(decodeMapField).filter(Boolean);
         const combined = fields.join(" ");
-        const match = combined.match(/(?:^|[\\/._ -])(?:S|T)(\\d{1,2})[\\/._ -]*E(?:P)?(\\d{1,3})(?:$|[\\/._ -])/i)
-          || combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
-          || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+        const markerMatch = combined.match(/(DSH_\\d+_S\\d{1,2}_EP\\d{1,3})/i);
+        const match = markerMatch
+          ? markerMatch[0].match(/_S(\\d{1,2})_EP(\\d{1,3})$/i)
+          : combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
+            || combined.match(/(?:^|[\\/._ -])(?:S|T)(\\d{1,2})[\\/._ -]*E(?:P)?(\\d{1,3})(?:$|[\\/._ -])/i)
+            || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
         if (!match) return;
+        if (markerMatch && !drawingIdPattern.test(markerMatch[0])) return;
         const season = Number(match[1]);
         const number = Number(match[2]);
+        if (!Number.isFinite(season) || !Number.isFinite(number) || number < 1) return;
+        const marker = id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0");
+        const displayTitle = cleanText(entry.title) || decodeName(entry.key || entry.target || entry.driveUrl);
         episodeRecords.push({
-          marker: id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0"),
+          marker,
           season, number, numberEnd: number, thumbnail: number,
-          name: cleanText(entry.title) || decodeName(entry.key || entry.target),
-          url: cleanText(entry.target)
+          name: displayTitle,
+          url: cleanText(entry.target) || cleanText(entry.key)
         });
       });
     }
