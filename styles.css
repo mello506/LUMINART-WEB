@@ -30,3 +30,15 @@ h1{font-size:clamp(36px,6vw,62px);line-height:1;margin:0;letter-spacing:-2px}
 .empty{grid-column:1/-1;padding:38px 20px;text-align:center;border:1px dashed #394154;border-radius:14px;color:var(--muted);line-height:1.6}
 footer{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:#737e91;font-size:11px}
 @media(max-width:600px){.topbar{height:62px}.source-status{font-size:10px}main{padding-top:38px}.toolbar{flex-direction:column}.refresh{height:44px}.catalog{grid-template-columns:1fr 1fr;gap:9px}.item{padding:12px;gap:9px}.item-icon{width:34px;height:34px;flex-basis:34px}.item-info strong{font-size:12px}.play{padding:8px 9px;font-size:11px}footer{flex-direction:column}}
+
+.player-dialog{width:min(1100px,94vw);max-width:94vw;padding:0;border:1px solid #343b4d;border-radius:16px;background:#080a10;color:var(--text);box-shadow:0 24px 90px #000b}
+.player-dialog::backdrop{background:#000d;backdrop-filter:blur(5px)}
+.player-dialog-header{height:62px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.player-dialog-header strong{display:block;font-size:14px}
+.player-dialog-header small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.player-dialog-header button{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text);font-size:17px;cursor:pointer}
+.player-host{height:min(68vh,680px);min-height:300px;background:#000;position:relative}
+.player-host .shaka-video-container{position:relative;width:100%;height:100%;background:#000}
+.player-host .shaka-video{width:100%;height:100%;object-fit:contain}
+.player-message{height:100%;min-height:300px;display:flex;align-items:center;justify-content:center;padding:30px;color:#e7eaf2;text-align:center;font-size:14px;line-height:1.65}
+@media(max-width:600px){.player-host{height:55vh;min-height:240px}.player-dialog-header{height:56px}}
