@@ -8,7 +8,7 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
   <div class="top-actions">
-    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar desenhos..." autocomplete="off"></label>
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
     <span class="source-status"><i id="statusDot"></i><span id="statusText">Conectando ao mapa do cPanel...</span></span>
     <button class="button button-outline" id="refreshButton" type="button">Atualizar mapa</button>
     <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Personalizar</button>
@@ -19,7 +19,7 @@
     <div class="hero-copy">
       <p class="eyebrow">BIBLIOTECA DE VÍDEOS</p>
       <h1>Bem-vindo ao <span>LUMINART</span></h1>
-      <p class="hero-subtitle">Seus desenhos organizados em um só lugar.</p>
+      <p class="hero-subtitle">Filmes, séries, desenhos, animes e coleções em um só lugar.</p>
     </div>
     <div class="hero-symbol" aria-hidden="true"><span>▶</span></div>
   </section>
@@ -29,12 +29,32 @@
       <span class="result-count" id="catalogCount">0 desenhos</span>
     </div>
     <div id="message" class="message" role="status" aria-live="polite">Lendo o mapa do cPanel...</div>
-    <section id="featuredHome" class="featured-home" aria-label="Desenhos em destaque" hidden></section>
+    <nav id="mainNav" class="catalog-main-nav" aria-label="Tipo principal">
+      <button class="catalog-tab" type="button" data-main="FILMES">FILMES</button>
+      <button class="catalog-tab active" type="button" data-main="SERIES">SÉRIES</button>
+    </nav>
+    <nav id="subNav" class="catalog-sub-nav" aria-label="Categorias de séries">
+      <button class="catalog-chip" type="button" data-series-type="SERIES">Séries</button>
+      <button class="catalog-chip" type="button" data-series-type="NOVELAS">Novelas</button>
+      <button class="catalog-chip active" type="button" data-series-type="DESENHOS">Desenhos</button>
+      <button class="catalog-chip" type="button" data-series-type="ANIMES">Animes</button>
+    </nav>
+    <nav id="detailNav" class="catalog-detail-nav" aria-label="Filtros do catálogo">
+      <button class="catalog-chip" type="button" data-mode="collection">Coleções</button>
+      <button class="catalog-chip" type="button" data-mode="genre">Gêneros</button>
+      <button class="catalog-chip" type="button" data-mode="letter">Alfabético</button>
+    </nav>
+    <section id="featuredHome" class="featured-home" aria-label="Destaques do catálogo" hidden></section>
+    <section id="selectionView" class="selection-view" aria-live="polite"></section>
+    <div id="resultsToolbar" class="results-toolbar hidden">
+      <span id="selectionLabel">Catálogo</span>
+      <button class="button button-outline" id="backToSelection" type="button">← Voltar às opções</button>
+    </div>
     <section id="catalog" class="video-grid" aria-live="polite"></section>
     <div id="emptyState" class="empty-state" hidden>
       <div class="empty-icon">▶</div>
       <h3>Sua biblioteca está pronta</h3>
-      <p>Os desenhos aparecerão aqui quando o mapa for carregado.</p>
+      <p>Os conteúdos aparecerão aqui quando o mapa for carregado.</p>
     </div>
   </section>
 </main>
@@ -51,6 +71,7 @@
         <div id="visualPreview" class="visual-preview"></div>
         <label>Descrição / sinopse<textarea id="visualDescription" rows="3" maxlength="1200"></textarea></label>
         <div class="visual-admin-grid">
+          <label>Tipo de conteúdo<select id="visualType"><option value="FILMES">Filmes</option><option value="SERIES">Séries</option><option value="NOVELAS">Novelas</option><option value="DESENHOS" selected>Desenhos</option><option value="ANIMES">Animes</option></select></label>
           <label>Gênero / categoria<input id="visualCategory" maxlength="80" placeholder="Aventura, comédia..."></label>
           <label>Coleção<input id="visualCollection" maxlength="100" placeholder="Nome da coleção"></label>
         </div>
