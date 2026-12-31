@@ -22,6 +22,8 @@
   ];
   let seriesVisualCatalog = { version: 2, items: {} };
   let seriesCatalog = { version: 2, series: {}, episodes: {} };
+  let drawingsVisualCatalog = { version: 2, category: "DESENHOS", items: {} };
+  let drawingsCatalog = { version: 2, category: "DESENHOS", videos: [] };
   let visualDraft = {};
   const ADMIN_MODE = new URLSearchParams(location.search).get("modo") === "admin";
   const VISUAL_DRAFT_KEY = "luminart_visual_draft_v1";
@@ -119,13 +121,16 @@
 
   function visualFor(item) {
     if (item && item.seriesMeta) return item.seriesMeta;
+    if (item && item.drawingMeta) return item.drawingMeta;
     return visualDraft[visualKey(item)] || {};
   }
 
   let interfaceConfig = { version: 1, featured: [], collections: [] };
   function editorialId(item) {
     const category = contentType(item).toLowerCase();
-    const key = item && item.seriesId ? item.seriesId : (visualKey(item) || item.key);
+    const key = item && item.seriesId ? item.seriesId
+      : item && item.drawingId ? item.drawingId
+        : (visualKey(item) || item.key);
     return category + ":" + String(key || "");
   }
   function collectionsFor(item) {
@@ -144,6 +149,16 @@
     return Object.entries(items).map(([id, meta]) => ({
       key: id, title: cleanText(meta && meta.name) || id, target: id,
       type: "SERIES", seriesId: id, seriesMeta: meta && typeof meta === "object" ? meta : {}
+    })).filter(item => item.title);
+  }
+
+  function buildDrawingEntries() {
+    const items = drawingsVisualCatalog && drawingsVisualCatalog.items;
+    if (!items || typeof items !== "object" || Array.isArray(items)) return [];
+    return Object.entries(items).map(([id, meta]) => ({
+      key: id, title: cleanText(meta && (meta.name || meta.title)) || id, target: id,
+      type: "DESENHOS", drawingId: id,
+      drawingMeta: meta && typeof meta === "object" ? meta : {}
     })).filter(item => item.title);
   }
 
@@ -171,9 +186,9 @@
     // A biblioteca recebe apenas o card da série, com a capa do catálogo visual de Séries.
     entries = mapEntries.filter(item =>
       item.type !== "SERIES" &&
-      !/^mapa_links_series[.]json$/i.test(item.sourceMap || "") &&
+      !/^mapa_links_(?:series|desenhos)[.]json$/i.test(item.sourceMap || "") &&
       !isSeriesEpisodeEntry(item)
-    ).concat(buildSeriesEntries());
+    ).concat(buildSeriesEntries(), buildDrawingEntries());
   }
 
   function normalizeCatalogMatch(value) {
@@ -217,6 +232,37 @@
     return id && visualItems[id] ? { id, meta: visualItems[id] } : null;
   }
 
+  function resolveDrawingCatalogItem(item) {
+    if (!item) return null;
+    const visualItems = drawingsVisualCatalog && drawingsVisualCatalog.items || {};
+    const ids = Object.keys(visualItems);
+    const rawFields = [item.drawingId, item.key, item.target, item.title]
+      .map(cleanText).filter(Boolean);
+    const normalizedFields = rawFields.map(normalizeCatalogMatch);
+    const decodedTarget = normalizeCatalogMatch(decodeName(item.target || ""));
+    const title = normalizeCatalogMatch(itemTitle(item));
+
+    let id = rawFields.find(value => Object.prototype.hasOwnProperty.call(visualItems, value));
+    if (!id) {
+      id = ids.find(candidate => rawFields.some(value =>
+        value.toUpperCase().includes(candidate.toUpperCase() + "_S") ||
+        value.toUpperCase() === candidate.toUpperCase()
+      ));
+    }
+    if (!id) {
+      id = ids.find(candidate => {
+        const meta = visualItems[candidate] || {};
+        const names = [meta.name, meta.title].map(normalizeCatalogMatch).filter(Boolean);
+        return names.some(name =>
+          (title && title === name) ||
+          (decodedTarget && decodedTarget === name) ||
+          normalizedFields.some(field => field === name)
+        );
+      });
+    }
+    return id && visualItems[id] ? { id, meta: visualItems[id] } : null;
+  }
+
   function activateCatalogItem(item) {
     if (!item) return;
     const resolved = resolveSeriesCatalogItem(item);
@@ -234,6 +280,23 @@
       });
       return;
     }
+
+    const drawing = resolveDrawingCatalogItem(item);
+    if (drawing) {
+      const { id, meta } = drawing;
+      activeSeriesType = "DESENHOS";
+      openDrawingDetail({
+        ...item,
+        key: id,
+        target: id,
+        title: cleanText(meta.name || meta.title) || itemTitle(item),
+        type: "DESENHOS",
+        drawingId: id,
+        drawingMeta: meta
+      });
+      return;
+    }
+
     playVideo({ ...item, title: itemTitle(item) });
   }
 
@@ -676,7 +739,8 @@
       ...SPECIALIZED_VISUAL_FILES.map(file =>
         fetch("./" + file + "?v=" + stamp, { cache: "no-store" })
       ),
-      fetch("./catalog_series.json?v=" + stamp, { cache: "no-store" })
+      fetch("./catalog_series.json?v=" + stamp, { cache: "no-store" }),
+      fetch("./catalog_desenhos.json?v=" + stamp, { cache: "no-store" })
     ]);
 
     const mergedItems = {};
@@ -693,6 +757,9 @@
         if (SPECIALIZED_VISUAL_FILES[index] === "catalogo_visual_series.json" && Number(data.version) >= 2) {
           seriesVisualCatalog = data;
         }
+        if (SPECIALIZED_VISUAL_FILES[index] === "catalogo_visual_desenhos.json" && Number(data.version) >= 2) {
+          drawingsVisualCatalog = data;
+        }
       } catch (error) {
         console.warn("Não foi possível ler " + SPECIALIZED_VISUAL_FILES[index] + ":", error);
       }
@@ -706,6 +773,16 @@
         if (data && data.series && data.episodes) seriesCatalog = data;
       } catch (error) {
         console.warn("Catálogo interno de episódios inválido:", error);
+      }
+    }
+
+    const drawingsRequest = requests[SPECIALIZED_VISUAL_FILES.length + 1];
+    if (drawingsRequest.status === "fulfilled" && drawingsRequest.value.ok) {
+      try {
+        const data = await drawingsRequest.value.json();
+        if (data && Array.isArray(data.videos)) drawingsCatalog = data;
+      } catch (error) {
+        console.warn("Catálogo de episódios de desenhos inválido:", error);
       }
     }
 
@@ -824,6 +901,134 @@
       if (selector) selector.addEventListener("change", () => renderSeason(Number(selector.value)));
     } else {
       list.innerHTML = '<div class="selection-empty">Os episódios desta série ainda não foram publicados no catálogo de episódios.</div>';
+    }
+  }
+
+  function openDrawingDetail(item) {
+    const id = item.drawingId;
+    const meta = item.drawingMeta || {};
+    const detail = $("collectionDetail");
+    const drawingVideos = Array.isArray(drawingsCatalog && drawingsCatalog.videos)
+      ? drawingsCatalog.videos.filter(video =>
+          cleanText(video && video.work_id) === id ||
+          cleanText(video && video.id).startsWith(id + "_")
+        )
+      : [];
+
+    const drawingMapEntries = mapEntries.filter(entry =>
+      /^mapa_links_desenhos[.]json$/i.test(entry.sourceMap || "") &&
+      cleanText(entry.target)
+    );
+
+    const episodeRecords = [];
+    drawingVideos.forEach((video, index) => {
+      const fantasyUrl = cleanText(video.url || video.link);
+      const mapped = drawingMapEntries.find(entry =>
+        cleanText(entry.key) === fantasyUrl ||
+        cleanText(entry.title) === fantasyUrl ||
+        cleanText(entry.target) === fantasyUrl
+      );
+      const numbers = Array.isArray(video.episodes)
+        ? video.episodes.map(Number).filter(number => Number.isFinite(number) && number > 0)
+        : [];
+      const season = Number(video.season) || 1;
+      const firstNumber = numbers.length ? Math.min(...numbers) : 0;
+      const lastNumber = numbers.length ? Math.max(...numbers) : firstNumber;
+      const sourceName = cleanText(video.source_file || video.name || video.title);
+      const name = sourceName
+        ? decodeName(sourceName)
+        : decodeName(fantasyUrl || video.id || "Episódio " + (index + 1));
+      episodeRecords.push({
+        marker: cleanText(video.id) || id + "_S" + String(season).padStart(2, "0") + "_EP" + String(firstNumber).padStart(3, "0"),
+        season,
+        number: firstNumber || index + 1,
+        numberEnd: lastNumber || firstNumber || index + 1,
+        thumbnail: Number(video.thumbnail) || firstNumber || index + 1,
+        name,
+        url: cleanText(mapped && mapped.target) || fantasyUrl
+      });
+    });
+
+    if (!episodeRecords.length) {
+      drawingMapEntries.forEach((entry, index) => {
+        const fields = [entry.key, entry.title, entry.target].map(cleanText);
+        const combined = fields.join(" ");
+        const match = combined.match(/(?:^|[\\/._ -])(?:S|T)(\\d{1,2})[\\/._ -]*E(?:P)?(\\d{1,3})(?:$|[\\/._ -])/i)
+          || combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
+          || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+        if (!match) return;
+        const season = Number(match[1]);
+        const number = Number(match[2]);
+        episodeRecords.push({
+          marker: id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0"),
+          season, number, numberEnd: number, thumbnail: number,
+          name: cleanText(entry.title) || decodeName(entry.key || entry.target),
+          url: cleanText(entry.target)
+        });
+      });
+    }
+
+    const uniqueEpisodes = new Map();
+    episodeRecords.forEach(episode => {
+      const identity = episode.marker + "|" + episode.url;
+      if (!uniqueEpisodes.has(identity)) uniqueEpisodes.set(identity, episode);
+    });
+    const episodes = [...uniqueEpisodes.values()]
+      .sort((a, b) => a.season - b.season || a.number - b.number);
+    const seasons = [...new Set(episodes.map(episode => episode.season))].sort((a, b) => a - b);
+    const fanart = cleanText(meta.fanart);
+    const hero = fanart
+      ? '<img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.remove()">'
+      : '<div class="collection-hero-placeholder"></div>';
+    const seasonOptions = seasons.map(season =>
+      '<option value="' + season + '">Temporada ' + String(season).padStart(2, "0") + '</option>'
+    ).join("");
+
+    detail.innerHTML =
+      '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-series>← Voltar aos desenhos</button></div>' +
+      '<section class="collection-hero">' + hero + '<div class="collection-hero-shade"></div>' +
+      '<div class="collection-hero-copy"><span class="eyebrow">DESENHO</span><h2>' + escapeHtml(itemTitle(item)) + '</h2>' +
+      '<p>' + escapeHtml([meta.year || "", meta.genre || ""].filter(Boolean).join(" · ")) + '</p>' +
+      '<p>' + escapeHtml(meta.overview || "") + '</p>' +
+      '<span class="collection-film-count">' + Number(meta.seasons || seasons.length || 0) +
+      ' temporadas · ' + Number(meta.episodes || episodes.length) + ' episódios</span></div></section>' +
+      '<section class="series-episodes-section"><div class="series-season-picker"><h2>Episódios</h2>' +
+      (seasons.length > 1 ? '<select id="seriesSeasonSelect" aria-label="Selecionar temporada">' + seasonOptions + '</select>' : '') +
+      '</div><div id="seriesEpisodePosters" class="collection-movie-grid series-episode-posters"></div></section>';
+
+    document.body.classList.add("series-standalone");
+    const list = $("seriesEpisodePosters");
+
+    function renderDrawingSeason(season) {
+      const selected = episodes.filter(episode => episode.season === season);
+      list.innerHTML = selected.map(episode => {
+        const displayName = String(episode.name || "")
+          .replace(/^\\s*(?:s\\s*\\d{1,2}\\s*[-_. ]*e\\s*\\d{1,3}|s\\s*\\d{1,2}\\s*e\\s*\\d{1,3}|temporada\\s*\\d{1,2}\\s*[-_. ]*(?:epis[oó]dio\\s*)?\\d{1,3}|(?:epis[oó]dio|ep)\\s*\\d{1,3}|\\d{1,3})\\s*[-_.):–—]+\\s*/i, "")
+          .trim() || episode.name;
+        return '<button class="series-episode-poster" type="button" data-drawing-marker="' + escapeHtml(episode.marker) + '">' +
+          '<div class="poster"><span class="poster-fallback">▶</span></div>' +
+          '<div class="video-meta"><h3>' + escapeHtml(displayName) + '</h3></div></button>';
+      }).join("");
+
+      list.querySelectorAll("[data-drawing-marker]").forEach(button => {
+        button.addEventListener("click", () => {
+          const episode = episodes.find(record => record.marker === button.dataset.drawingMarker);
+          if (episode) playVideo({
+            key: episode.marker,
+            target: episode.url,
+            title: episode.name,
+            type: "DESENHOS"
+          });
+        });
+      });
+    }
+
+    if (seasons.length) {
+      renderDrawingSeason(seasons[0]);
+      const selector = $("seriesSeasonSelect");
+      if (selector) selector.addEventListener("change", () => renderDrawingSeason(Number(selector.value)));
+    } else {
+      list.innerHTML = '<div class="selection-empty">Os episódios deste desenho ainda não foram publicados no catálogo de episódios.</div>';
     }
   }
 
