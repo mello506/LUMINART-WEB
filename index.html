@@ -1,31 +1,98 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Teste LUMITUBE Resolver</title>
-<style>
-body{margin:0;background:#10141c;color:#eee;font:16px Arial,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}
-main{width:min(620px,100%);background:#1b2330;padding:26px;border-radius:12px;box-sizing:border-box}
-h1{margin:0 0 8px;font-size:24px}p{color:#aeb9c9;line-height:1.5}
-input{width:100%;padding:13px;border:1px solid #465267;border-radius:7px;background:#0e141e;color:white;box-sizing:border-box;margin:10px 0}
-button{padding:12px 18px;border:0;border-radius:7px;background:#8257e5;color:white;font-weight:bold;cursor:pointer}
-.checks{margin:22px 0;padding:14px;background:#111925;border-radius:8px;font-size:14px;line-height:2}
-.result{color:#aeb9c9;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-small{color:#8c9bb0}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080b12">
+    <title>LUMITUBE</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main>
-<h1>LUMITUBE — teste do Resolver</h1>
-<p>O link fantasia é encaminhado diretamente ao Worker. O próprio Worker consulta o index.php e os mapas do cPanel.</p>
-<div class="checks" id="checks">Resolução dos links: feita diretamente pelo Worker. Esta página não acessa nem altera os mapas do cPanel.</div>
-<label for="fantasy">Link fantasia cadastrado (URL completa ou caminho)</label>
-<input id="fantasy" placeholder="https://tube.melloantoniocarlos506.workers.dev/0:/..." autocomplete="off">
-<button id="test">TESTAR LINK</button>
-<p class="result" id="result">Informe um link fantasia para testar.</p>
-<small>Worker: tube.melloantoniocarlos506.workers.dev</small>
-</main>
-<script src="app.js"></script>
+    <div class="app">
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">▶</span>
+                <span>LUMI<span class="logo-light">TUBE</span></span>
+            </div>
+            <div class="header-status">
+                <span class="status-dot"></span>
+                SISTEMA ONLINE
+            </div>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="hero-label">SUA BIBLIOTECA DE VÍDEOS</div>
+                <h1>O seu cinema.<br><span>Do seu jeito.</span></h1>
+                <p class="description">
+                    Acesse seus filmes e vídeos diretamente pelo servidor
+                    de reprodução LUMITUBE.
+                </p>
+            </section>
+
+            <section class="player-card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">REPRODUZIR VÍDEO</div>
+                        <div class="card-subtitle">Acesso direto ao servidor</div>
+                    </div>
+                    <div class="play-symbol">▶</div>
+                </div>
+
+                <label for="fantasy">LINK DO VÍDEO</label>
+                <input
+                    id="fantasy"
+                    type="text"
+                    placeholder="Cole aqui o link fantasia..."
+                    autocomplete="off"
+                    spellcheck="false"
+                >
+
+                <button id="test" type="button">
+                    <span class="button-icon">▶</span>
+                    <span>REPRODUZIR AGORA</span>
+                </button>
+
+                <div id="result" class="result" aria-live="polite">
+                    Aguardando um link para reprodução.
+                </div>
+
+                <div class="connection">
+                    <span class="status-dot"></span>
+                    CONEXÃO COM CLOUDFLARE WORKER
+                </div>
+            </section>
+
+            <section class="information">
+                <div class="info-item">
+                    <span class="info-icon">⚡</span>
+                    <div>
+                        <strong>Acesso direto</strong>
+                        <small>Sem abertura de novas abas.</small>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">▶</span>
+                    <div>
+                        <strong>Reprodução</strong>
+                        <small>Vídeos transmitidos pelo Worker.</small>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <span class="info-icon">🔒</span>
+                    <div>
+                        <strong>Links fantasia</strong>
+                        <small>Preservação dos endereços do acervo.</small>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span>LUMITUBE</span>
+            <span>SEU ACERVO DIGITAL</span>
+        </footer>
+    </div>
+    <script src="app.js"></script>
 </body>
 </html>
