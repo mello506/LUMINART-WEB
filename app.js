@@ -1014,7 +1014,7 @@
           .trim() || episode.name;
         const thumbnailNumber = Number(episode.thumbnail) || Number(episode.number) || 0;
         const thumbnailUrl = thumbnailNumber > 0
-          ? "https://luminart.online/Add-on-v19/3-SRS-ICON/SRS-TUBE/" +
+          ? "https://luminart.online/Add-on-v19/01-LUMITUBE/SRS-TUBE/" +
             String(thumbnailNumber).padStart(2, "0") + "-thumb.png"
           : "";
         const poster = thumbnailUrl
