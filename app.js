@@ -152,7 +152,7 @@
       activeValue = "";
       activeView = "results";
     } else {
-      activeSeriesType = ["SERIES", "NOVELAS", "DESENHOS", "ANIMES"].includes(main) ? main : activeSeriesType;
+      activeSeriesType = "SERIES";
       activeMode = "catalog";
       activeValue = "";
       activeView = "results";
