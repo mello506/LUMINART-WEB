@@ -138,7 +138,7 @@
 
     function displayTitle(item) {
       const meta = visualFor(item);
-      return meta.title || item.title || (/^LINK[_-]?\\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+      return meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
     }
 
     function makePoster(item, title, featured) {
