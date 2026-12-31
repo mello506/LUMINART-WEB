@@ -1,5 +1,15 @@
 {
   "version": 2,
-  "category": "SERIES",
-  "items": {}
+  "items": {
+    "SRS_000000001": {
+      "name": "O Continental: Do Mundo de John Wick",
+      "year": 2023,
+      "genre": "Crime, Ação, Aventura",
+      "poster": "https://image.tmdb.org/t/p/original/qNsHjhHKsslok9d3eu2aBChzWya.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/xeQ3F5dS54bCzCCTycCvGdR74Aa.jpg",
+      "overview": "O jovem Winston Scott é arrastado para o cenário infernal da Nova York dos anos 70 para enfrentar um passado que ele pensava ter deixado para trás. Winston traça um caminho mortal através do misterioso submundo do hotel em uma tentativa angustiante de tomá-lo e finalmente assumir seu trono.",
+      "seasons": 1,
+      "episodes": 3
+    }
+  }
 }
