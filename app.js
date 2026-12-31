@@ -928,11 +928,6 @@
     };
 
     const episodeRecords = [];
-    drawingVideos.forEach((video, index) => {"),
-      "i"
-    );
-
-    const episodeRecords = [];
     drawingVideos.forEach((video, index) => {
       const fantasyUrl = cleanText(video.url || video.link);
       const mapped = drawingMapEntries.find(entry =>
