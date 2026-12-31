@@ -11,7 +11,10 @@
   const status = document.querySelector(".source-status");
   const search = $("searchInput");
   let entries = [];
+  let mapEntries = [];
   let visualCatalog = { version: 1, items: {} };
+  let seriesVisualCatalog = { version: 2, items: {} };
+  let seriesCatalog = { version: 2, series: {}, episodes: {} };
   let visualDraft = {};
   const ADMIN_MODE = new URLSearchParams(location.search).get("modo") === "admin";
   const VISUAL_FILE = "catalogo_visual.json";
@@ -109,7 +112,26 @@
   }
 
   function visualFor(item) {
+    if (item && item.seriesMeta) return item.seriesMeta;
     return visualDraft[visualKey(item)] || {};
+  }
+
+  function buildSeriesEntries() {
+    const items = seriesVisualCatalog && seriesVisualCatalog.items;
+    if (!items || typeof items !== "object" || Array.isArray(items)) return [];
+    return Object.entries(items).map(([id, meta]) => ({
+      key: id, title: cleanText(meta && meta.name) || id, target: id,
+      type: "SERIES", seriesId: id, seriesMeta: meta && typeof meta === "object" ? meta : {}
+    })).filter(item => item.title);
+  }
+
+  function rebuildEntries() {
+    entries = mapEntries.filter(item => item.type !== "SERIES").concat(buildSeriesEntries());
+  }
+
+  function activateCatalogItem(item) {
+    if (item && item.seriesId) openSeriesDetail(item);
+    else playVideo({ ...item, title: itemTitle(item) });
   }
 
   function safeImage(url, alt, className) {
@@ -151,7 +173,7 @@
 
   function itemTitle(item) {
     const meta = visualFor(item);
-    return meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+    return meta.name || meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
   }
 
   function itemLetter(item) {
@@ -188,7 +210,7 @@
     const pool = entries.filter(item => contentType(item) === currentType);
     const matchesTerm = item => {
       const meta = visualFor(item);
-      return [itemTitle(item), item.key, item.target, meta.category, meta.collection, meta.description]
+      return [itemTitle(item), item.key, item.target, meta.category, meta.genre, meta.collection, meta.description, meta.overview]
         .join(" ").toLocaleLowerCase("pt-BR").includes(term);
     };
 
@@ -220,7 +242,7 @@
       if (activeMode === "collection" && activeValue) {
         filtered = pool.filter(item => visualFor(item).collection === activeValue);
       } else if (activeMode === "genre" && activeValue) {
-        filtered = pool.filter(item => visualFor(item).category === activeValue);
+        filtered = pool.filter(item => (visualFor(item).category || visualFor(item).genre) === activeValue);
       } else if (activeMode === "letter" && activeValue) {
         filtered = pool.filter(item => itemLetter(item) === activeValue);
       } else {
@@ -237,7 +259,7 @@
       const source = activeMode === "collection"
         ? pool.map(item => visualFor(item).collection)
         : activeMode === "genre"
-          ? pool.map(item => visualFor(item).category)
+          ? pool.map(item => visualFor(item).category || visualFor(item).genre)
           : pool.map(item => itemLetter(item));
       const options = [...new Set(source.map(value => String(value || "").trim()).filter(Boolean))]
         .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
@@ -282,7 +304,7 @@
           : '<span class="poster-fallback">▶</span>';
         return '<article class="video-card" data-collection-play="' + escapeHtml(item.key) + '"><div class="poster">' +
           poster + '<div class="play-overlay"><span>▶</span></div></div><div class="video-meta"><h3>' +
-          escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || "Conteúdo") + '</p></div></article>';
+          escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || meta.genre || "Conteúdo") + '</p></div></article>';
       }).join("");
       collectionDetail.innerHTML =
         '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-collection>← Voltar às coleções</button></div>' +
@@ -336,7 +358,7 @@
           info.className = "video-meta";
           info.innerHTML = "<h3>" + escapeHtml(itemTitle(item)) + "</h3>";
           card.append(poster, info);
-          card.addEventListener("click", () => playVideo({ ...item, title: itemTitle(item) }));
+          card.addEventListener("click", () => activateCatalogItem(item));
           track.appendChild(card);
         });
         row.append(title, track);
@@ -398,11 +420,11 @@
         const info = document.createElement("div");
         info.className = "video-meta";
         info.innerHTML = "<h3>" + escapeHtml(title) + "</h3><p>" +
-          escapeHtml([meta.category, meta.collection].filter(Boolean).join(" · ") || $("libraryTitle").textContent) + "</p>";
+          escapeHtml([meta.category || meta.genre, meta.collection].filter(Boolean).join(" · ") || $("libraryTitle").textContent) + "</p>";
         card.append(poster, info);
         if (meta.fanart) card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" +
           String(meta.fanart).replace(/['"\\]/g, "") + "')";
-        card.addEventListener("click", () => playVideo({ ...item, title }));
+        card.addEventListener("click", () => activateCatalogItem(item));
         fragment.appendChild(card);
       });
       catalog.appendChild(fragment);
@@ -513,16 +535,100 @@
   }
 
   async function loadVisualCatalog() {
-    try {
-      const response = await fetch("./" + VISUAL_FILE + "?v=" + Date.now(), { cache: "no-store" });
-      if (response.ok) {
-        const data = await response.json();
+    const stamp = Date.now();
+    const requests = await Promise.allSettled([
+      fetch("./" + VISUAL_FILE + "?v=" + stamp, { cache: "no-store" }),
+      fetch("./catalogo_visual_series.json?v=" + stamp, { cache: "no-store" }),
+      fetch("./catalog_series.json?v=" + stamp, { cache: "no-store" })
+    ]);
+    if (requests[0].status === "fulfilled" && requests[0].value.ok) {
+      try {
+        const data = await requests[0].value.json();
         if (data && data.items && typeof data.items === "object") visualCatalog = data;
-      }
-    } catch (error) {
-      console.warn("Catálogo visual ainda não disponível:", error);
+      } catch (error) { console.warn("Catálogo visual geral inválido:", error); }
+    }
+    if (requests[1].status === "fulfilled" && requests[1].value.ok) {
+      try {
+        const data = await requests[1].value.json();
+        if (data && data.version >= 2 && data.items && typeof data.items === "object") seriesVisualCatalog = data;
+      } catch (error) { console.warn("Catálogo visual de séries inválido:", error); }
+    }
+    if (requests[2].status === "fulfilled" && requests[2].value.ok) {
+      try {
+        const data = await requests[2].value.json();
+        if (data && data.series && data.episodes) seriesCatalog = data;
+      } catch (error) { console.warn("Catálogo de episódios inválido:", error); }
     }
     visualDraft = { ...(visualCatalog.items || {}), ...visualDraft };
+    rebuildEntries();
+    render();
+  }
+
+
+  function openSeriesDetail(item) {
+    const id = item.seriesId;
+    const meta = item.seriesMeta || {};
+    const detail = $("collectionDetail");
+    const episodeRecords = Object.entries(seriesCatalog && seriesCatalog.episodes || {})
+      .filter(([marker]) => marker.startsWith(id + "_"))
+      .map(([marker, episode]) => {
+        const match = marker.match(/_S(\d+)_EP(\d+)$/i);
+        return {
+          marker, season: match ? Number(match[1]) : 0,
+          number: match ? Number(match[2]) : 0,
+          name: cleanText(episode && (episode.nome || episode.name || episode.title)) || marker,
+          url: cleanText(episode && (episode.url || episode.link))
+        };
+      })
+      .filter(episode => episode.url)
+      .sort((a, b) => a.season - b.season || a.number - b.number);
+    const seasons = [...new Set(episodeRecords.map(episode => episode.season))].sort((a, b) => a - b);
+    const fanart = cleanText(meta.fanart);
+    const hero = fanart
+      ? '<img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.remove()">'
+      : '<div class="collection-hero-placeholder"></div>';
+    const seasonOptions = seasons.map(season =>
+      '<option value="' + season + '">Temporada ' + String(season).padStart(2, "0") + '</option>'
+    ).join("");
+    detail.innerHTML =
+      '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-series>← Voltar às séries</button></div>' +
+      '<section class="collection-hero">' + hero + '<div class="collection-hero-shade"></div>' +
+      '<div class="collection-hero-copy"><span class="eyebrow">SÉRIE</span><h2>' + escapeHtml(itemTitle(item)) + '</h2>' +
+      '<p>' + escapeHtml([meta.year || "", meta.genre || ""].filter(Boolean).join(" · ")) + '</p>' +
+      '<p>' + escapeHtml(meta.overview || "") + '</p>' +
+      '<span class="collection-film-count">' + Number(meta.seasons || seasons.length || 0) +
+      ' temporadas · ' + Number(meta.episodes || episodeRecords.length) + ' episódios</span></div></section>' +
+      '<section class="series-episodes-section"><div class="series-season-picker"><h2>Episódios</h2>' +
+      (seasons.length > 1 ? '<select id="seriesSeasonSelect" aria-label="Selecionar temporada">' + seasonOptions + '</select>' : '') +
+      '</div><div id="seriesEpisodePosters" class="collection-movie-grid series-episode-posters"></div></section>';
+    document.body.classList.add("series-standalone");
+    const list = $("seriesEpisodePosters");
+    function renderSeason(season) {
+      const selected = episodeRecords.filter(episode => episode.season === season);
+      list.innerHTML = selected.map(episode =>
+        '<button class="series-episode-poster" type="button" data-episode-marker="' + escapeHtml(episode.marker) + '">' +
+        '<div class="poster"><span class="poster-fallback">▶</span></div>' +
+        '<div class="video-meta"><h3>' + escapeHtml(episode.name) + '</h3></div></button>'
+      ).join("");
+      list.querySelectorAll("[data-episode-marker]").forEach(button => {
+        button.addEventListener("click", () => {
+          const episode = episodeRecords.find(record => record.marker === button.dataset.episodeMarker);
+          if (episode) playVideo({ key: episode.marker, target: episode.url, title: episode.name, type: "SERIES" });
+        });
+      });
+    }
+    if (seasons.length) {
+      renderSeason(seasons[0]);
+      const selector = $("seriesSeasonSelect");
+      if (selector) selector.addEventListener("change", () => renderSeason(Number(selector.value)));
+    } else {
+      list.innerHTML = '<div class="selection-empty">Os episódios desta série ainda não foram publicados no catálogo de episódios.</div>';
+    }
+  }
+
+  function closeSeriesDetail() {
+    document.body.classList.remove("series-standalone");
+    $("collectionDetail").innerHTML = "";
     render();
   }
 
@@ -748,7 +854,8 @@
         );
       }
 
-      entries = loadedEntries;
+      mapEntries = loadedEntries;
+      rebuildEntries();
       render();
       setStatus();
 
@@ -819,6 +926,10 @@
     }
   });
   $("collectionDetail").addEventListener("click", event => {
+    if (event.target.closest("[data-close-series]")) {
+      closeSeriesDetail();
+      return;
+    }
     if (event.target.closest("[data-close-collection]")) {
       activeValue = "";
       activeView = "chooser";
