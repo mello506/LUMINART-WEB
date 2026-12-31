@@ -17,9 +17,8 @@
   const VISUAL_FILE = "catalogo_visual.json";
   const VISUAL_DRAFT_KEY = "luminart_visual_draft_v1";
 
-  function setStatus(state, text) {
-    status.className = "source-status " + state;
-    $("statusText").textContent = text;
+  function setStatus() {
+    // O estado técnico da conexão não é exibido na interface pública.
   }
 
   function cleanText(value) {
@@ -730,7 +729,8 @@
     $("refreshButton").disabled = true;
     $("refreshButton").textContent = "Carregando...";
     message.className = "message";
-    message.textContent = "Consultando o único mapa autorizado: desenhos no cPanel...";
+    message.textContent = "";
+    message.hidden = true;
     setStatus("", "Lendo mapa do cPanel...");
     try {
       const response = await fetch(MAP_URL + "&v=" + Date.now(), {
@@ -744,18 +744,20 @@
       if (!parsed.length) throw new Error("O JSON foi recebido, mas não encontrei entradas de links reconhecíveis.");
       entries = parsed;
       render();
-      message.textContent = entries.length + (entries.length === 1 ? " link carregado" : " links carregados") + " diretamente do mapa do cPanel.";
-      setStatus("ok", "Mapa do cPanel conectado");
+      message.textContent = "";
+      message.hidden = true;
+      setStatus();
     } catch (error) {
       entries = [];
       render();
       const reason = error && error.message ? error.message : String(error);
       message.className = "message error";
-      message.textContent = "Não foi possível ler o mapa do cPanel. " + reason + " Verifique se o arquivo público permite acesso CORS ao GitHub Pages.";
+      message.textContent = "Não foi possível atualizar o catálogo. " + reason;
+      message.hidden = false;
       setStatus("error", "Falha ao conectar ao mapa");
     } finally {
       $("refreshButton").disabled = false;
-      $("refreshButton").textContent = "Atualizar mapa";
+      $("refreshButton").textContent = "Atualizar catálogo";
     }
   }
 
