@@ -118,141 +118,244 @@
     return '<img class="' + className + '" src="' + escapeHtml(url) + '" alt="' + escapeHtml(alt || "") + '" loading="lazy" onerror="this.style.display=\'none\'">';
   }
 
+  let activeMain = "SERIES";
+  let activeSeriesType = "DESENHOS";
+  let activeMode = "catalog";
+  let activeValue = "";
+  let activeView = "results";
+
+  function escapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
+
+  function contentType(item) {
+    const value = String(visualFor(item).type || "DESENHOS").toUpperCase();
+    return ["FILMES", "SERIES", "NOVELAS", "DESENHOS", "ANIMES"].includes(value) ? value : "DESENHOS";
+  }
+
+  function itemTitle(item) {
+    const meta = visualFor(item);
+    return meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+  }
+
+  function itemLetter(item) {
+    const first = itemTitle(item).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().charAt(0).toUpperCase();
+    return /^[A-Z]$/.test(first) ? first : "#";
+  }
+
+  function selectMain(main) {
+    activeMain = main === "FILMES" ? "FILMES" : "SERIES";
+    if (activeMain === "FILMES") {
+      activeMode = "catalog";
+      activeValue = "";
+      activeView = "results";
+    } else {
+      activeSeriesType = ["SERIES", "NOVELAS", "DESENHOS", "ANIMES"].includes(main) ? main : activeSeriesType;
+      activeMode = "catalog";
+      activeValue = "";
+      activeView = "results";
+    }
+    render();
+  }
+
+  function selectMode(mode) {
+    if (!["collection", "genre", "letter"].includes(mode)) return;
+    activeMode = mode;
+    activeValue = "";
+    activeView = "chooser";
+    render();
+  }
+
   function render() {
     const term = search.value.trim().toLocaleLowerCase("pt-BR");
-    const filtered = entries.filter(item => {
+    const currentType = activeMain === "FILMES" ? "FILMES" : activeSeriesType;
+    const pool = entries.filter(item => contentType(item) === currentType);
+    const matchesTerm = item => {
       const meta = visualFor(item);
-      const title = meta.title || item.title || item.key;
-      return (title + " " + item.key + " " + item.target + " " + (meta.category || "") + " " + (meta.collection || "") + " " + (meta.description || ""))
-        .toLocaleLowerCase("pt-BR").includes(term);
-    }).sort((a, b) => {
-      const af = visualFor(a).featured ? 1 : 0;
-      const bf = visualFor(b).featured ? 1 : 0;
-      return bf - af || (visualFor(a).title || a.title || a.key).localeCompare(
-        visualFor(b).title || b.title || b.key, "pt-BR", { sensitivity: "base" });
+      return [itemTitle(item), item.key, item.target, meta.category, meta.collection, meta.description]
+        .join(" ").toLocaleLowerCase("pt-BR").includes(term);
+    };
+
+    document.querySelectorAll("[data-main]").forEach(button => {
+      button.classList.toggle("active", button.dataset.main === activeMain);
     });
 
-    const featuredHome = $("featuredHome");
-    catalog.innerHTML = "";
-    featuredHome.innerHTML = "";
-
-    function displayTitle(item) {
-      const meta = visualFor(item);
-      return meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+    const subNav = $("subNav");
+    if (activeMain === "FILMES") {
+      subNav.innerHTML = "";
+      subNav.classList.add("hidden");
+    } else {
+      subNav.classList.remove("hidden");
+      subNav.innerHTML = [["SERIES", "Séries"], ["NOVELAS", "Novelas"], ["DESENHOS", "Desenhos"], ["ANIMES", "Animes"]]
+        .map(([type, label]) => '<button class="catalog-chip ' + (activeSeriesType === type ? "active" : "") +
+          '" type="button" data-series-type="' + type + '">' + label + "</button>").join("");
     }
 
-    function makePoster(item, title, featured) {
-      const meta = visualFor(item);
-      const poster = document.createElement("div");
-      poster.className = "poster";
-      if (meta.poster) {
-        const img = document.createElement("img");
-        img.src = meta.poster;
-        img.alt = title;
-        img.loading = "lazy";
-        img.onerror = () => { img.remove(); };
-        poster.appendChild(img);
-      } else if (featured) {
-        const placeholder = document.createElement("div");
-        placeholder.className = "featured-poster-placeholder";
-        const icon = document.createElement("span");
-        icon.textContent = "▶";
-        const label = document.createElement("strong");
-        label.textContent = title;
-        placeholder.append(icon, label);
-        poster.appendChild(placeholder);
+    $("detailNav").innerHTML = [["collection", "Coleções"], ["genre", "Gêneros"], ["letter", "Alfabético"]]
+      .map(([mode, label]) => '<button class="catalog-chip ' +
+        (activeMode === mode && activeView !== "home" ? "active" : "") +
+        '" type="button" data-mode="' + mode + '">' + label + "</button>").join("");
+
+    const searching = Boolean(term);
+    let filtered = [];
+    if (searching) {
+      filtered = pool.filter(matchesTerm);
+    } else if (activeView === "results") {
+      if (activeMode === "collection" && activeValue) {
+        filtered = pool.filter(item => visualFor(item).collection === activeValue);
+      } else if (activeMode === "genre" && activeValue) {
+        filtered = pool.filter(item => visualFor(item).category === activeValue);
+      } else if (activeMode === "letter" && activeValue) {
+        filtered = pool.filter(item => itemLetter(item) === activeValue);
       } else {
-        const fallback = document.createElement("span");
-        fallback.className = "poster-fallback";
-        fallback.textContent = "▶";
-        poster.appendChild(fallback);
-      }
-      if (!featured) {
-        const overlay = document.createElement("div");
-        overlay.className = "play-overlay";
-        const play = document.createElement("span");
-        play.textContent = "▶";
-        overlay.appendChild(play);
-        poster.appendChild(overlay);
-      }
-      return poster;
-    }
-
-    function makeInfo(item, title, featured) {
-      const meta = visualFor(item);
-      const info = document.createElement("div");
-      info.className = "video-meta";
-      const heading = document.createElement("h3");
-      heading.textContent = title;
-      const detail = document.createElement("p");
-      detail.textContent = [meta.category, meta.collection].filter(Boolean).join(" · ") || "Desenho";
-      info.append(heading, detail);
-      return info;
-    }
-
-    function bindCardBackground(card, item) {
-      const fanart = visualFor(item).fanart;
-      if (fanart) {
-        card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" +
-          String(fanart).replace(/['"\\\\]/g, "") + "')";
+        filtered = pool.slice();
       }
     }
 
-    const featuredItems = term ? [] : filtered.filter(item => visualFor(item).featured).slice(0, 12);
-    featuredHome.hidden = featuredItems.length === 0;
-    if (featuredItems.length) {
-      const row = document.createElement("div");
-      row.className = "featured-row";
-      const heading = document.createElement("div");
-      heading.className = "featured-heading";
-      const headingText = document.createElement("h2");
-      headingText.textContent = "Desenhos em destaque";
-      heading.appendChild(headingText);
-      const track = document.createElement("div");
-      track.className = "featured-track";
-      featuredItems.forEach(item => {
-        const title = displayTitle(item);
-        const card = document.createElement("article");
-        card.className = "featured-card";
-        card.append(makePoster(item, title, true), makeInfo(item, title, true));
-        card.addEventListener("click", () => playVideo({ ...item, title }));
-        bindCardBackground(card, item);
-        track.appendChild(card);
-      });
-      row.append(heading, track);
-      featuredHome.appendChild(row);
+    const showResults = searching || activeView === "results";
+    const selectionView = $("selectionView");
+    selectionView.innerHTML = "";
+    selectionView.classList.toggle("hidden", showResults || activeView === "home");
+
+    if (!searching && activeView === "chooser") {
+      const source = activeMode === "collection"
+        ? pool.map(item => visualFor(item).collection)
+        : activeMode === "genre"
+          ? pool.map(item => visualFor(item).category)
+          : pool.map(item => itemLetter(item));
+      const options = [...new Set(source.map(value => String(value || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base" }));
+      const heading = activeMode === "collection" ? "Escolha uma coleção"
+        : activeMode === "genre" ? "Escolha um gênero" : "Escolha uma letra";
+      let choices = "";
+      if (activeMode === "collection") {
+        choices = '<div class="collection-choice-grid">' + options.map(name => {
+          const meta = pool.map(item => visualFor(item)).find(item => item.collection === name) || {};
+          const count = pool.filter(item => visualFor(item).collection === name).length;
+          const image = meta.fanart ? '<img src="' + escapeHtml(meta.fanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+          return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(name) + '">' +
+            image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(name) +
+            '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></button>";
+        }).join("") + "</div>";
+      } else {
+        choices = '<div class="selection-options selection-options-list">' + options.map(value =>
+          '<button class="selection-choice" type="button" data-value="' + escapeHtml(value) +
+          '"><strong>' + escapeHtml(value) + '</strong><span>›</span></button>').join("") + "</div>";
+      }
+      selectionView.innerHTML = '<div class="selection-intro"><button class="back-home" type="button" data-home>← Voltar às categorias</button>' +
+        "<h3>" + heading + "</h3><p>" + options.length +
+        (options.length === 1 ? " opção disponível" : " opções disponíveis") + "</p></div>" +
+        (options.length ? choices : '<div class="selection-empty">Ainda não há opções cadastradas nesta categoria.</div>');
     }
 
-    if (!filtered.length) {
+    const featuredHome = $("featuredHome");
+    const showHome = !searching && activeView === "home";
+    featuredHome.innerHTML = "";
+    featuredHome.hidden = !showHome;
+    featuredHome.classList.toggle("hidden", !showHome);
+    if (showHome) {
+      const highlights = pool.filter(item => visualFor(item).featured);
+      const featured = (highlights.length ? highlights : pool).slice(0, 10);
+      if (featured.length) {
+        const row = document.createElement("div");
+        row.className = "featured-row";
+        const title = document.createElement("div");
+        title.className = "featured-heading";
+        title.innerHTML = "<h2>" + (activeMain === "FILMES" ? "Filmes em destaque" : "Conteúdos em destaque") + "</h2>";
+        const track = document.createElement("div");
+        track.className = "featured-track";
+        featured.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "featured-card";
+          const poster = document.createElement("div");
+          poster.className = "poster";
+          if (visualFor(item).poster) {
+            const img = document.createElement("img");
+            img.src = visualFor(item).poster;
+            img.alt = itemTitle(item);
+            img.loading = "lazy";
+            poster.appendChild(img);
+          } else {
+            poster.innerHTML = '<div class="featured-poster-placeholder"><span>▶</span><strong>' +
+              escapeHtml(itemTitle(item)) + "</strong></div>";
+          }
+          const info = document.createElement("div");
+          info.className = "video-meta";
+          info.innerHTML = "<h3>" + escapeHtml(itemTitle(item)) + "</h3>";
+          card.append(poster, info);
+          card.addEventListener("click", () => playVideo({ ...item, title: itemTitle(item) }));
+          track.appendChild(card);
+        });
+        row.append(title, track);
+        featuredHome.appendChild(row);
+      }
+    }
+
+    catalog.innerHTML = "";
+    catalog.classList.toggle("hidden", !showResults);
+    $("resultsToolbar").classList.toggle("hidden", !showResults);
+    $("selectionLabel").textContent = searching ? "Resultados da busca"
+      : activeMode === "collection" ? "Coleção: " + activeValue
+        : activeMode === "genre" ? "Gênero: " + activeValue
+          : activeMode === "letter" ? "Letra " + activeValue
+            : (activeMain === "FILMES" ? "Filmes" : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]));
+    $("backToSelection").textContent = searching ? "← Voltar ao catálogo"
+      : activeMode !== "catalog" ? "← Voltar às opções" : "← Início";
+    $("libraryTitle").textContent = activeMain === "FILMES" ? "Filmes"
+      : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]);
+    $("catalogCount").textContent = filtered.length + (filtered.length === 1 ? " conteúdo" : " conteúdos");
+
+    if (showResults && !filtered.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      const icon = document.createElement("div");
-      icon.className = "empty-icon";
-      icon.textContent = "▶";
-      const heading = document.createElement("h3");
-      heading.textContent = entries.length ? "Nenhum desenho encontrado" : "Sua biblioteca está pronta";
-      const description = document.createElement("p");
-      description.textContent = entries.length
-        ? "Tente outro termo de busca."
-        : "O mapa do cPanel ainda não retornou desenhos.";
-      empty.append(icon, heading, description);
+      empty.innerHTML = '<div class="empty-icon">▶</div><h3>' +
+        (pool.length ? "Nenhum conteúdo encontrado" : "Categoria ainda sem conteúdos") +
+        '</h3><p>' + (pool.length ? "Não há resultados para esta seleção." : "Os conteúdos desta categoria aparecerão quando forem cadastrados.") + "</p>";
       catalog.appendChild(empty);
-    } else {
+    } else if (showResults) {
       const fragment = document.createDocumentFragment();
-      filtered.forEach(item => {
-        const title = displayTitle(item);
+      filtered.sort((a, b) => {
+        const af = visualFor(a).featured ? 1 : 0;
+        const bf = visualFor(b).featured ? 1 : 0;
+        return bf - af || itemTitle(a).localeCompare(itemTitle(b), "pt-BR", { sensitivity: "base" });
+      }).forEach(item => {
+        const title = itemTitle(item);
+        const meta = visualFor(item);
         const card = document.createElement("article");
-        card.className = "video-card" + (visualFor(item).featured ? " is-featured" : "");
-        card.append(makePoster(item, title, false), makeInfo(item, title, false));
+        card.className = "video-card" + (meta.featured ? " is-featured" : "");
+        const poster = document.createElement("div");
+        poster.className = "poster";
+        if (meta.poster) {
+          const img = document.createElement("img");
+          img.src = meta.poster;
+          img.alt = title;
+          img.loading = "lazy";
+          img.onerror = () => img.remove();
+          poster.appendChild(img);
+        } else {
+          const fallback = document.createElement("span");
+          fallback.className = "poster-fallback";
+          fallback.textContent = "▶";
+          poster.appendChild(fallback);
+        }
+        const overlay = document.createElement("div");
+        overlay.className = "play-overlay";
+        overlay.innerHTML = "<span>▶</span>";
+        poster.appendChild(overlay);
+        const info = document.createElement("div");
+        info.className = "video-meta";
+        info.innerHTML = "<h3>" + escapeHtml(title) + "</h3><p>" +
+          escapeHtml([meta.category, meta.collection].filter(Boolean).join(" · ") || $("libraryTitle").textContent) + "</p>";
+        card.append(poster, info);
+        if (meta.fanart) card.style.backgroundImage = "linear-gradient(#10131b99,#10131bcc),url('" +
+          String(meta.fanart).replace(/['"\\]/g, "") + "')";
         card.addEventListener("click", () => playVideo({ ...item, title }));
-        bindCardBackground(card, item);
         fragment.appendChild(card);
       });
       catalog.appendChild(fragment);
     }
-
-    const count = $("catalogCount");
-    if (count) count.textContent = filtered.length + (filtered.length === 1 ? " desenho" : " desenhos");
   }
 
   function loadVisualDraft() {
@@ -287,6 +390,7 @@
     $("visualPoster").value = meta.poster || "";
     $("visualFanart").value = meta.fanart || "";
     $("visualDescription").value = meta.description || "";
+    $("visualType").value = meta.type || "DESENHOS";
     $("visualCategory").value = meta.category || "";
     $("visualCollection").value = meta.collection || "";
     $("visualFeatured").checked = meta.featured === true;
@@ -302,6 +406,7 @@
       poster: $("visualPoster").value.trim(),
       fanart: $("visualFanart").value.trim(),
       description: $("visualDescription").value.trim(),
+      type: $("visualType").value,
       category: $("visualCategory").value.trim(),
       collection: $("visualCollection").value.trim(),
       featured: $("visualFeatured").checked
@@ -618,6 +723,54 @@
   }
 
   search.addEventListener("input", render);
+  $("mainNav").addEventListener("click", event => {
+    const button = event.target.closest("[data-main]");
+    if (button) selectMain(button.dataset.main);
+  });
+  $("subNav").addEventListener("click", event => {
+    const button = event.target.closest("[data-series-type]");
+    if (!button) return;
+    activeMain = "SERIES";
+    activeSeriesType = button.dataset.seriesType;
+    activeMode = "catalog";
+    activeValue = "";
+    activeView = "results";
+    render();
+  });
+  $("detailNav").addEventListener("click", event => {
+    const button = event.target.closest("[data-mode]");
+    if (button) selectMode(button.dataset.mode);
+  });
+  $("selectionView").addEventListener("click", event => {
+    const home = event.target.closest("[data-home]");
+    const choice = event.target.closest("[data-value]");
+    if (home) {
+      activeMode = "catalog";
+      activeValue = "";
+      activeView = "home";
+      render();
+      return;
+    }
+    if (choice) {
+      activeValue = choice.dataset.value;
+      activeView = "results";
+      render();
+    }
+  });
+  $("backToSelection").addEventListener("click", () => {
+    if (search.value.trim()) {
+      search.value = "";
+      activeMode = "catalog";
+      activeValue = "";
+      activeView = "results";
+    } else if (activeMode !== "catalog") {
+      activeValue = "";
+      activeView = "chooser";
+    } else {
+      activeView = "home";
+    }
+    render();
+  });
   $("refreshButton").addEventListener("click", loadMap);
   loadVisualDraft();
   if (ADMIN_MODE) {
