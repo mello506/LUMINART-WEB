@@ -6,3 +6,8 @@
 .file-label input::file-selector-button{margin-right:12px;padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:#293246;color:var(--text);cursor:pointer}
 .file-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px}
 .file-upload{max-width:650px}
+
+.map-publish-list{display:grid;gap:12px}
+.map-publish-row{display:grid;grid-template-columns:minmax(240px,1fr) auto;gap:14px;align-items:end;padding:13px;border:1px solid var(--line);border-radius:9px;background:#ffffff04}
+.map-publish-button{min-width:190px;min-height:39px}
+@media(max-width:650px){.map-publish-row{grid-template-columns:1fr}.map-publish-button{width:100%}}
