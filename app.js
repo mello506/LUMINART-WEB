@@ -961,13 +961,13 @@
         const fields = [entry.key, entry.title, entry.target, entry.driveUrl]
           .map(decodeMapField).filter(Boolean);
         const combined = fields.join(" ");
-        const markerMatch = combined.match(/(DSH_\\d+_S\\d{1,2}_EP\\d{1,3})/i);
+        const markerMatch = combined.match(/(DSH_\d+_S\d{1,2}_EP\d{1,3})/i);
         if (markerMatch && !markerMatch[0].toUpperCase().startsWith(id.toUpperCase() + "_")) return;
         const match = markerMatch
-          ? markerMatch[0].match(/_S(\\d{1,2})_EP(\\d{1,3})$/i)
-          : combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
-            || combined.match(/(?:^|[\\/._ -])(?:S|T)(\\d{1,2})[\\/._ -]*E(?:P)?(\\d{1,3})(?:$|[\\/._ -])/i)
-            || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+          ? markerMatch[0].match(/_S(\d{1,2})_EP(\d{1,3})$/i)
+          : combined.match(/_S(\d{1,2})_EP(\d{1,3})/i)
+            || combined.match(/(?:^|[\/._ -])(?:S|T)(\d{1,2})[\/._ -]*E(?:P)?(\d{1,3})(?:$|[\/._ -])/i)
+            || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
         if (!match) return;
         const season = Number(match[1]);
         const number = Number(match[2]);
@@ -1018,7 +1018,7 @@
       const selected = episodes.filter(episode => episode.season === season);
       list.innerHTML = selected.map(episode => {
         const displayName = String(episode.name || "")
-          .replace(/^\\s*(?:s\\s*\\d{1,2}\\s*[-_. ]*e\\s*\\d{1,3}|s\\s*\\d{1,2}\\s*e\\s*\\d{1,3}|temporada\\s*\\d{1,2}\\s*[-_. ]*(?:epis[oó]dio\\s*)?\\d{1,3}|(?:epis[oó]dio|ep)\\s*\\d{1,3}|\\d{1,3})\\s*[-_.):–—]+\\s*/i, "")
+          .replace(/^\s*(?:s\s*\d{1,2}\s*[-_. ]*e\s*\d{1,3}|s\s*\d{1,2}\s*e\s*\d{1,3}|temporada\s*\d{1,2}\s*[-_. ]*(?:epis[oó]dio\s*)?\d{1,3}|(?:epis[oó]dio|ep)\s*\d{1,3}|\d{1,3})\s*[-_.):–—]+\s*/i, "")
           .trim() || episode.name;
         return '<button class="series-episode-poster" type="button" data-drawing-marker="' + escapeHtml(episode.marker) + '">' +
           '<div class="poster"><span class="poster-fallback">▶</span></div>' +
