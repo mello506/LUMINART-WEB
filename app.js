@@ -177,8 +177,28 @@
   }
 
   function activateCatalogItem(item) {
-    if (item && item.seriesId) openSeriesDetail(item);
-    else playVideo({ ...item, title: itemTitle(item) });
+    if (!item) return;
+    const visualItems = seriesVisualCatalog && seriesVisualCatalog.items || {};
+    const title = itemTitle(item).trim().toLocaleLowerCase("pt-BR");
+    const seriesId = item.seriesId || Object.keys(visualItems).find(id => {
+      const meta = visualItems[id] || {};
+      const metaName = cleanText(meta.name || meta.title).toLocaleLowerCase("pt-BR");
+      return id === item.key || id === item.target || (metaName && metaName === title);
+    });
+    if (seriesId && visualItems[seriesId]) {
+      const meta = visualItems[seriesId];
+      openSeriesDetail({
+        ...item,
+        key: seriesId,
+        target: seriesId,
+        title: cleanText(meta.name || meta.title) || item.title,
+        type: "SERIES",
+        seriesId,
+        seriesMeta: meta
+      });
+      return;
+    }
+    playVideo({ ...item, title: itemTitle(item) });
   }
 
   function safeImage(url, alt, className) {
