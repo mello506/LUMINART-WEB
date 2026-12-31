@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-catalogos-especializados-2">
+  <link rel="stylesheet" href="./admin.css?v=20261231-editorial-admin-1">
   <script src="./admin.js?v=20261231-catalogos-especializados-2" defer></script>
 </head>
 <body>
@@ -58,11 +58,39 @@
         </div>
       </div>
     </section>
+
+    <section class="panel editorial-panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO EDITORIAL</p><h2>Destaques e Coleções</h2><p>Estas escolhas ficam em arquivo separado. Atualizar os catálogos visuais não altera suas seleções.</p></div></div>
+      <div class="editorial-controls">
+        <label>Categoria para selecionar obras
+          <select id="editorialCategory">
+            <option value="FILMES">Filmes</option><option value="SERIES">Séries</option>
+            <option value="DESENHOS">Desenhos</option><option value="NOVELAS">Novelas</option><option value="ANIMES">Animes</option>
+          </select>
+        </label>
+        <label>Coleção para editar
+          <select id="editorialCollection"><option value="">Selecione uma coleção</option></select>
+        </label>
+      </div>
+      <div class="editorial-create">
+        <input id="newCollectionName" type="text" maxlength="80" placeholder="Nome da nova coleção">
+        <button class="btn btn-ghost" id="createEditorialCollection" type="button">Criar coleção</button>
+        <button class="btn btn-danger" id="deleteEditorialCollection" type="button">Excluir coleção selecionada</button>
+      </div>
+      <p class="help">Marque Destaque para colocar a obra na área de destaques. Selecione uma coleção e marque Incluir para adicionar ou retirar a obra dela. A obra continua na biblioteca independentemente do estado dos links.</p>
+      <div id="editorialItems" class="editorial-items"><div class="empty">Carregando catálogos...</div></div>
+      <div class="editorial-actions">
+        <button class="btn btn-primary" id="saveEditorialConfig" type="button">Salvar Destaques e Coleções no GitHub</button>
+        <span id="editorialStatus" class="status" role="status" aria-live="polite">As configurações ainda não foram carregadas.</span>
+      </div>
+    </section>
+
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <p class="status" id="publishStatus" role="status" aria-live="polite"></p>
       <p class="help">O mapa é publicado no cPanel; o catálogo visual é publicado no GitHub. Arquivos de controle interno, como catalog_series.json, não são enviados. O XML do Kodi continua no sistema próprio de upload.</p>
     </section>
     <footer>LUMINART · Central de Publicação <span id="footerStatus">Aguardando arquivos</span></footer>
   </main>
+<script>/* Central ADM editorial controls */</script>
 </body>
 </html>
