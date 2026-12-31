@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090b12">
   <title>LUMITUBE · Desenhos</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-player-clean">
-  <script src="./app.js?v=20261230-player-clean" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=20261230-personalizacao-1">
+  <script src="./app.js?v=20261230-personalizacao-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -22,9 +22,36 @@
     <section class="toolbar">
       <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar desenho..." autocomplete="off"></label>
       <button id="refreshButton" class="refresh" type="button">Atualizar mapa</button>
+      <button id="visualAdminOpen" class="refresh admin-open" type="button" hidden>Personalizar catálogo</button>
     </section>
     <div id="message" class="message" role="status">Lendo o mapa do cPanel...</div>
+    <div class="catalog-count" id="catalogCount"></div>
     <section id="catalog" class="catalog" aria-live="polite"></section>
+    <dialog id="visualAdminDialog" class="visual-admin-dialog">
+      <div class="visual-admin-header"><div><p class="eyebrow">LUMINART · PERSONALIZAÇÃO</p><h2>Editar apresentação dos desenhos</h2></div><button id="visualAdminClose" type="button" aria-label="Fechar">✕</button></div>
+      <div class="visual-admin-content">
+        <label>Desenho<select id="visualItemSelect"></select></label>
+        <label>Título de exibição<input id="visualTitle" maxlength="140"></label>
+        <div class="visual-admin-grid">
+          <label>URL da capa vertical<input id="visualPoster" type="url" placeholder="https://..."></label>
+          <label>URL da fanart horizontal<input id="visualFanart" type="url" placeholder="https://..."></label>
+        </div>
+        <div id="visualPreview" class="visual-preview"></div>
+        <label>Descrição / sinopse<textarea id="visualDescription" rows="3" maxlength="1200"></textarea></label>
+        <div class="visual-admin-grid">
+          <label>Gênero / categoria<input id="visualCategory" maxlength="80" placeholder="Aventura, comédia..."></label>
+          <label>Coleção<input id="visualCollection" maxlength="100" placeholder="Nome da coleção"></label>
+        </div>
+        <label class="visual-featured"><input id="visualFeatured" type="checkbox"> Exibir entre os destaques do catálogo</label>
+        <div class="visual-admin-actions"><button id="visualSaveItem" class="refresh" type="button">Salvar personalização</button></div>
+        <div class="visual-publish">
+          <label>Token GitHub para publicar<input id="visualGithubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+          <button id="publishVisualCatalog" class="refresh" type="button">Publicar personalizações</button>
+          <p class="small-note">O token é usado somente nesta publicação e não é armazenado. O arquivo visual é independente do mapa de links e do Worker.</p>
+        </div>
+        <p id="visualAdminStatus" class="visual-admin-status" role="status" aria-live="polite">As alterações ficam como rascunho neste navegador até serem publicadas.</p>
+      </div>
+    </dialog>
     <dialog id="playerDialog" class="player-dialog">
       <div class="player-dialog-header">
         <div><strong id="playerTitle">Reproduzindo</strong><small>Player integrado · controles organizados</small></div>
