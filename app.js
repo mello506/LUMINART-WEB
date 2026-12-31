@@ -671,7 +671,6 @@
           const selected = Boolean(track.active || track.selected || track.isSelected);
           audioMenu.appendChild(makeOption(trackLabel(track, index, "audio"), selected, () => {
             const instance = core();
-            if (typeof instance.setAudioTrack === "function") return instance.setAudioTrack(track.id);
             if (typeof instance.selectAudioTrack === "function") return instance.selectAudioTrack(track.id);
             if (typeof player.selectAudioLang === "function" && (track.language || track.lang)) {
               return player.selectAudioLang(track.language || track.lang);
@@ -683,7 +682,6 @@
 
       subtitleMenu.appendChild(makeOption("Desativar legendas", false, () => {
         const instance = core();
-        if (typeof instance.setSubtitleTrack === "function") return instance.setSubtitleTrack(null);
         if (typeof instance.selectSubtitleTrack === "function") return instance.selectSubtitleTrack(null);
         if (typeof player.selectSubtitleLang === "function") return player.selectSubtitleLang(null);
         throw new Error("A versão do Movi-Player não disponibiliza a seleção programática de legendas.");
@@ -698,7 +696,6 @@
           const selected = Boolean(track.active || track.selected || track.isSelected);
           subtitleMenu.appendChild(makeOption(trackLabel(track, index, "subtitle"), selected, () => {
             const instance = core();
-            if (typeof instance.setSubtitleTrack === "function") return instance.setSubtitleTrack(track.id);
             if (typeof instance.selectSubtitleTrack === "function") return instance.selectSubtitleTrack(track.id);
             if (typeof player.selectSubtitleLang === "function" && (track.language || track.lang)) {
               return player.selectSubtitleLang(track.language || track.lang);
@@ -757,6 +754,9 @@
       const shell = document.createElement("div");
       shell.className = "lumi-player-shell";
       host.appendChild(shell);
+      const controlsHost = document.createElement("div");
+      controlsHost.className = "lumi-player-controls";
+      host.appendChild(controlsHost);
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
       player.setAttribute("controls", "");
@@ -832,7 +832,7 @@
       shell.appendChild(player);
       activeMoviPlayer = player;
       player.src = source;
-      buildTrackControls(shell, player);
+      buildTrackControls(controlsHost, player);
 
       playerLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
