@@ -519,22 +519,26 @@
   function loadShakaPlayer() {
     if (!shakaPromise) {
       shakaPromise = new Promise((resolve, reject) => {
-        if (window.shaka && window.shaka.Player) return resolve(window.shaka);
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
-        script.async = true;
-        script.onload = () => {
+        const validateShaka = () => {
           if (!window.shaka || !window.shaka.Player) {
             reject(new Error("Shaka Player não inicializou."));
             return;
           }
           if (!window.shaka.ui || !window.shaka.ui.Overlay) {
-            reject(new Error("O pacote Shaka carregou sem a interface de controles (UI)."));
+            reject(new Error("O pacote Shaka carregou sem a interface visual de controles (UI)."));
             return;
           }
           resolve(window.shaka);
         };
-        script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player."));
+        if (window.shaka && window.shaka.Player) {
+          validateShaka();
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
+        script.async = true;
+        script.onload = validateShaka;
+        script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player experimental."));
         document.head.appendChild(script);
       }).catch(error => {
         shakaPromise = null;
@@ -571,25 +575,21 @@
     if (!shaka.ui || !shaka.ui.Overlay) {
       throw new Error("A interface de controles do Shaka Player não foi carregada.");
     }
-
     activeShakaUi = new shaka.ui.Overlay(player, container, video);
     activeShakaUi.configure({
-      controlPanelElements: [
-        "play_pause",
-        "time_and_duration",
-        "spacer",
-        "mute",
-        "volume",
-        "fullscreen",
-        "overflow_menu"
-      ],
-      overflowMenuButtons: [
-        "captions",
-        "language",
-        "playback_rate",
-        "picture_in_picture"
-      ],
+      controlPanelElements: ["play_pause", "time_and_duration", "spacer", "mute", "volume", "fullscreen", "overflow_menu"],
+      overflowMenuButtons: ["captions", "language", "playback_rate", "picture_in_picture"],
       enableTooltips: true
+    });
+    const controls = activeShakaUi.getControls();
+    controls.addEventListener("error", event => {
+      const error = event.detail || {};
+      console.error("LUMINART-WEB / Shaka UI:", error);
+      const statusBox = container.querySelector(".lumi-player-status");
+      if (statusBox) {
+        statusBox.textContent = "Falha nos controles do Shaka: " + (error.message || error.code || "erro da interface");
+        statusBox.hidden = false;
+      }
     });
   }
 
@@ -630,6 +630,8 @@
       host.appendChild(container);
       const player = new shaka.Player();
       activeShakaPlayer = player;
+      setupShakaControls(shaka, player, video, container);
+      video.controls = false;
       await player.attach(video);
       if (requestId !== playerRequestId || !$("playerDialog").open) {
         destroyPlayer();
@@ -647,8 +649,6 @@
       const isMkv = /\.mkv$/i.test(path);
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
-      setupShakaControls(shaka, player, video, container);
-      video.controls = false;
       await video.play().catch(() => {});
       console.info("LUMINART-WEB / Player:", {
         audioTracks: player.getVariantTracks().filter(track => track.audioId != null).length,
