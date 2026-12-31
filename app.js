@@ -920,68 +920,61 @@
       cleanText(entry.target)
     );
 
-    // O identificador pode estar no nome original do Drive, não no link fantasia.
+    // Identifica episódios pelo caminho fantasia e também pelo nome original do arquivo.
+    // O mapa pode usar URL como chave e URL do Drive como valor; o episódio está no caminho fantasia.
+    const normalizeDrawingPath = value => normalizeCatalogMatch(decodeMapField(value));
     const decodeMapField = value => {
       let text = cleanText(value);
       try { text = decodeURIComponent(text); } catch {}
       return text.replace(/\\\\/g, "/");
     };
-
+    const drawingName = normalizeCatalogMatch(meta.name || meta.title || itemTitle(item));
+    const allDrawingIds = Object.keys(drawingsVisualCatalog && drawingsVisualCatalog.items || {});
     const episodeRecords = [];
-    drawingVideos.forEach((video, index) => {
-      const fantasyUrl = cleanText(video.url || video.link);
-      const mapped = drawingMapEntries.find(entry =>
-        cleanText(entry.key) === fantasyUrl ||
-        cleanText(entry.title) === fantasyUrl ||
-        cleanText(entry.target) === fantasyUrl
-      );
-      const numbers = Array.isArray(video.episodes)
-        ? video.episodes.map(Number).filter(number => Number.isFinite(number) && number > 0)
-        : [];
-      const season = Number(video.season) || 1;
-      const firstNumber = numbers.length ? Math.min(...numbers) : 0;
-      const lastNumber = numbers.length ? Math.max(...numbers) : firstNumber;
-      const sourceName = cleanText(video.source_file || video.name || video.title);
-      const name = sourceName
-        ? decodeName(sourceName)
-        : decodeName(fantasyUrl || video.id || "Episódio " + (index + 1));
+
+    drawingMapEntries.forEach((entry, index) => {
+      const fields = [entry.key, entry.title, entry.target, entry.driveUrl]
+        .map(decodeMapField).filter(Boolean);
+      const combined = fields.join(" ");
+      const normalizedCombined = normalizeDrawingPath(combined);
+      const markerMatch = combined.match(/(DSH_\\d+_S\\d{1,2}_EP\\d{1,3})/i);
+      const episodeMatch = combined.match(/(?:^|[^a-z0-9])(?:S|T)\\s*0*(\\d{1,2})[\\s._-]*E(?:P)?\\s*0*(\\d{1,3})(?:$|[^0-9])/i)
+        || combined.match(/_S(\\d{1,2})_EP(\\d{1,3})/i)
+        || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+      let season;
+      let number;
+      if (markerMatch) {
+        if (!markerMatch[0].toUpperCase().startsWith(id.toUpperCase() + "_")) return;
+        const markerParts = markerMatch[0].match(/_S(\\d{1,2})_EP(\\d{1,3})$/i);
+        if (!markerParts) return;
+        season = Number(markerParts[1]);
+        number = Number(markerParts[2]);
+      } else {
+        if (!episodeMatch) return;
+        season = Number(episodeMatch[1]);
+        number = Number(episodeMatch[2]);
+        // Quando há vários desenhos, associa pelo nome da obra no caminho.
+        const belongsById = fields.some(value => value.toUpperCase().includes(id.toUpperCase()));
+        const belongsByName = drawingName && normalizedCombined.includes(drawingName);
+        if (!belongsById && !belongsByName && allDrawingIds.length > 1) return;
+      }
+      if (!Number.isFinite(season) || !Number.isFinite(number) || number < 1) return;
+      const target = cleanText(entry.target) || cleanText(entry.key);
+      if (!target) return;
+      const filename = fields.map(value => {
+        try {
+          const parsed = new URL(value);
+          return decodeName(parsed.pathname);
+        } catch {
+          return decodeName(value);
+        }
+      }).find(value => value && !/^https?:/i.test(value)) || "Episódio " + number;
+      const marker = id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0");
       episodeRecords.push({
-        marker: cleanText(video.id) || id + "_S" + String(season).padStart(2, "0") + "_EP" + String(firstNumber).padStart(3, "0"),
-        season,
-        number: firstNumber || index + 1,
-        numberEnd: lastNumber || firstNumber || index + 1,
-        thumbnail: Number(video.thumbnail) || firstNumber || index + 1,
-        name,
-        url: cleanText(mapped && mapped.target) || fantasyUrl
+        marker, season, number, numberEnd: number, thumbnail: number,
+        name: filename, url: target
       });
     });
-
-    if (!episodeRecords.length) {
-      drawingMapEntries.forEach((entry, index) => {
-        const fields = [entry.key, entry.title, entry.target, entry.driveUrl]
-          .map(decodeMapField).filter(Boolean);
-        const combined = fields.join(" ");
-        const markerMatch = combined.match(/(DSH_\d+_S\d{1,2}_EP\d{1,3})/i);
-        if (markerMatch && !markerMatch[0].toUpperCase().startsWith(id.toUpperCase() + "_")) return;
-        const match = markerMatch
-          ? markerMatch[0].match(/_S(\d{1,2})_EP(\d{1,3})$/i)
-          : combined.match(/_S(\d{1,2})_EP(\d{1,3})/i)
-            || combined.match(/(?:^|[\/._ -])(?:S|T)(\d{1,2})[\/._ -]*E(?:P)?(\d{1,3})(?:$|[\/._ -])/i)
-            || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
-        if (!match) return;
-        const season = Number(match[1]);
-        const number = Number(match[2]);
-        if (!Number.isFinite(season) || !Number.isFinite(number) || number < 1) return;
-        const marker = id + "_S" + String(season).padStart(2, "0") + "_EP" + String(number).padStart(3, "0");
-        const displayTitle = cleanText(entry.title) || decodeName(entry.key || entry.target || entry.driveUrl);
-        episodeRecords.push({
-          marker,
-          season, number, numberEnd: number, thumbnail: number,
-          name: displayTitle,
-          url: cleanText(entry.target) || cleanText(entry.key)
-        });
-      });
-    }
 
     const uniqueEpisodes = new Map();
     episodeRecords.forEach(episode => {
