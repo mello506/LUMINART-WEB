@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
   <link rel="stylesheet" href="./admin.css?v=20261231-local-upload-2">
-  <script src="./admin.js?v=20261231-series-catalog-1" defer></script>
+  <script src="./admin.js?v=20261231-series-catalog-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -24,15 +24,8 @@
       <p class="help warning" style="margin-top:9px">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p>
     </section>
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">ARQUIVO DO GITHUB</p><h2>Catálogo visual</h2><p>Arquivo cumulativo gerado localmente. A publicação substitui a versão online, mantendo o histórico de versões do GitHub.</p></div></div>
-      <div class="file-upload">
-        <label class="file-label">catalogo_visual.json<input id="fileVisual" type="file" accept=".json,application/json"></label>
-        <p class="help">Destino: repositório mello506/LUMINART-WEB, arquivo catalogo_visual.json.</p>
-      </div>
-      <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishVisual">Publicar catálogo visual no GitHub</button></div>
-    </section>
-    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO GITHUB</p><h2>Catálogo automático de séries</h2><p>Publique os dois produtos gerados pelo B-SRS. O LUMINART-WEB passa a montar as séries e seus episódios automaticamente, sem cadastro manual.</p></div></div>
+      <div class="panel-heading"><div><p class="eyebrow">    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO GITHUB</p><h2>Catálogo automático de séries</h2><p>Selecione os dois produtos gerados pelo B-SRS. O LUMINART-WEB monta as séries e os episódios automaticamente, sem cadastro manual.</p></div></div>
       <div class="file-upload">
         <label class="file-label">catalogo_visual_series.json<input id="fileVisualSeries" type="file" accept=".json,application/json"></label>
         <p class="help">Metadados e apresentação das séries — versão 2.</p>
@@ -41,8 +34,7 @@
       </div>
       <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishSeriesCatalog">Publicar catálogos de séries no GitHub</button></div>
     </section>
-    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO CPANEL</p><h2>Mapas de reprodução</h2><p>Selecione os cinco mapas cumulativos gerados localmente. Cada arquivo será enviado com seu nome oficial.</p></div></div>
+ARQUIVOS DO CPANEL</p><h2>Mapas de reprodução</h2><p>Selecione os cinco mapas cumulativos gerados localmente. Cada arquivo será enviado com seu nome oficial.</p></div></div>
       <div class="map-publish-list">
         <div class="map-publish-row"><label class="file-label">mapa_links_filmes.json<input id="fileFilmes" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapFilmes">Publicar mapa de filmes</button></div>
         <div class="map-publish-row"><label class="file-label">mapa_links_series.json<input id="fileSeries" type="file" accept=".json,application/json"></label><button class="btn btn-ghost map-publish-button" id="publishMapSeries">Publicar mapa de séries</button></div>
