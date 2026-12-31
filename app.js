@@ -45,8 +45,8 @@
       let title = "";
       if (typeof value === "string") {
         const keyText = cleanText(key);
-        const keyIsUrl = /^https?:\\/\\//i.test(keyText);
-        const valueIsUrl = /^https?:\\/\\//i.test(value.trim());
+        const keyIsUrl = /^https?:\/\//i.test(keyText);
+        const valueIsUrl = /^https?:\/\//i.test(value.trim());
         // O mapa legado usa a URL fantasia como chave e o destino como valor.
         // Para o novo Worker, a chave é a rota reproduzível quando ela já é uma URL.
         if (keyIsUrl) {
@@ -153,7 +153,7 @@
     message.textContent = "Consultando o único mapa autorizado: desenhos no cPanel...";
     setStatus("", "Lendo mapa do cPanel...");
     try {
-      const response = await fetch(MAP_URL + "?v=" + Date.now(), {
+      const response = await fetch(MAP_URL + "&v=" + Date.now(), {
         method: "GET",
         mode: "cors",
         cache: "no-store"
