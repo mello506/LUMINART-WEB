@@ -4,75 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
-  <title>Central de Administração | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-publish-1">
-  <script src="./admin.js?v=20261231-publish-1" defer></script>
+  <title>Central de Publicação | LUMINART</title>
+  <link rel="stylesheet" href="./admin.css?v=20261231-local-upload-2">
+  <script src="./admin.js?v=20261231-local-upload-2" defer></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="./"><span class="brand-mark">L</span><span>LUMINART <small>ADMINISTRAÇÃO</small></span></a>
-    <div class="top-actions"><a class="btn btn-ghost" href="./">← Voltar ao catálogo</a><button class="btn btn-primary" id="refresh">Atualizar biblioteca</button></div>
+    <a class="brand" href="./"><span class="brand-mark">L</span><span>LUMINART <small>PUBLICAÇÃO</small></span></a>
+    <div class="top-actions"><a class="btn btn-ghost" href="./">← Voltar ao catálogo</a></div>
   </header>
   <main class="shell">
     <section class="intro">
-      <div><p class="eyebrow">PAINEL DE CONTROLE</p><h1>Central de Administração</h1><p>Gerencie a apresentação, classificação e organização dos conteúdos da biblioteca.</p></div>
+      <div><p class="eyebrow">DISTRIBUIÇÃO DE ARQUIVOS</p><h1>Central de Administração</h1><p>Selecione os arquivos cumulativos produzidos pelo gerador local e publique-os nos destinos da LUMINART-WEB.</p></div>
       <div class="intro-mark">L</div>
     </section>
-    <section class="stats" id="stats">
-      <article><span>CONTEÚDOS NO MAPA</span><strong id="statTotal">—</strong><small>Links encontrados na biblioteca</small></article>
-      <article><span>PERSONALIZADOS</span><strong id="statEdited">—</strong><small>Com dados visuais cadastrados</small></article>
-      <article><span>DESTAQUES</span><strong id="statFeatured">—</strong><small>Exibidos na página inicial</small></article>
-      <article><span>COLEÇÕES</span><strong id="statCollections">—</strong><small>Grupos cadastrados</small></article>
+    <section class="panel" style="margin-top:18px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">AUTENTICAÇÃO</p><h2>Token de publicação</h2><p>O mesmo token é utilizado para autenticar a publicação no GitHub e no cPanel.</p></div></div>
+      <label class="file-label">Token de publicação<input id="publicationToken" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui o token de acesso"></label>
+      <p class="help warning" style="margin-top:9px">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p>
     </section>
-    <nav class="tabs" aria-label="Seções administrativas">
-      <button class="tab active" data-tab="contents">Conteúdos</button>
-      <button class="tab" data-tab="collections">Coleções</button>
-      <button class="tab" data-tab="publish">Publicação e cópia</button>
-    </nav>
-    <section class="panel tab-panel" id="panel-contents">
-      <div class="panel-heading"><div><p class="eyebrow">BIBLIOTECA</p><h2>Gerenciar conteúdos</h2><p>Selecione um item do mapa para editar sua apresentação no catálogo.</p></div><span class="counter" id="resultCount">0 itens</span></div>
-      <div class="library-switch" role="group" aria-label="Tipo principal da biblioteca"><button type="button" class="library-tab active" data-library="SERIES">SÉRIES</button><button type="button" class="library-tab" data-library="FILMES">FILMES</button></div>
-      <div class="filters">
-        <label class="search">⌕ <input id="filterText" type="search" placeholder="Buscar por título ou arquivo..."></label>
-        <select id="filterType" aria-label="Filtrar tipo"><option value="">Todos os tipos</option><option>FILMES</option><option>SERIES</option><option>NOVELAS</option><option>DESENHOS</option><option>ANIMES</option></select>
-        <select id="filterState" aria-label="Filtrar situação"><option value="">Todos</option><option value="edited">Personalizados</option><option value="pending">Sem personalização</option><option value="featured">Destaques</option></select>
+    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">ARQUIVO DO GITHUB</p><h2>Catálogo visual</h2><p>Arquivo cumulativo gerado localmente. A publicação substitui a versão online, mantendo o histórico de versões do GitHub.</p></div></div>
+      <div class="file-upload">
+        <label class="file-label">catalogo_visual.json<input id="fileVisual" type="file" accept=".json,application/json"></label>
+        <p class="help">Destino: repositório mello506/LUMINART-WEB, arquivo catalogo_visual.json.</p>
       </div>
-      <div class="content-layout">
-        <div class="item-list" id="itemList"><div class="empty">Carregando biblioteca...</div></div>
-        <form class="editor" id="editor">
-          <div class="editor-heading"><div><p class="eyebrow">FICHA DO CONTEÚDO</p><h3 id="editorTitle">Selecione um conteúdo</h3></div><span class="pill" id="editorType">—</span></div>
-          <input type="hidden" id="itemKey">
-          <label>Título de exibição<input id="title" maxlength="140" placeholder="Título que aparecerá no catálogo"></label>
-          <div class="two">
-            <label>Tipo<select id="type"><option value="FILMES">Filmes</option><option value="SERIES">Séries</option><option value="NOVELAS">Novelas</option><option value="DESENHOS">Desenhos</option><option value="ANIMES">Animes</option></select></label>
-            <label>Gênero / categoria<input id="category" maxlength="80" placeholder="Aventura, comédia..."></label>
-          </div>
-          <label>Coleção<input id="collection" maxlength="100" placeholder="Ex.: Clássicos da animação"></label>
-          <div class="two">
-            <label>URL da capa vertical<input id="poster" type="url" placeholder="https://..."></label>
-            <label>URL da fanart horizontal<input id="fanart" type="url" placeholder="https://..."></label>
-          </div>
-          <div class="preview-row"><img id="posterPreview" alt="Prévia da capa" hidden><span id="previewHint">Prévia da capa</span></div>
-          <label>Descrição / sinopse<textarea id="description" rows="4" maxlength="1200" placeholder="Descrição do conteúdo..."></textarea></label>
-          <label class="check"><input id="featured" type="checkbox"> Exibir entre os destaques</label>
-          <div class="editor-actions"><button class="btn btn-primary" type="submit" id="save">Salvar alterações</button><button class="btn btn-danger" type="button" id="remove">Remover personalização</button></div>
-          <p class="help">Remover personalização não apaga o vídeo nem seu link do cPanel. O mapa de reprodução permanece intacto.</p>
-          <p class="status" id="editorStatus" role="status"></p>
-        </form>
+      <div class="button-row" style="margin-top:14px"><button class="btn btn-primary" id="publishVisual">Publicar catálogo visual no GitHub</button></div>
+    </section>
+    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">ARQUIVOS DO CPANEL</p><h2>Mapas de reprodução</h2><p>Selecione os cinco mapas cumulativos gerados localmente. Cada arquivo será enviado com seu nome oficial.</p></div></div>
+      <div class="file-grid">
+        <label class="file-label">mapa_links_filmes.json<input id="fileFilmes" type="file" accept=".json,application/json" data-filename="mapa_links_filmes.json"></label>
+        <label class="file-label">mapa_links_series.json<input id="fileSeries" type="file" accept=".json,application/json" data-filename="mapa_links_series.json"></label>
+        <label class="file-label">mapa_links_novelas.json<input id="fileNovelas" type="file" accept=".json,application/json" data-filename="mapa_links_novelas.json"></label>
+        <label class="file-label">mapa_links_desenhos.json<input id="fileDesenhos" type="file" accept=".json,application/json" data-filename="mapa_links_desenhos.json"></label>
+        <label class="file-label">mapa_links_animes.json<input id="fileAnimes" type="file" accept=".json,application/json" data-filename="mapa_links_animes.json"></label>
       </div>
+      <div class="button-row" style="margin-top:16px"><button class="btn btn-ghost" id="publishMaps">Publicar os cinco mapas no cPanel</button></div>
     </section>
-    <section class="panel tab-panel" id="panel-collections" hidden>
-      <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO</p><h2>Coleções</h2><p>As coleções são formadas pelo nome atribuído aos conteúdos na ficha de edição.</p></div></div>
-      <div class="collection-list" id="collectionList"><div class="empty">Nenhuma coleção cadastrada.</div></div>
+    <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
+      <div class="panel-heading"><div><p class="eyebrow">PUBLICAÇÃO COMPLETA</p><h2>Enviar todos os arquivos</h2><p>Publica o catálogo visual no GitHub e, em seguida, os cinco mapas no cPanel. O XML do Kodi não faz parte desta operação.</p></div></div>
+      <div class="button-row"><button class="btn btn-primary" id="publishAll">Publicar tudo</button></div>
+      <p class="status" id="publishStatus" role="status" aria-live="polite" style="margin-top:12px"></p>
+      <p class="help">A Central não cadastra nem altera obras. Toda inclusão, busca de capas e atualização cumulativa acontece no gerador local. Aqui são enviados somente os arquivos finais.</p>
     </section>
-    <section class="panel tab-panel" id="panel-publish" hidden>
-      <div class="panel-heading"><div><p class="eyebrow">SINCRONIZAÇÃO</p><h2>Publicação e cópia de segurança</h2><p>Publique o catálogo visual para que as alterações apareçam em todos os dispositivos.</p></div></div>
-      <div class="publish-grid">
-        <div class="publish-card"><h3>Publicação da biblioteca</h3><p>Informe uma única vez o token. A central utiliza o mesmo valor para autenticar a publicação no GitHub e o envio dos mapas ao cPanel.</p><label>Token de publicação<input id="publicationToken" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui o token de acesso"></label><div class="button-row"><button class="btn btn-primary" id="publish">Publicar catálogo visual no GitHub</button><button class="btn btn-ghost" id="publishMaps">Publicar mapas no cPanel</button><button class="btn btn-primary" id="publishAll">Publicar tudo</button></div><p class="status" id="publishStatus" role="status"></p><p class="help warning">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p></div>
-        <div class="publish-card"><h3>Cópia de segurança</h3><p>Copie o conteúdo JSON para guardar uma cópia ou cole uma cópia anterior para restaurar as personalizações.</p><textarea id="backupData" rows="12" spellcheck="false" placeholder="O JSON do catálogo aparecerá aqui..."></textarea><div class="button-row"><button class="btn btn-ghost" id="makeBackup">Gerar cópia</button><button class="btn btn-ghost" id="copyBackup">Copiar JSON</button><button class="btn btn-ghost" id="restoreBackup">Restaurar JSON colado</button></div><p class="status" id="backupStatus" role="status"></p></div>
-      </div>
-    </section>
-    <footer> LUMINART · Central de Administração <span id="footerStatus">Aguardando carregamento</span></footer>
+    <footer>LUMINART · Central de Publicação <span id="footerStatus">Aguardando arquivos</span></footer>
   </main>
 </body>
 </html>
