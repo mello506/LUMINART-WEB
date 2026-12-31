@@ -190,7 +190,7 @@
   let activeSeriesType = "SERIES";
   let activeMode = "catalog";
   let activeValue = "";
-  let activeView = "results";
+  let activeView = "home";
 
   function escapeHtml(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
@@ -392,7 +392,7 @@
     featuredHome.classList.toggle("hidden", !showHome);
     if (showHome) {
       const featuredIds = Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured : [];
-      const featured = featuredIds.map(id => pool.find(item => editorialId(item) === id)).filter(Boolean);
+      const featured = featuredIds.map(id => entries.find(item => editorialId(item) === id)).filter(Boolean);
       if (featured.length) {
         const row = document.createElement("div");
         row.className = "featured-row";
@@ -438,9 +438,13 @@
             : (activeMain === "FILMES" ? "Filmes" : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]));
     $("backToSelection").textContent = searching ? "← Voltar ao catálogo"
       : activeMode !== "catalog" ? "← Voltar às opções" : "← Início";
-    $("libraryTitle").textContent = activeMain === "FILMES" ? "Filmes"
-      : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]);
-    $("catalogCount").textContent = filtered.length + (filtered.length === 1 ? " conteúdo" : " conteúdos");
+    $("libraryTitle").textContent = !searching && activeView === "home" ? "Destaques"
+      : activeMain === "FILMES" ? "Filmes"
+        : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]);
+    const homeFeaturedCount = !searching && activeView === "home"
+      ? (Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured.length : 0)
+      : filtered.length;
+    $("catalogCount").textContent = homeFeaturedCount + (homeFeaturedCount === 1 ? " conteúdo" : " conteúdos");
 
     if (showResults && !filtered.length) {
       const empty = document.createElement("div");
