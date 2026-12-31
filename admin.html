@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20261231-editorial-admin-1">
-  <script src="./admin.js?v=20261231-editorial-admin-1" defer></script>
+  <link rel="stylesheet" href="./admin.css?v=20261231-editorial-tabs-2">
+  <script src="./admin.js?v=20261231-editorial-tabs-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +23,11 @@
       <label class="file-label">Token de publicação<input id="publicationToken" type="password" autocomplete="off" spellcheck="false" placeholder="Cole aqui o token de acesso"></label>
       <p class="help warning" style="margin-top:9px">O token é usado somente durante a operação e apagado do campo ao final. Não o envie por mensagens nem o compartilhe.</p>
     </section>
+    <nav class="admin-tabs" role="tablist" aria-label="Seções da Central ADM">
+      <button class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="catalogPublishPanel" data-admin-tab="catalogPublishPanel">Publicação de catálogos</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="editorialPanel" data-admin-tab="editorialPanel">Destaques e Coleções</button>
+    </nav>
+    <div id="catalogPublishPanel" class="admin-tab-panel" role="tabpanel">
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <div class="panel-heading"><div><p class="eyebrow">PUBLICAÇÃO POR CATEGORIA</p><h2>Mapas + catálogos visuais</h2><p>Em cada rodada, selecione os dois arquivos atualizados. O mapa vai para o cPanel e o catálogo visual vai para o GitHub.</p></div></div>
       <div class="file-upload">
@@ -59,6 +64,8 @@
       </div>
     </section>
 
+    </div>
+    <div id="editorialPanel" class="admin-tab-panel" role="tabpanel" hidden>
     <section class="panel editorial-panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO EDITORIAL</p><h2>Destaques e Coleções</h2><p>Estas escolhas ficam em arquivo separado. Atualizar os catálogos visuais não altera suas seleções.</p></div></div>
       <div class="editorial-controls">
@@ -85,6 +92,7 @@
       </div>
     </section>
 
+    </div>
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <p class="status" id="publishStatus" role="status" aria-live="polite"></p>
       <p class="help">O mapa é publicado no cPanel; o catálogo visual é publicado no GitHub. Arquivos de controle interno, como catalog_series.json, não são enviados. O XML do Kodi continua no sistema próprio de upload.</p>
