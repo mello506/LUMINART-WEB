@@ -46,17 +46,17 @@
       let driveUrl = "";
       if (typeof value === "string") {
         const keyText = cleanText(key);
-        const keyIsUrl = /^https?:\\/\\//i.test(keyText);
+        const keyIsUrl = /^https?:\/\//i.test(keyText);
         const valueText = value.trim();
-        const valueIsUrl = /^https?:\\/\\//i.test(valueText);
+        const valueIsUrl = /^https?:\/\//i.test(valueText);
         if (keyIsUrl) {
           target = keyText;
           title = decodeName(keyText);
-          if (valueIsUrl && /drive\\.google\\.com/i.test(valueText)) driveUrl = valueText;
+          if (valueIsUrl && /drive\.google\.com/i.test(valueText)) driveUrl = valueText;
         } else {
           target = valueText;
           title = keyText;
-          if (valueIsUrl && /drive\\.google\\.com/i.test(valueText)) driveUrl = valueText;
+          if (valueIsUrl && /drive\.google\.com/i.test(valueText)) driveUrl = valueText;
         }
       } else if (value && typeof value === "object") {
         target = firstString(value, ["url", "link", "path", "src", "target", "href", "arquivo"]);
@@ -154,8 +154,8 @@
   function driveFileId(url) {
     try {
       const parsed = new URL(url);
-      if (!/(^|\\.)drive\\.google\\.com$/i.test(parsed.hostname)) return "";
-      const match = parsed.pathname.match(/\\/file\\/d\\/([^/]+)/);
+      if (!/(^|\.)drive\.google\.com$/i.test(parsed.hostname)) return "";
+      const match = parsed.pathname.match(/\/file\/d\/([^/]+)/);
       return match ? match[1] : (parsed.searchParams.get("id") || "");
     } catch { return ""; }
   }
@@ -299,7 +299,7 @@
       player.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 2 }, abr: { enabled: true } });
       let path = "";
       try { path = decodeURIComponent(new URL(item.target).pathname); } catch {}
-      const isMkv = /\\.mkv$/i.test(path);
+      const isMkv = /\.mkv$/i.test(path);
       const mediaUrl = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media";
       await player.load(mediaUrl, 0, isMkv ? "video/x-matroska" : undefined);
       console.info("LUMINART-WEB / Shaka pronto:", {
