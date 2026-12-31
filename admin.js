@@ -3,8 +3,8 @@
 const CPANEL_UPLOAD="https://luminart.online/Add-on-v19/01-LUMITUBE/upload_lumitube.php";
 const REPO="mello506/LUMINART-WEB";
 const CATEGORIES=[
- {key:"Series",label:"séries",map:"mapa_links_series.json",visual:"catalogo_visual_series.json"},
  {key:"Filmes",label:"filmes",map:"mapa_links_filmes.json",visual:"catalogo_visual_filmes.json"},
+ {key:"Series",label:"séries",map:"mapa_links_series.json",visual:"catalogo_visual_series.json"},
  {key:"Desenhos",label:"desenhos",map:"mapa_links_desenhos.json",visual:"catalogo_visual_desenhos.json"},
  {key:"Novelas",label:"novelas",map:"mapa_links_novelas.json",visual:"catalogo_visual_novelas.json"},
  {key:"Animes",label:"animes",map:"mapa_links_animes.json",visual:"catalogo_visual_animes.json"}
