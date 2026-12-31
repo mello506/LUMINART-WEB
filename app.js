@@ -623,7 +623,7 @@
       const rangeStatus = rangeResponse.status;
       try { await rangeResponse.body?.cancel(); } catch {}
 
-      if (rangeStatus !== 206 || !/^bytes\\s+0-0\\//i.test(contentRange)) {
+      if (rangeStatus !== 206 || !/^bytes\s+0-0\//i.test(contentRange)) {
         showPlayerMessage(
           "O Worker respondeu, mas não entregou o vídeo em HTTP Range. " +
           "Resultado: HTTP " + rangeStatus +
