@@ -724,3 +724,27 @@ body.series-standalone .series-episode-posters .series-episode-poster .video-met
     height:88px!important;
   }
 }
+
+/* Padroniza o tamanho das capas: Destaques e demais acessos do catálogo */
+.video-grid{
+  grid-template-columns:repeat(auto-fill,minmax(125px,170px))!important;
+  justify-content:start!important;
+  gap:18px!important;
+}
+.video-grid .video-card,
+.video-grid .video-card .poster{
+  width:100%!important;
+  min-width:0!important;
+}
+.featured-track{
+  grid-auto-columns:170px!important;
+}
+@media(max-width:650px){
+  .video-grid{
+    grid-template-columns:repeat(auto-fill,minmax(112px, min(36vw, 150px)))!important;
+    gap:12px!important;
+  }
+  .featured-track{
+    grid-auto-columns:minmax(112px,36vw)!important;
+  }
+}
