@@ -141,32 +141,40 @@
   }
 
 
-  let moviPlayerPromise = null;
-  let activeMoviPlayer = null;
+  let shakaPromise = null;
+  let activeShakaPlayer = null;
+  let activeShakaUi = null;
   let playerRequestId = 0;
 
-  function loadMoviPlayer() {
-    if (!moviPlayerPromise) {
-      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player/dist/element.js")
-        .then(() => customElements.whenDefined("movi-player"))
-        .catch(error => {
-          moviPlayerPromise = null;
-          throw error;
-        });
+  function loadShakaPlayer() {
+    if (!shakaPromise) {
+      shakaPromise = new Promise((resolve, reject) => {
+        if (window.shaka && window.shaka.Player) return resolve(window.shaka);
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
+        script.async = true;
+        script.onload = () => window.shaka && window.shaka.Player
+          ? resolve(window.shaka)
+          : reject(new Error("Shaka Player não inicializou."));
+        script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player."));
+        document.head.appendChild(script);
+      }).catch(error => {
+        shakaPromise = null;
+        throw error;
+      });
     }
-    return moviPlayerPromise;
+    return shakaPromise;
   }
 
   function destroyPlayer() {
     playerRequestId += 1;
-    if (activeMoviPlayer) {
-      try {
-        activeMoviPlayer.pause();
-        activeMoviPlayer.removeAttribute("src");
-        activeMoviPlayer.load();
-      } catch {}
-      activeMoviPlayer.remove();
-      activeMoviPlayer = null;
+    if (activeShakaUi) {
+      try { activeShakaUi.destroy(); } catch {}
+      activeShakaUi = null;
+    }
+    if (activeShakaPlayer) {
+      try { activeShakaPlayer.destroy(); } catch {}
+      activeShakaPlayer = null;
     }
     const host = $("playerHost");
     if (host) host.innerHTML = "";
@@ -195,54 +203,77 @@
       return;
     }
 
-    showPlayerMessage("Preparando o Movi Player e conectando ao Worker...");
+    showPlayerMessage("Conectando ao Worker e preparando o Shaka Player...");
     try {
-      await loadMoviPlayer();
+      const shaka = await loadShakaPlayer();
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+      shaka.polyfill.installAll();
+      if (!shaka.Player.isBrowserSupported()) {
+        throw new Error("Este navegador não oferece suporte aos recursos necessários do Shaka Player.");
+      }
 
       const host = $("playerHost");
       host.innerHTML = "";
-      const player = document.createElement("movi-player");
-      player.setAttribute("controls", "");
-      player.setAttribute("autoplay", "");
-      player.setAttribute("playsinline", "");
-      player.setAttribute("preload", "metadata");
-      player.setAttribute("crossorigin", "anonymous");
-      player.setAttribute("probesize", "8mb");
-      player.setAttribute("theme", "dark");
-      player.setAttribute("title", item.title || decodeName(item.target));
-      player.style.cssText = "display:block;width:100%;height:100%;min-height:100%;--movi-primary-color:#a78bfa;--movi-bg-color:#05070b;--movi-text-color:#f4f6fb";
+      const container = document.createElement("div");
+      container.className = "shaka-video-container";
+      container.style.cssText = "position:relative;width:100%;height:100%;background:#000";
+      const video = document.createElement("video");
+      video.className = "shaka-video";
+      video.setAttribute("playsinline", "");
+      video.setAttribute("autoplay", "");
+      video.preload = "metadata";
+      video.style.cssText = "width:100%;height:100%;object-fit:contain";
+      container.appendChild(video);
+      host.appendChild(container);
 
-      let ready = false;
-      let lastError = "";
-      const fail = (detail) => {
-        if (requestId !== playerRequestId || !$("playerDialog").open) return;
-        const message = typeof detail === "string"
-          ? detail
-          : (detail && (detail.message || detail.title)) || "O Worker não entregou um fluxo reproduzível ao player.";
-        lastError = message;
-        console.error("LUMINART-WEB / Movi Player:", detail || message);
-        showPlayerMessage("O Movi Player não conseguiu iniciar este vídeo pelo Worker. " + message);
-      };
+      const player = new shaka.Player();
+      activeShakaPlayer = player;
+      await player.attach(video);
+      if (requestId !== playerRequestId || !$("playerDialog").open) {
+        destroyPlayer();
+        return;
+      }
 
-      ["loadedmetadata", "canplay", "playing"].forEach(type => {
-        player.addEventListener(type, () => { ready = true; }, { once: true });
+      player.addEventListener("error", event => {
+        const error = event.detail || {};
+        console.error("LUMINART-WEB / Shaka Player:", error);
+        showPlayerMessage("O Shaka Player não conseguiu reproduzir o fluxo do Worker. Detalhe: " + (error.message || error.code || "erro de mídia/rede"));
       });
-      player.addEventListener("errordisplay", event => fail(event.detail));
-      player.addEventListener("error", event => fail(event.detail || "Falha ao carregar a mídia pelo Worker."));
 
-      host.appendChild(player);
-      activeMoviPlayer = player;
-      player.src = source;
+      if (shaka.ui && shaka.ui.Overlay) {
+        activeShakaUi = new shaka.ui.Overlay(player, container, video);
+        activeShakaUi.configure({
+          controlPanelElements: [
+            "play_pause", "time_and_duration", "spacer", "mute", "volume",
+            "fullscreen", "overflow_menu"
+          ],
+          overflowMenuButtons: ["captions", "language", "playback_rate", "picture_in_picture"],
+          enableTooltips: true
+        });
+      } else {
+        video.controls = true;
+      }
 
-      window.setTimeout(() => {
-        if (requestId !== playerRequestId || !$("playerDialog").open || ready || player.readyState > 0) return;
-        fail(lastError || "O vídeo não respondeu. O player precisa que o Worker entregue o arquivo com suporte a requisições de intervalo (HTTP Range).");
-      }, 25000);
+      player.configure({
+        streaming: { bufferingGoal: 30, rebufferingGoal: 2 },
+        abr: { enabled: true }
+      });
+
+      const path = decodeURIComponent(new URL(source).pathname);
+      const isMkv = /\.mkv$/i.test(path);
+      await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
+      if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+      console.info("LUMINART-WEB / Shaka carregado pelo Worker:", {
+        audioTracks: player.getVariantTracks().filter(track => track.audioId !== null).length,
+        textTracks: player.getTextTracks().length
+      });
     } catch (error) {
-      console.error("LUMINART-WEB / Movi Player:", error);
-      if (requestId !== playerRequestId) return;
-      showPlayerMessage("Não foi possível carregar o Movi Player. " + (error && error.message ? error.message : String(error)));
+      console.error("LUMINART-WEB / Shaka Player:", error);
+      if (requestId === playerRequestId) {
+        showPlayerMessage("Falha ao reproduzir pelo Worker: " + (error && error.message ? error.message : String(error)));
+      }
     }
   }
 
