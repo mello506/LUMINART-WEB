@@ -523,9 +523,17 @@
         const script = document.createElement("script");
         script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
         script.async = true;
-        script.onload = () => window.shaka && window.shaka.Player
-          ? resolve(window.shaka)
-          : reject(new Error("Shaka Player não inicializou."));
+        script.onload = () => {
+          if (!window.shaka || !window.shaka.Player) {
+            reject(new Error("Shaka Player não inicializou."));
+            return;
+          }
+          if (!window.shaka.ui || !window.shaka.ui.Overlay) {
+            reject(new Error("O pacote Shaka carregou sem a interface de controles (UI)."));
+            return;
+          }
+          resolve(window.shaka);
+        };
         script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player."));
         document.head.appendChild(script);
       }).catch(error => {
@@ -640,6 +648,7 @@
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
       setupShakaControls(shaka, player, video, container);
+      video.controls = false;
       await video.play().catch(() => {});
       console.info("LUMINART-WEB / Player:", {
         audioTracks: player.getVariantTracks().filter(track => track.audioId != null).length,
