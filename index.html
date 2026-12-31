@@ -1,33 +1,34 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090b12">
-  <title>LUMITUBE · Desenhos</title>
-  <link rel="stylesheet" href="./styles.css?v=20261230-personalizacao-1">
-  <script src="./app.js?v=20261230-personalizacao-1" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Desenhos</title><link rel="stylesheet" href="./styles.css?v=20261230-interface-original-2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
 </head>
+
 <body>
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="LUMITUBE início"><span class="brand-mark">L</span><span>LUMI<span>TUBE</span></span></a>
-    <div class="source-status"><i id="statusDot"></i><span id="statusText">Conectando ao mapa do cPanel...</span></div>
-  </header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">BIBLIOTECA CONECTADA</p>
-      <h1>Desenhos</h1>
-      <p class="subtitle">Conteúdos carregados diretamente do mapa publicado no cPanel e reproduzidos pelo Worker.</p>
-    </section>
-    <section class="toolbar">
-      <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar desenho..." autocomplete="off"></label>
-      <button id="refreshButton" class="refresh" type="button">Atualizar mapa</button>
-      <button id="visualAdminOpen" class="refresh admin-open" type="button" hidden>Personalizar catálogo</button>
-    </section>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">TUBE</span></span></a>
+  <div class="top-actions">
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar desenhos..." autocomplete="off"></label>
+    <span class="source-status"><i id="statusDot"></i><span id="statusText">Conectando ao mapa do cPanel...</span></span>
+    <button class="button button-outline" id="refreshButton" type="button">Atualizar</button>
+    <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Personalizar</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <div class="hero-copy"><p class="eyebrow">BIBLIOTECA DE VÍDEOS</p><h1>Bem-vindo ao <span>LUMITUBE</span></h1><p class="hero-subtitle">Desenhos organizados em um só lugar.</p></div>
+    <div class="hero-symbol" aria-hidden="true"><span>▶</span></div>
+  </section>
+  <section class="library-section">
+    <div class="section-heading"><div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Desenhos</h2></div><span class="result-count" id="catalogCount">0 desenhos</span></div>
     <div id="message" class="message" role="status">Lendo o mapa do cPanel...</div>
-    <div class="catalog-count" id="catalogCount"></div>
-    <section id="catalog" class="catalog" aria-live="polite"></section>
-    <dialog id="visualAdminDialog" class="visual-admin-dialog">
+    <section id="featuredHome" class="featured-home" hidden></section>
+    <section id="catalog" class="video-grid" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state" hidden><div class="empty-icon">▶</div><h3>Sua biblioteca está pronta</h3><p>Os desenhos aparecerão aqui quando o mapa for carregado.</p></div>
+  </section>
+</main>
+<footer class="footer"><span>LUMITUBE</span><span>Biblioteca conectada ao mapa do cPanel</span></footer>
+<dialog id="visualAdminDialog" class="visual-admin-dialog">
       <div class="visual-admin-header"><div><p class="eyebrow">LUMINART · PERSONALIZAÇÃO</p><h2>Editar apresentação dos desenhos</h2></div><button id="visualAdminClose" type="button" aria-label="Fechar">✕</button></div>
       <div class="visual-admin-content">
         <label>Desenho<select id="visualItemSelect"></select></label>
@@ -52,14 +53,14 @@
         <p id="visualAdminStatus" class="visual-admin-status" role="status" aria-live="polite">As alterações ficam como rascunho neste navegador até serem publicadas.</p>
       </div>
     </dialog>
-    <dialog id="playerDialog" class="player-dialog">
+<dialog id="playerDialog" class="player-dialog">
       <div class="player-dialog-header">
         <div><strong id="playerTitle">Reproduzindo</strong><small>Player integrado · controles organizados</small></div>
         <button id="playerClose" type="button" aria-label="Fechar player">✕</button>
       </div>
       <div id="playerHost" class="player-host"></div>
     </dialog>
-    <footer><span>Fonte: mapa publicado no cPanel</span><span>Player integrado · áudio e legendas</span></footer>
-  </main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="./app.js?v=20261230-interface-original-2" defer></script>
 </body>
 </html>
