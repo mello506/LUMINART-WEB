@@ -144,7 +144,7 @@
     const fragment = document.createDocumentFragment();
     filtered.forEach(item => {
       const meta = visualFor(item);
-      const title = meta.title || item.title || (/^LINK[_-]?\\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+      const title = meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
       const card = document.createElement("article");
       card.className = "item visual-item" + (meta.featured ? " is-featured" : "");
       const poster = meta.poster
