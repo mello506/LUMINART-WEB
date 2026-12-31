@@ -1012,8 +1012,17 @@
         const displayName = String(episode.name || "")
           .replace(/^\s*(?:s\s*\d{1,2}\s*[-_. ]*e\s*\d{1,3}|s\s*\d{1,2}\s*e\s*\d{1,3}|temporada\s*\d{1,2}\s*[-_. ]*(?:epis[oó]dio\s*)?\d{1,3}|(?:epis[oó]dio|ep)\s*\d{1,3}|\d{1,3})\s*[-_.):–—]+\s*/i, "")
           .trim() || episode.name;
+        const thumbnailNumber = Number(episode.thumbnail) || Number(episode.number) || 0;
+        const thumbnailUrl = thumbnailNumber > 0
+          ? "https://luminart.online/Add-on-v19/3-SRS-ICON/SRS-TUBE/" +
+            String(thumbnailNumber).padStart(2, "0") + "-thumb.png"
+          : "";
+        const poster = thumbnailUrl
+          ? '<img src="' + escapeHtml(thumbnailUrl) + '" alt="' + escapeHtml(displayName) +
+            '" loading="lazy" onerror="this.parentElement.innerHTML=\'<span class=&quot;poster-fallback&quot;>▶</span>\'">'
+          : '<span class="poster-fallback">▶</span>';
         return '<button class="series-episode-poster" type="button" data-drawing-marker="' + escapeHtml(episode.marker) + '">' +
-          '<div class="poster"><span class="poster-fallback">▶</span></div>' +
+          '<div class="poster">' + poster + '</div>' +
           '<div class="video-meta"><h3>' + escapeHtml(displayName) + '</h3></div></button>';
       }).join("");
 
