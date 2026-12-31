@@ -667,3 +667,10 @@ body.series-standalone .collection-movie-grid.series-episode-posters{margin:0 au
   .source-status{flex:1 1 100%}
   .featured-track{grid-auto-columns:minmax(112px,36vw)}
 }
+
+
+/* Player Movi: controles próprios, áudio e legendas de MKV */
+.player-host{position:relative;min-height:220px;aspect-ratio:16/9;background:#05070b}
+.player-host movi-player.lumi-movi-player{display:block!important;width:100%!important;height:100%!important;min-height:220px!important;aspect-ratio:16/9!important}
+.player-host .lumi-player-status{position:absolute;z-index:20;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #d66b6b;background:#401b1bf2;color:#fff;border-radius:7px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.player-host .lumi-player-status[hidden]{display:none!important}
