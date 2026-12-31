@@ -141,73 +141,35 @@
   }
 
 
-  const DRIVE_OAUTH_CLIENT_ID = "677744368523-2ommng2lpjksk47ln4ne7meo5upnj1hq.apps.googleusercontent.com";
-  const DRIVE_OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
-  const DRIVE_TOKEN_KEY = "lumitube_drive_access_token_v1";
-  let driveTokenClient = null;
-  let driveAccessToken = "";
-  let pendingVideo = null;
-  let shakaPromise = null;
-  let activeShakaPlayer = null;
-  let activeShakaUi = null;
+  let moviPlayerPromise = null;
+  let activeMoviPlayer = null;
+  let playerRequestId = 0;
 
-  function driveFileId(url) {
-    try {
-      const parsed = new URL(url);
-      if (!/(^|\.)drive\.google\.com$/i.test(parsed.hostname)) return "";
-      const match = parsed.pathname.match(/\/file\/d\/([^/]+)/);
-      return match ? match[1] : (parsed.searchParams.get("id") || "");
-    } catch { return ""; }
-  }
-
-  function restoreDriveToken() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(DRIVE_TOKEN_KEY) || "null");
-      if (saved && saved.token && saved.expiresAt > Date.now() + 60000) {
-        driveAccessToken = saved.token;
-        return true;
-      }
-    } catch {}
-    try { sessionStorage.removeItem(DRIVE_TOKEN_KEY); } catch {}
-    return false;
-  }
-
-  function saveDriveToken(response) {
-    driveAccessToken = response.access_token;
-    try {
-      sessionStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
-        token: driveAccessToken,
-        expiresAt: Date.now() + Math.max(60, (Number(response.expires_in) || 3600) - 120) * 1000
-      }));
-    } catch {}
-  }
-
-  function loadShakaPlayer() {
-    if (!shakaPromise) {
-      shakaPromise = new Promise((resolve, reject) => {
-        if (window.shaka && window.shaka.Player) return resolve(window.shaka);
-        const script = document.createElement("script");
-        script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
-        script.async = true;
-        script.onload = () => window.shaka && window.shaka.Player
-          ? resolve(window.shaka)
-          : reject(new Error("Shaka Player não inicializou."));
-        script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player."));
-        document.head.appendChild(script);
-      }).catch(error => { shakaPromise = null; throw error; });
+  function loadMoviPlayer() {
+    if (!moviPlayerPromise) {
+      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player/dist/element.js")
+        .then(() => customElements.whenDefined("movi-player"))
+        .catch(error => {
+          moviPlayerPromise = null;
+          throw error;
+        });
     }
-    return shakaPromise;
+    return moviPlayerPromise;
   }
 
   function destroyPlayer() {
-    if (activeShakaUi) {
-      try { activeShakaUi.destroy(); } catch {}
-      activeShakaUi = null;
+    playerRequestId += 1;
+    if (activeMoviPlayer) {
+      try {
+        activeMoviPlayer.pause();
+        activeMoviPlayer.removeAttribute("src");
+        activeMoviPlayer.load();
+      } catch {}
+      activeMoviPlayer.remove();
+      activeMoviPlayer = null;
     }
-    if (activeShakaPlayer) {
-      try { activeShakaPlayer.destroy(); } catch {}
-      activeShakaPlayer = null;
-    }
+    const host = $("playerHost");
+    if (host) host.innerHTML = "";
   }
 
   function showPlayerMessage(text) {
@@ -219,110 +181,69 @@
     host.appendChild(box);
   }
 
-  function requestDriveAuthorization(item) {
-    pendingVideo = item;
-    if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      showPlayerMessage("A autenticação do Google ainda está carregando. Feche o player e tente novamente.");
-      return;
-    }
-    if (!driveTokenClient) {
-      driveTokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: DRIVE_OAUTH_CLIENT_ID,
-        scope: DRIVE_OAUTH_SCOPE,
-        callback: response => {
-          if (response.error || !response.access_token) {
-            pendingVideo = null;
-            showPlayerMessage("O Google não autorizou o acesso ao arquivo. Tente novamente.");
-            return;
-          }
-          saveDriveToken(response);
-          const selected = pendingVideo;
-          pendingVideo = null;
-          if (selected) startShakaPlayback(selected, response.access_token);
-        },
-        error_callback: () => {
-          pendingVideo = null;
-          showPlayerMessage("A autorização do Google foi interrompida. Feche e tente novamente.");
-        }
-      });
-    }
-    driveTokenClient.requestAccessToken({ prompt: driveAccessToken ? "" : "consent" });
-  }
-
-  async function startShakaPlayback(item, token) {
-    const host = $("playerHost");
-    const id = driveFileId(item.driveUrl);
-    if (!id) {
-      showPlayerMessage("O mapa não contém um endereço original do Google Drive válido para este vídeo.");
-      return;
-    }
-    showPlayerMessage("Conectando ao Google Drive e preparando o Shaka Player...");
-    try {
-      const shaka = await loadShakaPlayer();
-      shaka.polyfill.installAll();
-      if (!shaka.Player.isBrowserSupported()) throw new Error("Este navegador não oferece suporte aos recursos necessários do Shaka Player.");
-
-      host.innerHTML = "";
-      const container = document.createElement("div");
-      container.className = "shaka-video-container";
-      const video = document.createElement("video");
-      video.className = "shaka-video";
-      video.setAttribute("playsinline", "");
-      video.setAttribute("autoplay", "");
-      video.preload = "metadata";
-      container.appendChild(video);
-      host.appendChild(container);
-
-      const player = new shaka.Player();
-      activeShakaPlayer = player;
-      await player.attach(video);
-      player.getNetworkingEngine().registerRequestFilter((type, request) => {
-        request.headers.Authorization = "Bearer " + token;
-      });
-      player.addEventListener("error", event => {
-        const error = event.detail || {};
-        console.error("LUMINART-WEB / Shaka:", error);
-        showPlayerMessage("O Shaka não conseguiu ler o arquivo. Verifique a autorização do Drive, os codecs e o suporte a HTTP Range. Detalhe: " + (error.message || error.code || "erro de reprodução"));
-      });
-
-      if (shaka.ui && shaka.ui.Overlay) {
-        activeShakaUi = new shaka.ui.Overlay(player, container, video);
-        activeShakaUi.configure({
-          controlPanelElements: ["play_pause", "time_and_duration", "spacer", "mute", "volume", "fullscreen", "overflow_menu"],
-          overflowMenuButtons: ["captions", "language", "playback_rate", "picture_in_picture"],
-          enableTooltips: true
-        });
-      } else {
-        video.controls = true;
-      }
-
-      player.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 2 }, abr: { enabled: true } });
-      let path = "";
-      try { path = decodeURIComponent(new URL(item.target).pathname); } catch {}
-      const isMkv = /\.mkv$/i.test(path);
-      const mediaUrl = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media";
-      await player.load(mediaUrl, 0, isMkv ? "video/x-matroska" : undefined);
-      console.info("LUMINART-WEB / Shaka pronto:", {
-        audioTracks: player.getVariantTracks().length,
-        textTracks: player.getTextTracks().length
-      });
-    } catch (error) {
-      console.error("LUMINART-WEB / Shaka:", error);
-      showPlayerMessage("Falha ao iniciar o Shaka Player: " + (error && error.message ? error.message : String(error)));
-    }
-  }
-
-  function playVideo(item) {
+  async function playVideo(item) {
     destroyPlayer();
+    const requestId = playerRequestId;
     $("playerTitle").textContent = item.title || decodeName(item.target);
     $("playerDialog").showModal();
-    $("playerHost").innerHTML = "";
-    if (!item.driveUrl || !driveFileId(item.driveUrl)) {
-      showPlayerMessage("Não encontrei o endereço original do Google Drive correspondente no mapa.");
+
+    let source;
+    try {
+      source = workerAddress(item.target);
+    } catch (error) {
+      showPlayerMessage(error.message || "O endereço do Worker é inválido.");
       return;
     }
-    if (restoreDriveToken()) startShakaPlayback(item, driveAccessToken);
-    else requestDriveAuthorization(item);
+
+    showPlayerMessage("Preparando o Movi Player e conectando ao Worker...");
+    try {
+      await loadMoviPlayer();
+      if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+      const host = $("playerHost");
+      host.innerHTML = "";
+      const player = document.createElement("movi-player");
+      player.setAttribute("controls", "");
+      player.setAttribute("autoplay", "");
+      player.setAttribute("playsinline", "");
+      player.setAttribute("preload", "metadata");
+      player.setAttribute("crossorigin", "anonymous");
+      player.setAttribute("probesize", "8mb");
+      player.setAttribute("theme", "dark");
+      player.setAttribute("title", item.title || decodeName(item.target));
+      player.style.cssText = "display:block;width:100%;height:100%;min-height:100%;--movi-primary-color:#a78bfa;--movi-bg-color:#05070b;--movi-text-color:#f4f6fb";
+
+      let ready = false;
+      let lastError = "";
+      const fail = (detail) => {
+        if (requestId !== playerRequestId || !$("playerDialog").open) return;
+        const message = typeof detail === "string"
+          ? detail
+          : (detail && (detail.message || detail.title)) || "O Worker não entregou um fluxo reproduzível ao player.";
+        lastError = message;
+        console.error("LUMINART-WEB / Movi Player:", detail || message);
+        showPlayerMessage("O Movi Player não conseguiu iniciar este vídeo pelo Worker. " + message);
+      };
+
+      ["loadedmetadata", "canplay", "playing"].forEach(type => {
+        player.addEventListener(type, () => { ready = true; }, { once: true });
+      });
+      player.addEventListener("errordisplay", event => fail(event.detail));
+      player.addEventListener("error", event => fail(event.detail || "Falha ao carregar a mídia pelo Worker."));
+
+      host.appendChild(player);
+      activeMoviPlayer = player;
+      player.src = source;
+
+      window.setTimeout(() => {
+        if (requestId !== playerRequestId || !$("playerDialog").open || ready || player.readyState > 0) return;
+        fail(lastError || "O vídeo não respondeu. O player precisa que o Worker entregue o arquivo com suporte a requisições de intervalo (HTTP Range).");
+      }, 25000);
+    } catch (error) {
+      console.error("LUMINART-WEB / Movi Player:", error);
+      if (requestId !== playerRequestId) return;
+      showPlayerMessage("Não foi possível carregar o Movi Player. " + (error && error.message ? error.message : String(error)));
+    }
   }
 
   $("playerClose").addEventListener("click", () => {
