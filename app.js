@@ -205,6 +205,7 @@
   }
 
   function render() {
+    if (document.body.classList.contains("series-standalone")) return;
     const term = search.value.trim().toLocaleLowerCase("pt-BR");
     const currentType = activeMain === "FILMES" ? "FILMES" : activeSeriesType;
     const pool = entries.filter(item => contentType(item) === currentType);
