@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos conectada ao mapa do cPanel."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261230-interface-lumitube-2"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261230-interface-lumitube-3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
 </head>
 
 <body>
@@ -9,8 +9,7 @@
   <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
   <div class="top-actions">
     <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
-    <span class="source-status"><i id="statusDot"></i><span id="statusText">Conectando ao mapa do cPanel...</span></span>
-    <button class="button button-outline" id="refreshButton" type="button">Atualizar mapa</button>
+    <button class="button button-outline" id="refreshButton" type="button">Atualizar catálogo</button>
     <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Personalizar</button>
   </div>
 </header>
@@ -28,7 +27,7 @@
       <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Desenhos</h2></div>
       <span class="result-count" id="catalogCount">0 desenhos</span>
     </div>
-    <div id="message" class="message" role="status" aria-live="polite">Lendo o mapa do cPanel...</div>
+    <div id="message" class="message" role="status" aria-live="polite" hidden></div>
     <nav id="mainNav" class="catalog-main-nav" aria-label="Tipo principal">
       <button class="catalog-tab" type="button" data-main="FILMES">FILMES</button>
       <button class="catalog-tab active" type="button" data-main="SERIES">SÉRIES</button>
@@ -59,7 +58,7 @@
     </div>
   </section>
 </main>
-<footer class="footer"><span>LUMINART</span><span>Biblioteca conectada ao mapa do cPanel</span></footer>
+<footer class="footer"><span>LUMINART</span></footer>
 <dialog id="visualAdminDialog" class="visual-admin-dialog">
       <div class="visual-admin-header"><div><p class="eyebrow">LUMINART · PERSONALIZAÇÃO</p><h2>Editar apresentação dos desenhos</h2></div><button id="visualAdminClose" type="button" aria-label="Fechar">✕</button></div>
       <div class="visual-admin-content">
