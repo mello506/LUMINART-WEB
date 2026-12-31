@@ -43,27 +43,28 @@
     const add = (key, value) => {
       let target = "";
       let title = "";
+      let driveUrl = "";
       if (typeof value === "string") {
         const keyText = cleanText(key);
-        const keyIsUrl = /^https?:\/\//i.test(keyText);
-        const valueIsUrl = /^https?:\/\//i.test(value.trim());
-        // O mapa legado usa a URL fantasia como chave e o destino como valor.
-        // Para o novo Worker, a chave é a rota reproduzível quando ela já é uma URL.
+        const keyIsUrl = /^https?:\\/\\//i.test(keyText);
+        const valueText = value.trim();
+        const valueIsUrl = /^https?:\\/\\//i.test(valueText);
         if (keyIsUrl) {
           target = keyText;
           title = decodeName(keyText);
+          if (valueIsUrl && /drive\\.google\\.com/i.test(valueText)) driveUrl = valueText;
         } else {
-          target = value.trim();
+          target = valueText;
           title = keyText;
+          if (valueIsUrl && /drive\\.google\\.com/i.test(valueText)) driveUrl = valueText;
         }
-        // Compatibilidade com mapas em que a chave é um identificador e o valor é a URL.
-        if (!target && valueIsUrl) target = value.trim();
       } else if (value && typeof value === "object") {
         target = firstString(value, ["url", "link", "path", "src", "target", "href", "arquivo"]);
+        driveUrl = firstString(value, ["driveUrl", "drive_url", "original", "origem", "googleDrive"]);
         title = firstString(value, ["title", "titulo", "name", "nome", "label"]);
       }
       if (!target) return;
-      result.push({ key: cleanText(key), title, target });
+      result.push({ key: cleanText(key), title, target, driveUrl });
     };
 
     if (Array.isArray(source)) {
@@ -132,19 +133,203 @@
       button.className = "play";
       button.type = "button";
       button.textContent = "ASSISTIR";
-      button.addEventListener("click", () => {
-        try {
-          window.location.assign(workerAddress(item.target));
-        } catch (error) {
-          message.textContent = error.message || "Não foi possível abrir este desenho.";
-          message.className = "message error";
-        }
-      });
+      button.addEventListener("click", () => playVideo(item));
       card.append(icon, info, button);
       fragment.appendChild(card);
     });
     catalog.appendChild(fragment);
   }
+
+
+  const DRIVE_OAUTH_CLIENT_ID = "677744368523-2ommng2lpjksk47ln4ne7meo5upnj1hq.apps.googleusercontent.com";
+  const DRIVE_OAUTH_SCOPE = "https://www.googleapis.com/auth/drive.readonly";
+  const DRIVE_TOKEN_KEY = "lumitube_drive_access_token_v1";
+  let driveTokenClient = null;
+  let driveAccessToken = "";
+  let pendingVideo = null;
+  let shakaPromise = null;
+  let activeShakaPlayer = null;
+  let activeShakaUi = null;
+
+  function driveFileId(url) {
+    try {
+      const parsed = new URL(url);
+      if (!/(^|\\.)drive\\.google\\.com$/i.test(parsed.hostname)) return "";
+      const match = parsed.pathname.match(/\\/file\\/d\\/([^/]+)/);
+      return match ? match[1] : (parsed.searchParams.get("id") || "");
+    } catch { return ""; }
+  }
+
+  function restoreDriveToken() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(DRIVE_TOKEN_KEY) || "null");
+      if (saved && saved.token && saved.expiresAt > Date.now() + 60000) {
+        driveAccessToken = saved.token;
+        return true;
+      }
+    } catch {}
+    try { sessionStorage.removeItem(DRIVE_TOKEN_KEY); } catch {}
+    return false;
+  }
+
+  function saveDriveToken(response) {
+    driveAccessToken = response.access_token;
+    try {
+      sessionStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+        token: driveAccessToken,
+        expiresAt: Date.now() + Math.max(60, (Number(response.expires_in) || 3600) - 120) * 1000
+      }));
+    } catch {}
+  }
+
+  function loadShakaPlayer() {
+    if (!shakaPromise) {
+      shakaPromise = new Promise((resolve, reject) => {
+        if (window.shaka && window.shaka.Player) return resolve(window.shaka);
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js";
+        script.async = true;
+        script.onload = () => window.shaka && window.shaka.Player
+          ? resolve(window.shaka)
+          : reject(new Error("Shaka Player não inicializou."));
+        script.onerror = () => reject(new Error("Não foi possível carregar o Shaka Player."));
+        document.head.appendChild(script);
+      }).catch(error => { shakaPromise = null; throw error; });
+    }
+    return shakaPromise;
+  }
+
+  function destroyPlayer() {
+    if (activeShakaUi) {
+      try { activeShakaUi.destroy(); } catch {}
+      activeShakaUi = null;
+    }
+    if (activeShakaPlayer) {
+      try { activeShakaPlayer.destroy(); } catch {}
+      activeShakaPlayer = null;
+    }
+  }
+
+  function showPlayerMessage(text) {
+    const host = $("playerHost");
+    host.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "player-message";
+    box.textContent = text;
+    host.appendChild(box);
+  }
+
+  function requestDriveAuthorization(item) {
+    pendingVideo = item;
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      showPlayerMessage("A autenticação do Google ainda está carregando. Feche o player e tente novamente.");
+      return;
+    }
+    if (!driveTokenClient) {
+      driveTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: DRIVE_OAUTH_CLIENT_ID,
+        scope: DRIVE_OAUTH_SCOPE,
+        callback: response => {
+          if (response.error || !response.access_token) {
+            pendingVideo = null;
+            showPlayerMessage("O Google não autorizou o acesso ao arquivo. Tente novamente.");
+            return;
+          }
+          saveDriveToken(response);
+          const selected = pendingVideo;
+          pendingVideo = null;
+          if (selected) startShakaPlayback(selected, response.access_token);
+        },
+        error_callback: () => {
+          pendingVideo = null;
+          showPlayerMessage("A autorização do Google foi interrompida. Feche e tente novamente.");
+        }
+      });
+    }
+    driveTokenClient.requestAccessToken({ prompt: driveAccessToken ? "" : "consent" });
+  }
+
+  async function startShakaPlayback(item, token) {
+    const host = $("playerHost");
+    const id = driveFileId(item.driveUrl);
+    if (!id) {
+      showPlayerMessage("O mapa não contém um endereço original do Google Drive válido para este vídeo.");
+      return;
+    }
+    showPlayerMessage("Conectando ao Google Drive e preparando o Shaka Player...");
+    try {
+      const shaka = await loadShakaPlayer();
+      shaka.polyfill.installAll();
+      if (!shaka.Player.isBrowserSupported()) throw new Error("Este navegador não oferece suporte aos recursos necessários do Shaka Player.");
+
+      host.innerHTML = "";
+      const container = document.createElement("div");
+      container.className = "shaka-video-container";
+      const video = document.createElement("video");
+      video.className = "shaka-video";
+      video.setAttribute("playsinline", "");
+      video.setAttribute("autoplay", "");
+      video.preload = "metadata";
+      container.appendChild(video);
+      host.appendChild(container);
+
+      const player = new shaka.Player();
+      activeShakaPlayer = player;
+      await player.attach(video);
+      player.getNetworkingEngine().registerRequestFilter((type, request) => {
+        request.headers.Authorization = "Bearer " + token;
+      });
+      player.addEventListener("error", event => {
+        const error = event.detail || {};
+        console.error("LUMINART-WEB / Shaka:", error);
+        showPlayerMessage("O Shaka não conseguiu ler o arquivo. Verifique a autorização do Drive, os codecs e o suporte a HTTP Range. Detalhe: " + (error.message || error.code || "erro de reprodução"));
+      });
+
+      if (shaka.ui && shaka.ui.Overlay) {
+        activeShakaUi = new shaka.ui.Overlay(player, container, video);
+        activeShakaUi.configure({
+          controlPanelElements: ["play_pause", "time_and_duration", "spacer", "mute", "volume", "fullscreen", "overflow_menu"],
+          overflowMenuButtons: ["captions", "language", "playback_rate", "picture_in_picture"],
+          enableTooltips: true
+        });
+      } else {
+        video.controls = true;
+      }
+
+      player.configure({ streaming: { bufferingGoal: 30, rebufferingGoal: 2 }, abr: { enabled: true } });
+      let path = "";
+      try { path = decodeURIComponent(new URL(item.target).pathname); } catch {}
+      const isMkv = /\\.mkv$/i.test(path);
+      const mediaUrl = "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media";
+      await player.load(mediaUrl, 0, isMkv ? "video/x-matroska" : undefined);
+      console.info("LUMINART-WEB / Shaka pronto:", {
+        audioTracks: player.getVariantTracks().length,
+        textTracks: player.getTextTracks().length
+      });
+    } catch (error) {
+      console.error("LUMINART-WEB / Shaka:", error);
+      showPlayerMessage("Falha ao iniciar o Shaka Player: " + (error && error.message ? error.message : String(error)));
+    }
+  }
+
+  function playVideo(item) {
+    destroyPlayer();
+    $("playerTitle").textContent = item.title || decodeName(item.target);
+    $("playerDialog").showModal();
+    $("playerHost").innerHTML = "";
+    if (!item.driveUrl || !driveFileId(item.driveUrl)) {
+      showPlayerMessage("Não encontrei o endereço original do Google Drive correspondente no mapa.");
+      return;
+    }
+    if (restoreDriveToken()) startShakaPlayback(item, driveAccessToken);
+    else requestDriveAuthorization(item);
+  }
+
+  $("playerClose").addEventListener("click", () => {
+    destroyPlayer();
+    $("playerDialog").close();
+  });
+  $("playerDialog").addEventListener("close", destroyPlayer);
 
   async function loadMap() {
     $("refreshButton").disabled = true;
