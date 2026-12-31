@@ -587,9 +587,58 @@
       return;
     }
 
-    showPlayerMessage("Preparando o player...");
+    showPlayerMessage("Verificando acesso ao vídeo...");
 
     try {
+      // O Movi precisa conseguir ler o arquivo por requisições HTTP Range e CORS.
+      // Esta sondagem de um byte identifica falhas do Worker antes de abrir o player.
+      let rangeResponse;
+      try {
+        const probeController = new AbortController();
+        const probeTimer = setTimeout(() => probeController.abort(), 12000);
+        try {
+          rangeResponse = await fetch(source, {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            headers: { "Range": "bytes=0-0" },
+            signal: probeController.signal
+          });
+        } finally {
+          clearTimeout(probeTimer);
+        }
+      } catch (probeError) {
+        const reason = probeError && probeError.name === "AbortError"
+          ? "O Worker demorou mais de 12 segundos para responder."
+          : "O navegador não conseguiu acessar o Worker por CORS/rede. " +
+            (probeError && probeError.message ? probeError.message : String(probeError));
+        showPlayerMessage("Falha no acesso ao vídeo: " + reason +
+          " O Kodi pode reproduzir o mesmo endereço sem validar CORS do navegador.");
+        console.error("LUMINART-WEB / Teste Range-CORS:", probeError);
+        return;
+      }
+
+      const contentRange = rangeResponse.headers.get("content-range") || "";
+      const contentType = rangeResponse.headers.get("content-type") || "";
+      const rangeStatus = rangeResponse.status;
+      try { await rangeResponse.body?.cancel(); } catch {}
+
+      if (rangeStatus !== 206 || !/^bytes\\s+0-0\\//i.test(contentRange)) {
+        showPlayerMessage(
+          "O Worker respondeu, mas não entregou o vídeo em HTTP Range. " +
+          "Resultado: HTTP " + rangeStatus +
+          (contentRange ? " · Content-Range: " + contentRange : " · sem Content-Range") +
+          (contentType ? " · Tipo: " + contentType : "") +
+          ". O Movi-Player precisa receber HTTP 206 com Content-Range para reproduzir arquivos por partes."
+        );
+        console.error("LUMINART-WEB / Teste Range-CORS:", {
+          status: rangeStatus, contentRange, contentType, url: source
+        });
+        return;
+      }
+
+      showPlayerMessage("Worker respondeu HTTP 206. Preparando o player...");
+
       await loadMoviPlayer();
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
 
