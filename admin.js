@@ -11,7 +11,7 @@ const CATEGORIES=[
 ];
 const $=id=>document.getElementById(id);
 let busy=false;
-const BUTTONS=CATEGORIES.map(c=>"publish"+c.key).concat(["saveEditorialConfig","createEditorialCollection","deleteEditorialCollection"]); 
+const BUTTONS=CATEGORIES.map(c=>"publish"+c.key).concat(["saveEditorialConfig","saveFilmFanarts","createEditorialCollection","deleteEditorialCollection"]); 
 const EDITORIAL_FILE="configuracao_interface.json";
 const CATEGORY_FILES=[
  {key:"FILMES",file:"catalogo_visual_filmes.json"},
@@ -22,6 +22,7 @@ const CATEGORY_FILES=[
 ];
 let editorialConfig={version:1,featured:[],collections:[]};
 let editorialItems=[];
+let visualCatalogs={};
 let editorialSha="";
 function status(message){$("publishStatus").textContent=message}
 function setBusy(value,label){
@@ -93,10 +94,11 @@ async function loadEditorialData(){
    const response=await fetch("./"+category.file+"?v="+Date.now(),{cache:"no-store"});
    if(!response.ok)throw Error("HTTP "+response.status);
    const data=await response.json();
+   visualCatalogs[category.key]=data;
    return Object.entries(data.items||{}).map(([key,meta])=>({
     id:editorialItemId(category.key,key),category:category.key,key,
     name:String(meta.name||meta.title||key),poster:String(meta.poster||""),
-    year:meta.year||""
+    fanart:String(meta.fanart||""),year:meta.year||""
    }));
   }catch(error){return []}
  }));
@@ -141,13 +143,22 @@ function renderEditorialItems(){
   const featured=editorialConfig.featured.includes(item.id);
   const inCollection=Boolean(collection&&collection.items.includes(item.id));
   const image=item.poster?'<img src="'+escapeAttr(item.poster)+'" alt="" loading="lazy">':'<span class="editorial-no-poster">▶</span>';
-  return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small><div class="editorial-checks">'+
+  const fanartField=item.category==="FILMES"
+   ? '<label class="editorial-fanart-field">Fanart / imagem de fundo<input type="url" data-editorial-fanart="'+escapeAttr(item.id)+'" value="'+escapeAttr(item.fanart||"")+'" placeholder="https://..."></label>'
+   : "";
+  return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small>'+fanartField+'<div class="editorial-checks">'+
    '<label><input type="checkbox" data-editorial-featured="'+escapeAttr(item.id)+'" '+(featured?"checked":"")+'> Destaque</label>'+
    (collection?'<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Incluir na coleção</label>':'<small>Selecione uma coleção para editar seus itens.</small>')+
    '</div></div></article>';
  }).join("");
 }
 function updateEditorialSelection(event){
+ const fanart=event.target.closest("[data-editorial-fanart]");
+ if(fanart){
+  const item=editorialItems.find(value=>value.id===fanart.dataset.editorialFanart);
+  if(item)item.fanart=fanart.value.trim();
+  return;
+ }
  const feature=event.target.closest("[data-editorial-featured]");
  if(feature){
   const id=feature.dataset.editorialFeatured;
@@ -206,6 +217,31 @@ async function saveEditorialConfig(){
  $("publicationToken").value="";
 }
 
+async function saveFilmFanarts(){
+ const token=await getToken();
+ const catalog=visualCatalogs.FILMES;
+ if(!catalog||!catalog.items||typeof catalog.items!=="object")throw Error("Catálogo visual de filmes não foi carregado.");
+ editorialItems.filter(item=>item.category==="FILMES").forEach(item=>{
+  const meta=catalog.items[item.key];
+  if(!meta)return;
+  const value=String(item.fanart||"").trim();
+  if(value){
+   try{new URL(value)}catch{throw Error("URL de fanart inválida em "+item.name+".")}
+   meta.fanart=value;
+  }else{
+   delete meta.fanart;
+  }
+ });
+ setBusy(true,"Salvando fanarts dos filmes no GitHub");
+ try{
+  await publishGithubJson(token,"catalogo_visual_filmes.json",catalog);
+  $("editorialStatus").textContent="Fanarts dos filmes salvas no catálogo visual do GitHub.";
+  $("publicationToken").value="";
+ }finally{
+  setBusy(false);
+ }
+}
+
 async function getToken(){
  const token=$("publicationToken").value.trim();
  if(!token)throw Error("Informe o token de publicação.");
@@ -252,6 +288,8 @@ document.querySelectorAll("[data-admin-tab]").forEach(button=>{
 $("editorialCategory").addEventListener("change",renderEditorialItems);
 $("editorialCollection").addEventListener("change",renderEditorialItems);
 $("editorialItems").addEventListener("change",updateEditorialSelection);
+$("editorialItems").addEventListener("input",updateEditorialSelection);
+$("saveFilmFanarts").addEventListener("click",()=>action(()=>saveFilmFanarts()));
 $("createEditorialCollection").addEventListener("click",()=>action(async()=>createEditorialCollection()));
 $("deleteEditorialCollection").addEventListener("click",()=>action(async()=>deleteEditorialCollection()));
 $("saveEditorialConfig").addEventListener("click",()=>action(async()=>{
