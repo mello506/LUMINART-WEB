@@ -112,7 +112,7 @@ async function loadEditorialData(){
     featured:Array.isArray(data.featured)?data.featured:[],
     collections:Array.isArray(data.collections)?data.collections.map((item,index)=>({
      id:String(item.id||("COL_"+(index+1))),name:String(item.name||"Coleção "+(index+1)),
-     description:String(item.description||""),fanart:String(item.fanart||""),items:Array.isArray(item.items)?item.items:[]
+     description:String(item.description||""),cover:String(item.cover||""),fanart:String(item.fanart||""),items:Array.isArray(item.items)?item.items:[]
     })):[]
    };
   }
@@ -122,37 +122,54 @@ async function loadEditorialData(){
  $("editorialStatus").textContent=editorialItems.length+" obras carregadas. Configuração editorial independente.";
 }
 function renderEditorialCollections(){
- const select=$("editorialCollection");
- const previous=select.value;
+ const select=$("editorialCollection"),previous=select.value;
  select.innerHTML='<option value="">Selecione uma coleção</option>'+
   editorialConfig.collections.map(item=>'<option value="'+escapeAttr(item.id)+'">'+escapeHtml(item.name)+'</option>').join("");
  if(editorialConfig.collections.some(item=>item.id===previous))select.value=previous;
- renderEditorialCollectionFanart();
+ renderEditorialCollectionEditor();
 }
-function renderEditorialCollectionFanart(){
+function renderEditorialCollectionEditor(){
  const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
- const field=$("editorialCollectionFanart");
- field.value=collection?String(collection.fanart||""):"";
- field.disabled=!collection;
+ $("editorialCollectionEditor").hidden=!collection;
+ $("editorialItems").hidden=!collection;
+ if(!collection)return;
+ $("collectionEditorTitle").textContent="Configuração: "+collection.name;
+ $("editorialCollectionName").value=collection.name||"";
+ $("editorialCollectionCover").value=collection.cover||"";
+ $("editorialCollectionFanart").value=collection.fanart||"";
+ $("editorialCollectionDescription").value=collection.description||"";
+}
+function updateEditorialCollection(){
+ const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
+ if(!collection)return;
+ collection.name=$("editorialCollectionName").value.trim()||collection.name;
+ collection.cover=$("editorialCollectionCover").value.trim();
+ collection.fanart=$("editorialCollectionFanart").value.trim();
+ collection.description=$("editorialCollectionDescription").value.trim();
+ $("collectionEditorTitle").textContent="Configuração: "+collection.name;
+ const select=$("editorialCollection"),selected=select.value;
+ select.innerHTML='<option value="">Selecione uma coleção</option>'+
+  editorialConfig.collections.map(item=>'<option value="'+escapeAttr(item.id)+'">'+escapeHtml(item.name)+'</option>').join("");
+ select.value=selected;
 }
 function escapeHtml(value){
  return String(value==null?"":value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 function escapeAttr(value){return escapeHtml(value)}
 function renderEditorialItems(){
- const category=$("editorialCategory").value;
- const collectionId=$("editorialCollection").value;
- const collection=editorialConfig.collections.find(item=>item.id===collectionId);
- const list=editorialItems.filter(item=>item.category===category)
-  .sort((a,b)=>a.name.localeCompare(b.name,"pt-BR",{sensitivity:"base"}));
- if(!list.length){$("editorialItems").innerHTML='<div class="empty">Nenhuma obra encontrada neste catálogo visual.</div>';return}
+ const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
+ if(!collection){$("editorialItems").innerHTML="";return}
+ const category=$("editorialCategoryFilter").value,term=$("editorialSearch").value.trim().toLocaleLowerCase("pt-BR");
+ const list=editorialItems.filter(item=>(category==="TODOS"||item.category===category)&&
+  (!term||(item.name+" "+item.category+" "+item.year).toLocaleLowerCase("pt-BR").includes(term)))
+  .sort((x,y)=>x.name.localeCompare(y.name,"pt-BR",{sensitivity:"base"}));
+ if(!list.length){$("editorialItems").innerHTML='<div class="empty">Nenhum conteúdo encontrado com esse filtro.</div>';return}
  $("editorialItems").innerHTML=list.map(item=>{
-  const featured=editorialConfig.featured.includes(item.id);
-  const inCollection=Boolean(collection&&collection.items.includes(item.id));
+  const featured=editorialConfig.featured.includes(item.id),inCollection=collection.items.includes(item.id);
   const image=item.poster?'<img src="'+escapeAttr(item.poster)+'" alt="" loading="lazy">':'<span class="editorial-no-poster">▶</span>';
   return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small><div class="editorial-checks">'+
    '<label><input type="checkbox" data-editorial-featured="'+escapeAttr(item.id)+'" '+(featured?"checked":"")+'> Destaque</label>'+
-   (collection?'<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Incluir na coleção</label>':'<small>Selecione uma coleção para editar seus itens.</small>')+
+   '<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Na coleção</label>'+
    '</div></div></article>';
  }).join("");
 }
@@ -172,10 +189,6 @@ function updateEditorialSelection(event){
   if(member.checked)collection.items.push(member.dataset.editorialCollection);
  }
 }
-function updateEditorialCollectionFanart(){
- const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
- if(collection)collection.fanart=$("editorialCollectionFanart").value.trim();
-}
 function createEditorialCollection(){
  const name=$("newCollectionName").value.trim();
  if(!name)throw Error("Informe o nome da coleção.");
@@ -183,12 +196,13 @@ function createEditorialCollection(){
  const base="COL_"+editorialSlug(name).toUpperCase();
  let id=base,n=2;
  while(editorialConfig.collections.some(item=>item.id===id))id=base+"_"+n++;
- editorialConfig.collections.push({id,name,description:"",fanart:"",items:[]});
+ editorialConfig.collections.push({id,name,description:"",cover:"",fanart:"",items:[]});
  $("newCollectionName").value="";
  renderEditorialCollections();
  $("editorialCollection").value=id;
+ renderEditorialCollectionEditor();
  renderEditorialItems();
- $("editorialStatus").textContent="Coleção criada. Salve para publicar.";
+ $("editorialStatus").textContent="Coleção criada. Configure a capa, descrição e conteúdos; depois salve.";
 }
 function deleteEditorialCollection(){
  const id=$("editorialCollection").value;
@@ -262,10 +276,13 @@ document.querySelectorAll("[data-admin-tab]").forEach(button=>{
   });
  });
 });
-$("editorialCategory").addEventListener("change",renderEditorialItems);
-$("editorialCollection").addEventListener("change",()=>{renderEditorialCollectionFanart();renderEditorialItems()});
-$("editorialCollectionFanart").addEventListener("input",updateEditorialCollectionFanart);
-$("editorialCollectionFanart").addEventListener("change",updateEditorialCollectionFanart);
+$("editorialCollection").addEventListener("change",()=>{renderEditorialCollectionEditor();renderEditorialItems()});
+["editorialCollectionName","editorialCollectionCover","editorialCollectionFanart","editorialCollectionDescription"].forEach(id=>{
+ $(id).addEventListener("input",updateEditorialCollection);
+ $(id).addEventListener("change",updateEditorialCollection);
+});
+$("editorialSearch").addEventListener("input",renderEditorialItems);
+$("editorialCategoryFilter").addEventListener("change",renderEditorialItems);
 $("editorialItems").addEventListener("change",updateEditorialSelection);
 $("editorialItems").addEventListener("input",updateEditorialSelection);
 $("createEditorialCollection").addEventListener("click",()=>action(async()=>createEditorialCollection()));
