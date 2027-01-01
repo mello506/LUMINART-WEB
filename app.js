@@ -390,11 +390,18 @@
 
   function itemTitle(item) {
     const meta = visualFor(item);
-    const name = cleanText(meta.name || meta.title || item.title ||
+    let name = cleanText(meta.name || meta.title || item.title ||
       (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key));
-    if (contentType(item) === "FILMES" && meta.year) {
-      const year = String(meta.year).trim();
-      return name.replace(/\s*\(\d{4}\)\s*$/, "") + " (" + year + ")";
+
+    if (contentType(item) === "FILMES") {
+      const filename = decodeName(item.sourceUrl || item.target || "");
+      const yearMatch = filename.match(/(?:^|[._\s-])((?:19|20)\d{2})(?=[._\s-]|$)/);
+      const year = String(meta.year || (yearMatch && yearMatch[1]) || "").trim();
+      if (!meta.name && !meta.title && yearMatch) {
+        name = filename.slice(0, yearMatch.index + (yearMatch[0].startsWith(".") || yearMatch[0].startsWith("_") || yearMatch[0].startsWith(" ") || yearMatch[0].startsWith("-") ? 0 : 0))
+          .replace(/[._\s-]+$/, "").trim() || name;
+      }
+      if (year) return name.replace(/\s*\(\d{4}\)\s*$/, "") + " (" + year + ")";
     }
     return name;
   }
@@ -839,7 +846,7 @@
     filmVisualByUrl = new Map();
     filmVisualIdByUrl = new Map();
     Object.entries(mergedItems).forEach(([id, meta]) => {
-      if (!meta || typeof meta !== "object" || !/^FLM_\\d{6}$/i.test(id)) return;
+      if (!meta || typeof meta !== "object" || !/^FLM_\d{6}$/i.test(id)) return;
       const key = normalizeVisualUrl(meta.url);
       const filename = normalizeFilmFile(meta.url);
       if (key) filmVisualIdByUrl.set(key, id);
