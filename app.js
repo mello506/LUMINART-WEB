@@ -21,6 +21,8 @@
     "catalogo_visual_animes.json"
   ];
   let seriesVisualCatalog = { version: 2, items: {} };
+  let filmVisualByUrl = new Map();
+  let filmVisualIdByUrl = new Map();
   let seriesCatalog = { version: 2, series: {}, episodes: {} };
   let drawingsVisualCatalog = { version: 2, category: "DESENHOS", items: {} };
   let drawingsCatalog = { version: 2, category: "DESENHOS", videos: [] };
@@ -116,21 +118,45 @@
   }
 
   function visualKey(item) {
-    return String(item.target || "").trim().replace(/\\/g, "/").toLocaleLowerCase("pt-BR");
+    return String(item && item.target || "").trim().replace(/\\/g, "/").toLocaleLowerCase("pt-BR");
+  }
+
+  function normalizeVisualUrl(value) {
+    const raw = String(value || "").trim().replace(/\\/g, "/");
+    if (!raw) return "";
+    try {
+      const parsed = new URL(raw);
+      parsed.hash = "";
+      return (parsed.protocol + "//" + parsed.hostname.toLowerCase() +
+        parsed.pathname + parsed.search).toLocaleLowerCase("pt-BR");
+    } catch {
+      return raw.toLocaleLowerCase("pt-BR");
+    }
+  }
+
+  function resolveFilmVisual(item) {
+    if (!item || item.type !== "FILMES") return null;
+    const key = normalizeVisualUrl(item.target);
+    const id = filmVisualIdByUrl.get(key);
+    return id ? { id, meta: filmVisualByUrl.get(key) || {} } : null;
   }
 
   function visualFor(item) {
     if (item && item.seriesMeta) return item.seriesMeta;
     if (item && item.drawingMeta) return item.drawingMeta;
+    const film = resolveFilmVisual(item);
+    if (film) return film.meta;
     return visualDraft[visualKey(item)] || {};
   }
 
   let interfaceConfig = { version: 1, featured: [], collections: [] };
   function editorialId(item) {
     const category = contentType(item).toLowerCase();
+    const film = resolveFilmVisual(item);
     const key = item && item.seriesId ? item.seriesId
       : item && item.drawingId ? item.drawingId
-        : (visualKey(item) || item.key);
+        : film ? film.id
+          : (visualKey(item) || item.key);
     return category + ":" + String(key || "");
   }
   function collectionsFor(item) {
@@ -765,6 +791,19 @@
       }
     }
     visualCatalog = { version: 2, items: mergedItems };
+
+    // Filmes são publicados como itens FLM_XXXXXX; o mapa do cPanel contém
+    // os endereços de reprodução. A associação visual é feita pelo campo url
+    // do catálogo, sem depender de o ID FLM aparecer no mapa de links.
+    filmVisualByUrl = new Map();
+    filmVisualIdByUrl = new Map();
+    Object.entries(mergedItems).forEach(([id, meta]) => {
+      if (!meta || typeof meta !== "object" || !/^FLM_\\d{6}$/i.test(id)) return;
+      const key = normalizeVisualUrl(meta.url);
+      if (!key) return;
+      filmVisualByUrl.set(key, meta);
+      filmVisualIdByUrl.set(key, id);
+    });
 
     const episodesRequest = requests[SPECIALIZED_VISUAL_FILES.length];
     if (episodesRequest.status === "fulfilled" && episodesRequest.value.ok) {
