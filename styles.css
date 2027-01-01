@@ -925,3 +925,94 @@ body.series-standalone .series-episode-posters .series-episode-poster .poster im
     height:88px!important;
   }
 }
+
+
+/* Coleções: mesma abertura em tela cheia das páginas individuais de séries */
+body.series-standalone .collection-items-section{
+  display:block!important;
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  z-index:5!important;
+  width:100%!important;
+  max-height:38dvh!important;
+  margin:0!important;
+  padding:14px clamp(18px,4vw,64px) 12px!important;
+  overflow:hidden!important;
+  background:linear-gradient(0deg,#080b12f5 0%,#080b12dc 72%,#080b1200 100%)!important;
+}
+body.series-standalone .collection-items-section .collection-posters-heading{
+  max-width:1600px;
+  margin:0 auto 8px;
+}
+body.series-standalone .collection-items-section .collection-posters-heading h2{
+  margin:0;
+  color:#fff;
+  font-size:15px;
+  text-shadow:0 2px 8px #000;
+}
+body.series-standalone .collection-content-posters{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-auto-columns:clamp(105px,10vw,145px)!important;
+  gap:12px!important;
+  max-width:1600px!important;
+  margin:0 auto!important;
+  padding:0 0 8px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  scrollbar-width:thin;
+}
+body.series-standalone .collection-content-posters .collection-content-card{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  text-align:left!important;
+  cursor:pointer!important;
+}
+body.series-standalone .collection-content-posters .poster{
+  width:100%!important;
+  aspect-ratio:2/3!important;
+  overflow:hidden!important;
+  border-radius:7px!important;
+  background:#202736!important;
+}
+body.series-standalone .collection-content-posters .poster img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+body.series-standalone .collection-content-posters .video-meta{
+  display:block!important;
+  padding:7px 2px!important;
+}
+body.series-standalone .collection-content-posters .video-meta h3{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  margin:0!important;
+  color:#fff!important;
+  font-size:11px!important;
+  line-height:1.35!important;
+}
+@media(max-width:650px){
+  body.series-standalone .collection-items-section{
+    max-height:40dvh!important;
+    padding:10px 13px 8px!important;
+  }
+  body.series-standalone .collection-items-section .collection-posters-heading{
+    margin-bottom:6px;
+  }
+  body.series-standalone .collection-content-posters{
+    grid-auto-columns:clamp(88px,25vw,112px)!important;
+    gap:9px!important;
+  }
+}
