@@ -1104,13 +1104,13 @@ body.series-standalone .collection-content-posters .video-meta h3{
   .collection-choice-card strong{font-size:12px!important}
 }
 
-/* ENQUADRAMENTO FANART 90 — SÉRIES E COLEÇÕES */
+/* ENQUADRAMENTO FANART 97 — SÉRIES E COLEÇÕES */
 body.series-standalone .collection-hero-art,
 body.series-standalone #collectionDetail .collection-hero-art{
   position:absolute!important;
-  inset:5%!important;
-  width:90%!important;
-  height:90%!important;
+  inset:1.5%!important;
+  width:97%!important;
+  height:97%!important;
   max-width:none!important;
   max-height:none!important;
   object-fit:contain!important;
