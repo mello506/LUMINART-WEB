@@ -1103,3 +1103,13 @@ body.series-standalone .collection-content-posters .video-meta h3{
   }
   .collection-choice-card strong{font-size:12px!important}
 }
+
+
+/* Fanart em coleções e séries: reduzir levemente a escala para mostrar melhor a imagem */
+body.series-standalone .collection-hero-art{
+  inset:2.5%!important;
+  width:95%!important;
+  height:95%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
