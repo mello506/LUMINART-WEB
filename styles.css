@@ -1016,3 +1016,90 @@ body.series-standalone .collection-content-posters .video-meta h3{
     gap:9px!important;
   }
 }
+
+
+/* Seletor de coleções em faixa horizontal, com capas/posters em retrato */
+.collection-choice-grid{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:clamp(128px,13vw,176px)!important;
+  grid-template-columns:none!important;
+  gap:16px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  padding:4px 2px 14px!important;
+  scroll-snap-type:x mandatory;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+.collection-choice-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:0!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:9px!important;
+  background:transparent!important;
+  text-align:left!important;
+  scroll-snap-align:start;
+}
+.collection-choice-card:hover{transform:translateY(-4px)!important}
+.collection-choice-card .collection-choice-poster{
+  position:relative!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  aspect-ratio:2/3!important;
+  overflow:hidden!important;
+  border:1px solid #ffffff20!important;
+  border-radius:9px!important;
+  background:#202736!important;
+  box-shadow:0 5px 16px #0005;
+}
+.collection-choice-card .collection-choice-poster img{
+  position:absolute!important;
+  inset:0!important;
+  z-index:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+.collection-choice-card .collection-choice-poster-empty{
+  display:grid!important;
+  place-items:center!important;
+  color:#8994a8!important;
+  font-size:30px!important;
+}
+.collection-choice-card .collection-choice-info{
+  display:grid!important;
+  gap:4px!important;
+  padding:0 2px!important;
+}
+.collection-choice-card strong{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  color:#fff!important;
+  font-size:13px!important;
+  line-height:1.35!important;
+  text-shadow:none!important;
+}
+.collection-choice-card small{
+  color:var(--muted)!important;
+  font-size:11px!important;
+}
+.collection-choice-shade{display:none!important}
+@media(max-width:650px){
+  .collection-choice-grid{
+    grid-auto-columns:clamp(112px,31vw,145px)!important;
+    gap:12px!important;
+  }
+  .collection-choice-card strong{font-size:12px!important}
+}
