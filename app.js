@@ -552,9 +552,9 @@
         const poster = meta.poster
           ? '<img src="' + escapeHtml(meta.poster) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.remove()">'
           : '<span class="poster-fallback">▶</span>';
-        return '<article class="video-card" data-collection-play="' + escapeHtml(editorialId(item)) + '"><div class="poster">' +
+        return '<button class="collection-content-card" type="button" data-collection-play="' + escapeHtml(editorialId(item)) + '"><div class="poster">' +
           poster + '<div class="play-overlay"><span>▶</span></div></div><div class="video-meta"><h3>' +
-          escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || meta.genre || "Conteúdo") + '</p></div></article>';
+          escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || meta.genre || "Conteúdo") + '</p></div></button>';
       }).join("");
       collectionDetail.innerHTML =
         '<div class="collection-page-toolbar"><button class="button button-outline" type="button" data-close-collection>← Voltar às coleções</button></div>' +
