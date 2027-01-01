@@ -27,8 +27,8 @@
       "id": "COL_DALMATAS",
       "name": "Dalmatas",
       "description": "Diversão e trapalhadas dos pets mais queridos da Disney.",
-      "cover": "https://image.tmdb.org/t/p/original/dn8pwoNQelbSBNCd6MsgBhDRZnh.jpg",
-      "fanart": "https://image.tmdb.org/t/p/original/cZgUATpU4NDlsfGj7sRriKJEiLB.jpg",
+      "cover": "https://luminart.online/Add-on-v19/C-ESP/1-FRQ/A-ESP/2-ALF/0-9/01-ESP-101.Dalmatas/01A-FLM-101.Dalmatas-ICO.gif",
+      "fanart": "https://luminart.online/Add-on-v19/C-ESP/1-FRQ/A-ESP/2-ALF/0-9/01-ESP-101.Dalmatas/01A-FLM-101.Dalmatas-FAN.gif",
       "items": [
         "filmes:FLM_000005",
         "filmes:FLM_000006"
