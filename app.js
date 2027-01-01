@@ -562,9 +562,9 @@
         '<div class="collection-hero-copy"><span class="eyebrow">COLEÇÃO</span><h2>' + escapeHtml(collectionMeta.name || activeValue) +
         '</h2><p>' + escapeHtml(description) + '</p><span class="collection-film-count">' +
         collectionFiltered.length + (collectionFiltered.length === 1 ? " conteúdo" : " conteúdos") + '</span></div></section>' +
-        '<section class="collection-posters-section" aria-label="Conteúdos da coleção">' +
+        '<section class="series-episodes-section collection-items-section" aria-label="Conteúdos da coleção">' +
         '<div class="collection-posters-heading"><h2>Conteúdos da coleção</h2></div>' +
-        '<div class="collection-movie-grid">' + cards + '</div></section>';
+        '<div class="collection-movie-grid collection-content-posters">' + cards + '</div></section>';
       collectionDetail.querySelectorAll("[data-collection-play]").forEach(card => {
         card.addEventListener("click", () => {
           const item = entries.find(entry => editorialId(entry) === card.dataset.collectionPlay);
@@ -1438,6 +1438,7 @@
       activeValue = choice.dataset.value;
       activeView = "results";
       render();
+      if (activeMode === "collection") document.body.classList.add("series-standalone");
     }
   });
   $("collectionDetail").addEventListener("click", event => {
@@ -1446,6 +1447,7 @@
       return;
     }
     if (event.target.closest("[data-close-collection]")) {
+      document.body.classList.remove("series-standalone");
       activeValue = "";
       activeView = "chooser";
       render();
