@@ -11,7 +11,7 @@ const CATEGORIES=[
 ];
 const $=id=>document.getElementById(id);
 let busy=false;
-const BUTTONS=CATEGORIES.map(c=>"publish"+c.key).concat(["saveEditorialConfig","saveFilmFanarts","createEditorialCollection","deleteEditorialCollection"]); 
+const BUTTONS=CATEGORIES.map(c=>"publish"+c.key).concat(["saveEditorialConfig","createEditorialCollection","deleteEditorialCollection"]); 
 const EDITORIAL_FILE="configuracao_interface.json";
 const CATEGORY_FILES=[
  {key:"FILMES",file:"catalogo_visual_filmes.json"},
@@ -112,7 +112,7 @@ async function loadEditorialData(){
     featured:Array.isArray(data.featured)?data.featured:[],
     collections:Array.isArray(data.collections)?data.collections.map((item,index)=>({
      id:String(item.id||("COL_"+(index+1))),name:String(item.name||"Coleção "+(index+1)),
-     description:String(item.description||""),items:Array.isArray(item.items)?item.items:[]
+     description:String(item.description||""),fanart:String(item.fanart||""),items:Array.isArray(item.items)?item.items:[]
     })):[]
    };
   }
@@ -127,6 +127,13 @@ function renderEditorialCollections(){
  select.innerHTML='<option value="">Selecione uma coleção</option>'+
   editorialConfig.collections.map(item=>'<option value="'+escapeAttr(item.id)+'">'+escapeHtml(item.name)+'</option>').join("");
  if(editorialConfig.collections.some(item=>item.id===previous))select.value=previous;
+ renderEditorialCollectionFanart();
+}
+function renderEditorialCollectionFanart(){
+ const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
+ const field=$("editorialCollectionFanart");
+ field.value=collection?String(collection.fanart||""):"";
+ field.disabled=!collection;
 }
 function escapeHtml(value){
  return String(value==null?"":value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -143,22 +150,13 @@ function renderEditorialItems(){
   const featured=editorialConfig.featured.includes(item.id);
   const inCollection=Boolean(collection&&collection.items.includes(item.id));
   const image=item.poster?'<img src="'+escapeAttr(item.poster)+'" alt="" loading="lazy">':'<span class="editorial-no-poster">▶</span>';
-  const fanartField=item.category==="FILMES"
-   ? '<label class="editorial-fanart-field">Fanart / imagem de fundo<input type="url" data-editorial-fanart="'+escapeAttr(item.id)+'" value="'+escapeAttr(item.fanart||"")+'" placeholder="https://..."></label>'
-   : "";
-  return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small>'+fanartField+'<div class="editorial-checks">'+
+  return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small><div class="editorial-checks">'+
    '<label><input type="checkbox" data-editorial-featured="'+escapeAttr(item.id)+'" '+(featured?"checked":"")+'> Destaque</label>'+
    (collection?'<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Incluir na coleção</label>':'<small>Selecione uma coleção para editar seus itens.</small>')+
    '</div></div></article>';
  }).join("");
 }
 function updateEditorialSelection(event){
- const fanart=event.target.closest("[data-editorial-fanart]");
- if(fanart){
-  const item=editorialItems.find(value=>value.id===fanart.dataset.editorialFanart);
-  if(item)item.fanart=fanart.value.trim();
-  return;
- }
  const feature=event.target.closest("[data-editorial-featured]");
  if(feature){
   const id=feature.dataset.editorialFeatured;
@@ -174,6 +172,10 @@ function updateEditorialSelection(event){
   if(member.checked)collection.items.push(member.dataset.editorialCollection);
  }
 }
+function updateEditorialCollectionFanart(){
+ const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
+ if(collection)collection.fanart=$("editorialCollectionFanart").value.trim();
+}
 function createEditorialCollection(){
  const name=$("newCollectionName").value.trim();
  if(!name)throw Error("Informe o nome da coleção.");
@@ -181,7 +183,7 @@ function createEditorialCollection(){
  const base="COL_"+editorialSlug(name).toUpperCase();
  let id=base,n=2;
  while(editorialConfig.collections.some(item=>item.id===id))id=base+"_"+n++;
- editorialConfig.collections.push({id,name,description:"",items:[]});
+ editorialConfig.collections.push({id,name,description:"",fanart:"",items:[]});
  $("newCollectionName").value="";
  renderEditorialCollections();
  $("editorialCollection").value=id;
@@ -215,31 +217,6 @@ async function saveEditorialConfig(){
  if(!response.ok){const result=await response.json().catch(()=>({}));throw Error("GitHub recusou "+EDITORIAL_FILE+": HTTP "+response.status+(result.message?" — "+result.message:""))}
  $("editorialStatus").textContent="Destaques e coleções publicados no GitHub.";
  $("publicationToken").value="";
-}
-
-async function saveFilmFanarts(){
- const token=await getToken();
- const catalog=visualCatalogs.FILMES;
- if(!catalog||!catalog.items||typeof catalog.items!=="object")throw Error("Catálogo visual de filmes não foi carregado.");
- editorialItems.filter(item=>item.category==="FILMES").forEach(item=>{
-  const meta=catalog.items[item.key];
-  if(!meta)return;
-  const value=String(item.fanart||"").trim();
-  if(value){
-   try{new URL(value)}catch{throw Error("URL de fanart inválida em "+item.name+".")}
-   meta.fanart=value;
-  }else{
-   delete meta.fanart;
-  }
- });
- setBusy(true,"Salvando fanarts dos filmes no GitHub");
- try{
-  await publishGithubJson(token,"catalogo_visual_filmes.json",catalog);
-  $("editorialStatus").textContent="Fanarts dos filmes salvas no catálogo visual do GitHub.";
-  $("publicationToken").value="";
- }finally{
-  setBusy(false);
- }
 }
 
 async function getToken(){
@@ -286,10 +263,11 @@ document.querySelectorAll("[data-admin-tab]").forEach(button=>{
  });
 });
 $("editorialCategory").addEventListener("change",renderEditorialItems);
-$("editorialCollection").addEventListener("change",renderEditorialItems);
+$("editorialCollection").addEventListener("change",()=>{renderEditorialCollectionFanart();renderEditorialItems()});
+$("editorialCollectionFanart").addEventListener("input",updateEditorialCollectionFanart);
+$("editorialCollectionFanart").addEventListener("change",updateEditorialCollectionFanart);
 $("editorialItems").addEventListener("change",updateEditorialSelection);
 $("editorialItems").addEventListener("input",updateEditorialSelection);
-$("saveFilmFanarts").addEventListener("click",()=>action(()=>saveFilmFanarts()));
 $("createEditorialCollection").addEventListener("click",()=>action(async()=>createEditorialCollection()));
 $("deleteEditorialCollection").addEventListener("click",()=>action(async()=>deleteEditorialCollection()));
 $("saveEditorialConfig").addEventListener("click",()=>action(async()=>{
