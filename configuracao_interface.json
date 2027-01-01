@@ -17,6 +17,8 @@
       "id": "COL_JOHN-WICK",
       "name": "John Wick",
       "description": "",
+      "cover": "",
+      "fanart": "",
       "items": [
         "series:SRS_000000001"
       ]
@@ -24,7 +26,9 @@
     {
       "id": "COL_DALMATAS",
       "name": "Dalmatas",
-      "description": "",
+      "description": "Diversão e trapalhadas dos pets mais queridos da Disney.",
+      "cover": "https://image.tmdb.org/t/p/original/dn8pwoNQelbSBNCd6MsgBhDRZnh.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/cZgUATpU4NDlsfGj7sRriKJEiLB.jpg",
       "items": [
         "filmes:FLM_000005",
         "filmes:FLM_000006"
