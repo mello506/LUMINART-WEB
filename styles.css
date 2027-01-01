@@ -1104,7 +1104,7 @@ body.series-standalone .collection-content-posters .video-meta h3{
   .collection-choice-card strong{font-size:12px!important}
 }
 
-/* Fanarts de Séries e Coleções: ajuste vertical somente no topo */
+/* Fanarts de Séries e Coleções: teste de redução vertical de 10% no topo */
 body.collection-standalone .collection-hero-art,
 body.series-standalone .collection-hero-art{
   position:absolute!important;
@@ -1116,7 +1116,7 @@ body.series-standalone .collection-hero-art{
   object-fit:cover!important;
   object-position:center center!important;
   transform-origin:top center!important;
-  transform:translateY(1%) scaleY(.99)!important;
+  transform:translateY(10%) scaleY(.90)!important;
   opacity:1!important;
   filter:none!important;
 }
