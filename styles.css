@@ -1106,9 +1106,7 @@ body.series-standalone .collection-content-posters .video-meta h3{
 
 /* ENQUADRAMENTO FANART 97 — SÉRIES E COLEÇÕES */
 body.series-standalone .collection-hero-art,
-body.series-standalone #collectionDetail .collection-hero-art,
-body.collection-standalone .collection-hero-art,
-body.collection-standalone #collectionDetail .collection-hero-art{
+body.series-standalone #collectionDetail .collection-hero-art{
   position:absolute!important;
   inset:1.5%!important;
   width:97%!important;
