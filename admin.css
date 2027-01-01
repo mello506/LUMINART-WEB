@@ -50,3 +50,6 @@
 .collection-editor-fields .collection-description{grid-column:1/-1}
 .collection-search-row{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:9px;margin-top:14px}
 @media(max-width:650px){.collection-editor-fields,.collection-search-row{grid-template-columns:1fr}.collection-editor-fields .collection-description{grid-column:auto}}
+
+.editorial-collection-select{display:grid;gap:7px;margin:12px 0;color:#c4ccda;font-size:11px;font-weight:700}
+.editorial-collection-select select{width:100%;max-width:520px;background:#10151e;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;font-size:12px}
