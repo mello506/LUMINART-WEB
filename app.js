@@ -511,7 +511,8 @@
         choices = '<div class="collection-choice-grid">' + options.map(id => {
           const collection = (interfaceConfig.collections || []).find(item => item.id === id);
           const count = collection ? collection.items.filter(itemId => pool.some(item => editorialId(item) === itemId)).length : 0;
-          const firstItem = collection ? pool.find(item => collection.items.includes(editorialId(item))) : null;
+          const collectionItems = collection ? pool.filter(item => collection.items.includes(editorialId(item))) : [];
+          const firstItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
           const meta = firstItem ? visualFor(firstItem) : {};
           const image = meta.fanart ? '<img src="' + escapeHtml(meta.fanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
           return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(id) + '">' +
@@ -535,7 +536,8 @@
     collectionDetail.classList.toggle("hidden", !showCollectionDetail);
     if (showCollectionDetail) {
       const collectionMeta = (interfaceConfig.collections || []).find(item => item.id === activeValue) || {};
-      const firstCollectionItem = pool.find(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
+      const collectionItems = pool.filter(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
+      const firstCollectionItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
       const collectionVisual = firstCollectionItem ? visualFor(firstCollectionItem) : {};
       const art = collectionVisual.fanart
         ? '<img class="collection-hero-art" src="' + escapeHtml(collectionVisual.fanart) + '" alt="" onerror="this.remove()">'
