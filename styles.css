@@ -1104,17 +1104,36 @@ body.series-standalone .collection-content-posters .video-meta h3{
   .collection-choice-card strong{font-size:12px!important}
 }
 
-/* Fanarts de Séries e Coleções: imagem original sem transformação */
-body.collection-standalone .collection-hero-art,
-body.series-standalone .collection-hero-art{
+/* Fanart: imagem principal reduzida verticalmente; fundo preenchido pela própria arte */
+.collection-hero-art-frame{
   position:absolute!important;
+  z-index:0!important;
   inset:0!important;
+  overflow:hidden!important;
+  background:#111722!important;
+}
+.collection-hero-art-frame::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-12px!important;
+  background-image:var(--fanart-image)!important;
+  background-size:cover!important;
+  background-position:center 35%!important;
+  background-repeat:no-repeat!important;
+  filter:blur(12px) brightness(.62)!important;
+  transform:scale(1.04)!important;
+}
+.collection-hero-art-frame .collection-hero-art{
+  position:absolute!important;
+  z-index:1!important;
+  top:10%!important;
+  left:0!important;
   width:100%!important;
-  height:100%!important;
+  height:90%!important;
   max-width:none!important;
   max-height:none!important;
   object-fit:cover!important;
-  object-position:center center!important;
+  object-position:center 35%!important;
   opacity:1!important;
   filter:none!important;
   transform:none!important;
