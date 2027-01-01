@@ -1104,8 +1104,19 @@ body.series-standalone .collection-content-posters .video-meta h3{
   .collection-choice-card strong{font-size:12px!important}
 }
 
-/* Ajuste sutil de intensidade das fanarts: 98% */
+/* Fanarts: recuperar vivacidade reduzindo a camada escura sobre as imagens */
 body.collection-standalone .collection-hero-art,
 body.series-standalone .collection-hero-art{
-  opacity:98%!important;
+  opacity:1!important;
+  filter:brightness(1.08) saturate(1.14)!important;
+}
+body.collection-standalone .collection-hero-shade{
+  background:
+    linear-gradient(90deg,#05070d80 0%,#05070d38 35%,#05070d08 78%),
+    linear-gradient(0deg,#05070d80 0%,#05070d20 30%,transparent 70%)!important;
+}
+body.series-standalone .collection-hero-shade{
+  background:
+    linear-gradient(90deg,#05070d80 0%,#05070d38 42%,#05070d08 82%),
+    linear-gradient(0deg,#080b1260 0%,#080b1220 28%,transparent 65%)!important;
 }
