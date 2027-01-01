@@ -1113,3 +1113,12 @@ body.series-standalone .collection-hero-art{
   object-fit:contain!important;
   object-position:center center!important;
 }
+
+/* Fanart em coleções e séries: teste de enquadramento 97% */
+body.series-standalone .collection-hero-art{
+  inset:1.5%!important;
+  width:97%!important;
+  height:97%!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+}
