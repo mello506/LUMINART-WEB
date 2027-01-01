@@ -514,7 +514,8 @@
           const collectionItems = collection ? pool.filter(item => collection.items.includes(editorialId(item))) : [];
           const firstItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
           const meta = firstItem ? visualFor(firstItem) : {};
-          const image = meta.fanart ? '<img src="' + escapeHtml(meta.fanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+          const collectionFanart = String(collection && collection.fanart || meta.fanart || "");
+          const image = collectionFanart ? '<img src="' + escapeHtml(collectionFanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
           return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(id) + '">' +
             image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(collection ? collection.name : id) +
             '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></button>";
@@ -539,8 +540,9 @@
       const collectionItems = pool.filter(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
       const firstCollectionItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
       const collectionVisual = firstCollectionItem ? visualFor(firstCollectionItem) : {};
-      const art = collectionVisual.fanart
-        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionVisual.fanart) + '" alt="" onerror="this.remove()">'
+      const collectionFanart = String(collectionMeta.fanart || collectionVisual.fanart || "");
+      const art = collectionFanart
+        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionFanart) + '" alt="" onerror="this.remove()">'
         : '<div class="collection-hero-placeholder"></div>';
       const description = collectionMeta.description || "Explore os conteúdos desta coleção.";
       const cards = filtered.map(item => {
