@@ -512,13 +512,13 @@
           const collection = (interfaceConfig.collections || []).find(item => item.id === id);
           const count = collection ? collection.items.filter(itemId => entries.some(item => editorialId(item) === itemId)).length : 0;
           const collectionItems = collection ? entries.filter(item => collection.items.includes(editorialId(item))) : [];
-          const firstItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
+          const firstItem = collectionItems.find(item => visualFor(item).poster) || collectionItems[0] || null;
           const meta = firstItem ? visualFor(firstItem) : {};
-          const collectionCover = String(collection && (collection.cover || collection.fanart) || meta.poster || meta.fanart || "");
-          const image = collectionCover ? '<img src="' + escapeHtml(collectionCover) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+          const collectionCover = String(collection && collection.cover || meta.poster || "");
+          const image = collectionCover ? '<div class="collection-choice-poster"><img src="' + escapeHtml(collectionCover) + '" alt="" loading="lazy" onerror="this.remove()"></div>' : '<div class="collection-choice-poster collection-choice-poster-empty"><span>▣</span></div>';
           return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(id) + '">' +
-            image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(collection ? collection.name : id) +
-            '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></button>";
+            image + '<span class="collection-choice-info"><strong>' + escapeHtml(collection ? collection.name : id) +
+            '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></span></button>";
         }).join("") + "</div>";
       } else {
         choices = '<div class="selection-options selection-options-list">' + options.map(value =>
