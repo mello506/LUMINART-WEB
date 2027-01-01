@@ -16,9 +16,9 @@
     {
       "id": "COL_JOHN-WICK",
       "name": "John Wick",
-      "description": "",
-      "cover": "",
-      "fanart": "",
+      "description": "O jogo é pesado, se não tem cacife , não entre.",
+      "cover": "https://image.tmdb.org/t/p/original/aWkacfnrzwMCoYqs30xuPcIcr7p.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/xGqyBJFTxL2CKRBUShX15y6aoed.jpg",
       "items": [
         "series:SRS_000000001"
       ]
