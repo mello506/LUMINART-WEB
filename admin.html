@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
-  <link rel="stylesheet" href="./admin.css?v=20270101-film-fanart-1">
-  <script src="./admin.js?v=20270101-film-fanart-1" defer></script>
+  <link rel="stylesheet" href="./admin.css?v=20270101-collection-fanart-2">
+  <script src="./admin.js?v=20270101-collection-fanart-2" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -79,6 +79,7 @@
           <select id="editorialCollection"><option value="">Selecione uma coleção</option></select>
         </label>
       </div>
+      <label class="editorial-collection-fanart">Fanart exclusiva da coleção<input id="editorialCollectionFanart" type="url" placeholder="https://..." disabled></label>
       <div class="editorial-create">
         <input id="newCollectionName" type="text" maxlength="80" placeholder="Nome da nova coleção">
         <button class="btn btn-ghost" id="createEditorialCollection" type="button">Criar coleção</button>
@@ -88,7 +89,6 @@
       <div id="editorialItems" class="editorial-items"><div class="empty">Carregando catálogos...</div></div>
       <div class="editorial-actions">
         <button class="btn btn-primary" id="saveEditorialConfig" type="button">Salvar Destaques e Coleções no GitHub</button>
-        <button class="btn btn-ghost" id="saveFilmFanarts" type="button">Salvar fanarts dos filmes</button>
         <span id="editorialStatus" class="status" role="status" aria-live="polite">As configurações ainda não foram carregadas.</span>
       </div>
     </section>
