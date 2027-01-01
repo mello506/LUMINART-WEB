@@ -497,7 +497,7 @@
     if (!searching && activeView === "chooser") {
       const source = activeMode === "collection"
         ? (interfaceConfig.collections || []).filter(collection =>
-            pool.some(item => Array.isArray(collection.items) && collection.items.includes(editorialId(item)))
+            entries.some(item => Array.isArray(collection.items) && collection.items.includes(editorialId(item)))
           ).map(collection => collection.id)
         : activeMode === "genre"
           ? pool.flatMap(item => itemGenres(item))
@@ -510,12 +510,12 @@
       if (activeMode === "collection") {
         choices = '<div class="collection-choice-grid">' + options.map(id => {
           const collection = (interfaceConfig.collections || []).find(item => item.id === id);
-          const count = collection ? collection.items.filter(itemId => pool.some(item => editorialId(item) === itemId)).length : 0;
-          const collectionItems = collection ? pool.filter(item => collection.items.includes(editorialId(item))) : [];
+          const count = collection ? collection.items.filter(itemId => entries.some(item => editorialId(item) === itemId)).length : 0;
+          const collectionItems = collection ? entries.filter(item => collection.items.includes(editorialId(item))) : [];
           const firstItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
           const meta = firstItem ? visualFor(firstItem) : {};
-          const collectionFanart = String(collection && collection.fanart || meta.fanart || "");
-          const image = collectionFanart ? '<img src="' + escapeHtml(collectionFanart) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
+          const collectionCover = String(collection && (collection.cover || collection.fanart) || meta.poster || meta.fanart || "");
+          const image = collectionCover ? '<img src="' + escapeHtml(collectionCover) + '" alt="" loading="lazy" onerror="this.remove()">' : "";
           return '<button class="collection-choice-card" type="button" data-value="' + escapeHtml(id) + '">' +
             image + '<span class="collection-choice-shade"></span><strong>' + escapeHtml(collection ? collection.name : id) +
             '</strong><small>' + count + (count === 1 ? " conteúdo" : " conteúdos") + "</small></button>";
@@ -537,7 +537,7 @@
     collectionDetail.classList.toggle("hidden", !showCollectionDetail);
     if (showCollectionDetail) {
       const collectionMeta = (interfaceConfig.collections || []).find(item => item.id === activeValue) || {};
-      const collectionItems = pool.filter(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
+      const collectionItems = entries.filter(item => collectionMeta.items && collectionMeta.items.includes(editorialId(item)));
       const firstCollectionItem = collectionItems.find(item => visualFor(item).fanart) || collectionItems[0] || null;
       const collectionVisual = firstCollectionItem ? visualFor(firstCollectionItem) : {};
       const collectionFanart = String(collectionMeta.fanart || collectionVisual.fanart || "");
@@ -545,7 +545,8 @@
         ? '<img class="collection-hero-art" src="' + escapeHtml(collectionFanart) + '" alt="" onerror="this.remove()">'
         : '<div class="collection-hero-placeholder"></div>';
       const description = collectionMeta.description || "Explore os conteúdos desta coleção.";
-      const cards = filtered.map(item => {
+      const collectionFiltered = collectionItems;
+      const cards = collectionFiltered.map(item => {
         const meta = visualFor(item);
         const title = itemTitle(item);
         const poster = meta.poster
@@ -560,7 +561,7 @@
         '<section class="collection-hero">' + art + '<div class="collection-hero-shade"></div>' +
         '<div class="collection-hero-copy"><span class="eyebrow">COLEÇÃO</span><h2>' + escapeHtml(collectionMeta.name || activeValue) +
         '</h2><p>' + escapeHtml(description) + '</p><span class="collection-film-count">' +
-        filtered.length + (filtered.length === 1 ? " conteúdo" : " conteúdos") + '</span></div></section>' +
+        collectionFiltered.length + (collectionFiltered.length === 1 ? " conteúdo" : " conteúdos") + '</span></div></section>' +
         '<section class="collection-posters-section" aria-label="Conteúdos da coleção">' +
         '<div class="collection-posters-heading"><h2>Conteúdos da coleção</h2></div>' +
         '<div class="collection-movie-grid">' + cards + '</div></section>';
