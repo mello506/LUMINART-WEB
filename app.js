@@ -398,7 +398,7 @@
       const yearMatch = filename.match(/(?:^|[._\s-])((?:19|20)\d{2})(?=[._\s-]|$)/);
       const year = String(meta.year || (yearMatch && yearMatch[1]) || "").trim();
       if (!meta.name && !meta.title && yearMatch) {
-        name = filename.slice(0, yearMatch.index + (yearMatch[0].startsWith(".") || yearMatch[0].startsWith("_") || yearMatch[0].startsWith(" ") || yearMatch[0].startsWith("-") ? 0 : 0))
+        name = filename.slice(0, yearMatch.index)
           .replace(/[._\s-]+$/, "").trim() || name;
       }
       if (year) return name.replace(/\s*\(\d{4}\)\s*$/, "") + " (" + year + ")";
