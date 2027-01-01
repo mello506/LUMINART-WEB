@@ -542,7 +542,7 @@
       const collectionVisual = firstCollectionItem ? visualFor(firstCollectionItem) : {};
       const collectionFanart = String(collectionMeta.fanart || collectionVisual.fanart || "");
       const art = collectionFanart
-        ? '<img class="collection-hero-art" src="' + escapeHtml(collectionFanart) + '" alt="" onerror="this.remove()">'
+        ? '<div class="collection-hero-art-frame" style="--fanart-image:url(&quot;' + escapeHtml(collectionFanart) + '&quot;)"><img class="collection-hero-art" src="' + escapeHtml(collectionFanart) + '" alt="" onerror="this.parentElement.remove()"></div>'
         : '<div class="collection-hero-placeholder"></div>';
       const description = collectionMeta.description || "Explore os conteúdos desta coleção.";
       const collectionFiltered = collectionItems;
@@ -944,7 +944,7 @@
     const seasons = [...new Set(episodeRecords.map(episode => episode.season))].sort((a, b) => a - b);
     const fanart = cleanText(meta.fanart);
     const hero = fanart
-      ? '<img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.remove()">'
+      ? '<div class="collection-hero-art-frame" style="--fanart-image:url(&quot;' + escapeHtml(fanart) + '&quot;)"><img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.parentElement.remove()"></div>'
       : '<div class="collection-hero-placeholder"></div>';
     const seasonOptions = seasons.map(season =>
       '<option value="' + season + '">Temporada ' + String(season).padStart(2, "0") + '</option>'
@@ -1078,7 +1078,7 @@
     const seasons = [...new Set(episodes.map(episode => episode.season))].sort((a, b) => a - b);
     const fanart = cleanText(meta.fanart);
     const hero = fanart
-      ? '<img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.remove()">'
+      ? '<div class="collection-hero-art-frame" style="--fanart-image:url(&quot;' + escapeHtml(fanart) + '&quot;)"><img class="collection-hero-art" src="' + escapeHtml(fanart) + '" alt="" onerror="this.parentElement.remove()"></div>'
       : '<div class="collection-hero-placeholder"></div>';
     const seasonOptions = seasons.map(season =>
       '<option value="' + season + '">Temporada ' + String(season).padStart(2, "0") + '</option>'
