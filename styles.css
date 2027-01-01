@@ -1104,19 +1104,18 @@ body.series-standalone .collection-content-posters .video-meta h3{
   .collection-choice-card strong{font-size:12px!important}
 }
 
-/* Fanarts: recuperar vivacidade reduzindo a camada escura sobre as imagens */
+/* Fanarts de Séries e Coleções: escala visual de 98%, centralizada */
 body.collection-standalone .collection-hero-art,
 body.series-standalone .collection-hero-art{
   opacity:1!important;
-  filter:brightness(1.08) saturate(1.14)!important;
+  filter:none!important;
+  transform:scale(.98)!important;
+  transform-origin:center center!important;
 }
+/* Preserva os gradientes originais de leitura */
 body.collection-standalone .collection-hero-shade{
-  background:
-    linear-gradient(90deg,#05070d80 0%,#05070d38 35%,#05070d08 78%),
-    linear-gradient(0deg,#05070d80 0%,#05070d20 30%,transparent 70%)!important;
+  background:linear-gradient(90deg,#05070de8 0%,#05070d99 35%,#05070d12 78%),linear-gradient(0deg,#05070df2 0%,#05070d55 30%,transparent 70%)!important;
 }
 body.series-standalone .collection-hero-shade{
-  background:
-    linear-gradient(90deg,#05070d80 0%,#05070d38 42%,#05070d08 82%),
-    linear-gradient(0deg,#080b1260 0%,#080b1220 28%,transparent 65%)!important;
+  background:linear-gradient(90deg,#05070dd9 0%,#05070d70 42%,#05070d12 82%),linear-gradient(0deg,#080b12 0%,#080b1266 28%,transparent 65%)!important;
 }
