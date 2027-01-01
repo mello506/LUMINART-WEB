@@ -2,9 +2,54 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261231-series-layout-fix-3"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+
+<style>
+body.auth-locked > :not(#authGate) { display: none !important; }
+#authGate {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(ellipse at top, #172b49 0%, transparent 55%), #090d16;
+  color: #edf2fa; font-family: Arial, Helvetica, sans-serif;
+}
+#authGate .auth-card {
+  width: min(100%, 420px); padding: 30px; border: 1px solid #29364c;
+  border-radius: 16px; background: rgba(17,24,39,.97);
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+}
+#authGate .auth-brand { text-align:center; font-size:30px; font-weight:800; letter-spacing:5px; margin:0 0 8px; }
+#authGate .auth-subtitle { text-align:center; color:#9aa9bd; margin:0 0 26px; }
+#authGate h1 { font-size:21px; margin:0 0 20px; }
+#authGate label { display:block; color:#9aa9bd; font-size:13px; margin:15px 0 7px; }
+#authGate input {
+  width:100%; height:46px; box-sizing:border-box; border:1px solid #29364c;
+  border-radius:8px; padding:0 13px; background:#0c1422; color:#edf2fa;
+}
+#authGate button {
+  width:100%; height:46px; margin-top:22px; border:0; border-radius:8px;
+  background:#3584f6; color:white; font-weight:700; cursor:pointer;
+}
+#authGate button:disabled { opacity:.55; cursor:wait; }
+#authMessage { display:none; margin-top:15px; padding:12px; border-radius:8px; font-size:14px; line-height:1.5; }
+#authMessage.error { display:block; color:#ffb4bb; background:rgba(228,91,104,.13); border:1px solid rgba(228,91,104,.35); }
+</style>
 </head>
 
-<body>
+<body class="auth-locked">
+
+<div id="authGate">
+  <section class="auth-card">
+    <div class="auth-brand">LUMINART</div>
+    <p class="auth-subtitle">Acesso à plataforma</p>
+    <h1>Entrar</h1>
+    <form id="authForm" autocomplete="on">
+      <label for="authUser">Usuário</label>
+      <input id="authUser" name="username" type="text" maxlength="50" autocomplete="username" required>
+      <label for="authPassword">Senha</label>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+      <button id="authSubmit" type="submit">ENTRAR</button>
+    </form>
+    <div id="authMessage" role="alert"></div>
+  </section>
+</div>
 <header class="topbar">
   <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
   <div class="top-actions">
@@ -94,6 +139,74 @@
     </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js" defer></script>
-  <script src="./app.js?v=20261231-series-layout-fix-3" defer></script>
+  
+<script>
+(() => {
+  "use strict";
+  const API_LOGIN = "https://luminart.online/Add-on-v19/01-LUMITUBE/login/api.php?acao=login";
+  let sessionToken = "";
+  const form = document.getElementById("authForm");
+  const button = document.getElementById("authSubmit");
+  const message = document.getElementById("authMessage");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.className = "";
+    message.textContent = "";
+    button.disabled = true;
+    button.textContent = "AGUARDE...";
+
+    try {
+      const response = await fetch(API_LOGIN, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuario: document.getElementById("authUser").value.trim(),
+          senha: document.getElementById("authPassword").value
+        }),
+        cache: "no-store",
+        credentials: "omit"
+      });
+
+      let result;
+      try { result = await response.json(); }
+      catch { throw new Error("O servidor de autenticação retornou uma resposta inválida."); }
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.erro || "Usuário ou senha inválidos.");
+      }
+      if (!result.token || !result.usuario) {
+        throw new Error("O servidor não retornou uma sessão válida.");
+      }
+
+      sessionToken = result.token;
+      window.__LUMINART_AUTHENTICATED__ = true;
+      document.body.classList.remove("auth-locked");
+      document.getElementById("authGate").remove();
+
+      const app = document.createElement("script");
+      app.src = "./app.js?v=20261231-login-gate-1";
+      app.defer = true;
+      app.onerror = () => {
+        document.body.classList.add("auth-locked");
+        alert("Não foi possível carregar a plataforma.");
+      };
+      document.body.appendChild(app);
+    } catch (error) {
+      message.textContent = error.message || "Não foi possível autenticar.";
+      message.className = "error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ENTRAR";
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    sessionToken = "";
+    window.__LUMINART_AUTHENTICATED__ = false;
+  });
+})();
+</script>
 </body>
 </html>
