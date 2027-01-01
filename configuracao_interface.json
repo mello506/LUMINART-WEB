@@ -2,7 +2,15 @@
   "version": 1,
   "featured": [
     "series:SRS_000000001",
-    "desenhos:DSH_000000001"
+    "desenhos:DSH_000000001",
+    "filmes:FLM_000002",
+    "filmes:FLM_000003",
+    "filmes:FLM_000007",
+    "filmes:FLM_000008",
+    "filmes:FLM_000004",
+    "filmes:FLM_000009",
+    "filmes:FLM_000010",
+    "filmes:FLM_000001"
   ],
   "collections": [
     {
@@ -11,6 +19,15 @@
       "description": "",
       "items": [
         "series:SRS_000000001"
+      ]
+    },
+    {
+      "id": "COL_DALMATAS",
+      "name": "Dalmatas",
+      "description": "",
+      "items": [
+        "filmes:FLM_000005",
+        "filmes:FLM_000006"
       ]
     }
   ]
