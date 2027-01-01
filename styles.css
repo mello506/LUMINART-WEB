@@ -1103,3 +1103,9 @@ body.series-standalone .collection-content-posters .video-meta h3{
   }
   .collection-choice-card strong{font-size:12px!important}
 }
+
+/* Ajuste sutil de intensidade das fanarts: 98% */
+body.collection-standalone .collection-hero-art,
+body.series-standalone .collection-hero-art{
+  opacity:98%!important;
+}
