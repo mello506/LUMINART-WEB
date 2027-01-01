@@ -1105,15 +1105,6 @@ body.series-standalone .collection-content-posters .video-meta h3{
 }
 
 
-/* Fanart em coleções e séries: reduzir levemente a escala para mostrar melhor a imagem */
-body.series-standalone .collection-hero-art{
-  inset:2.5%!important;
-  width:95%!important;
-  height:95%!important;
-  object-fit:contain!important;
-  object-position:center center!important;
-}
-
 /* Fanart em coleções e séries: teste de enquadramento 97% */
 body.series-standalone .collection-hero-art{
   inset:1.5%!important;
