@@ -68,25 +68,29 @@
     <div id="editorialPanel" class="admin-tab-panel" role="tabpanel" hidden>
     <section class="panel editorial-panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
       <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO EDITORIAL</p><h2>Destaques e Coleções</h2><p>Estas escolhas ficam em arquivo separado. Atualizar os catálogos visuais não altera suas seleções.</p></div></div>
-      <div class="editorial-controls">
-        <label>Categoria para selecionar obras
-          <select id="editorialCategory">
-            <option value="FILMES">Filmes</option><option value="SERIES">Séries</option>
-            <option value="DESENHOS">Desenhos</option><option value="NOVELAS">Novelas</option><option value="ANIMES">Animes</option>
-          </select>
-        </label>
-        <label>Coleção para editar
-          <select id="editorialCollection"><option value="">Selecione uma coleção</option></select>
-        </label>
-      </div>
-      <label class="editorial-collection-fanart">Fanart exclusiva da coleção<input id="editorialCollectionFanart" type="url" placeholder="https://..." disabled></label>
       <div class="editorial-create">
         <input id="newCollectionName" type="text" maxlength="80" placeholder="Nome da nova coleção">
         <button class="btn btn-ghost" id="createEditorialCollection" type="button">Criar coleção</button>
         <button class="btn btn-danger" id="deleteEditorialCollection" type="button">Excluir coleção selecionada</button>
       </div>
-      <p class="help">Marque Destaque para colocar a obra na área de destaques. Selecione uma coleção e marque Incluir para adicionar ou retirar a obra dela. A obra continua na biblioteca independentemente do estado dos links.</p>
-      <div id="editorialItems" class="editorial-items"><div class="empty">Carregando catálogos...</div></div>
+      <section id="editorialCollectionEditor" class="collection-editor" hidden>
+        <div class="collection-editor-heading"><div><h3 id="collectionEditorTitle">Configuração da coleção</h3><p>Defina a apresentação e escolha os filmes ou séries que farão parte dela.</p></div></div>
+        <div class="collection-editor-fields">
+          <label>Nome da coleção<input id="editorialCollectionName" type="text" maxlength="80" placeholder="Nome da coleção"></label>
+          <label>Capa da coleção (URL)<input id="editorialCollectionCover" type="url" placeholder="https://..."></label>
+          <label>Fanart / imagem de fundo (URL)<input id="editorialCollectionFanart" type="url" placeholder="https://..."></label>
+          <label class="collection-description">Descrição<textarea id="editorialCollectionDescription" rows="3" placeholder="Descreva esta coleção..."></textarea></label>
+        </div>
+        <div class="collection-search-row">
+          <input id="editorialSearch" type="search" placeholder="Buscar filmes ou séries pelo título...">
+          <select id="editorialCategoryFilter">
+            <option value="TODOS">Todas as categorias</option><option value="FILMES">Filmes</option><option value="SERIES">Séries</option>
+            <option value="NOVELAS">Novelas</option><option value="DESENHOS">Desenhos</option><option value="ANIMES">Animes</option>
+          </select>
+        </div>
+        <p class="help">Marque os conteúdos para adicionar à coleção. A busca localiza títulos já cadastrados nos catálogos.</p>
+      </section>
+      <div id="editorialItems" class="editorial-items" hidden><div class="empty">Carregando catálogos...</div></div>
       <div class="editorial-actions">
         <button class="btn btn-primary" id="saveEditorialConfig" type="button">Salvar Destaques e Coleções no GitHub</button>
         <span id="editorialStatus" class="status" role="status" aria-live="polite">As configurações ainda não foram carregadas.</span>
