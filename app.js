@@ -61,6 +61,7 @@
       let target = "";
       let title = "";
       let driveUrl = "";
+      let sourceUrl = "";
       if (typeof value === "string") {
         const keyText = cleanText(key);
         const keyIsUrl = /^https?:\/\//i.test(keyText);
@@ -69,10 +70,12 @@
         if (keyIsUrl) {
           target = keyText;
           title = decodeName(keyText);
+          if (valueIsUrl) sourceUrl = valueText;
           if (valueIsUrl && /drive\.google\.com/i.test(valueText)) driveUrl = valueText;
         } else {
           target = valueText;
           title = keyText;
+          if (valueIsUrl) sourceUrl = valueText;
           if (valueIsUrl && /drive\.google\.com/i.test(valueText)) driveUrl = valueText;
         }
       } else if (value && typeof value === "object") {
@@ -81,7 +84,7 @@
         title = firstString(value, ["title", "titulo", "name", "nome", "label"]);
       }
       if (!target) return;
-      result.push({ key: cleanText(key), title, target, driveUrl });
+      result.push({ key: cleanText(key), title, target, driveUrl, sourceUrl });
     };
 
     if (Array.isArray(source)) {
@@ -134,11 +137,33 @@
     }
   }
 
+  function normalizeFilmFile(value) {
+    let raw = String(value || "").trim();
+    if (!raw) return "";
+    try { raw = decodeURIComponent(raw); } catch {}
+    raw = raw.split(/[?#]/)[0].replace(/\\/g, "/");
+    return (raw.split("/").filter(Boolean).pop() || raw).normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+  }
+
   function resolveFilmVisual(item) {
     if (!item || item.type !== "FILMES") return null;
-    const key = normalizeVisualUrl(item.target);
-    const id = filmVisualIdByUrl.get(key);
-    return id ? { id, meta: filmVisualByUrl.get(key) || {} } : null;
+    const candidates = [item.sourceUrl, item.target, item.driveUrl]
+      .map(normalizeVisualUrl).filter(Boolean);
+    let id = "";
+    for (const key of candidates) {
+      id = filmVisualIdByUrl.get(key) || "";
+      if (id) break;
+    }
+    if (!id) {
+      const filenames = [item.sourceUrl, item.target, item.driveUrl]
+        .map(normalizeFilmFile).filter(Boolean);
+      for (const filename of filenames) {
+        id = filmVisualIdByUrl.get("file:" + filename) || "";
+        if (id) break;
+      }
+    }
+    return id ? { id, meta: filmVisualByUrl.get(id) || {} } : null;
   }
 
   function visualFor(item) {
@@ -365,7 +390,13 @@
 
   function itemTitle(item) {
     const meta = visualFor(item);
-    return meta.name || meta.title || item.title || (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key);
+    const name = cleanText(meta.name || meta.title || item.title ||
+      (/^LINK[_-]?\d+$/i.test(item.key) ? decodeName(item.target) : item.key));
+    if (contentType(item) === "FILMES" && meta.year) {
+      const year = String(meta.year).trim();
+      return name.replace(/\s*\(\d{4}\)\s*$/, "") + " (" + year + ")";
+    }
+    return name;
   }
 
   function itemLetter(item) {
@@ -537,13 +568,18 @@
     featuredHome.classList.toggle("hidden", !showHome);
     if (showHome) {
       const featuredIds = Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured : [];
-      const featured = featuredIds.map(id => entries.find(item => editorialId(item) === id)).filter(Boolean);
-      if (featured.length) {
+      const featuredItems = featuredIds
+        .map(id => entries.find(item => editorialId(item) === id))
+        .filter(Boolean);
+
+      const renderFeaturedRow = (type, heading) => {
+        const featured = featuredItems.filter(item => contentType(item) === type);
+        if (!featured.length) return;
         const row = document.createElement("div");
         row.className = "featured-row";
         const title = document.createElement("div");
         title.className = "featured-heading";
-        title.innerHTML = "<h2>" + (activeMain === "FILMES" ? "Filmes em destaque" : "Conteúdos em destaque") + "</h2>";
+        title.innerHTML = "<h2>" + heading + "</h2>";
         const track = document.createElement("div");
         track.className = "featured-track";
         featured.forEach(item => {
@@ -551,11 +587,13 @@
           card.className = "featured-card";
           const poster = document.createElement("div");
           poster.className = "poster";
-          if (visualFor(item).poster) {
+          const meta = visualFor(item);
+          if (meta.poster) {
             const img = document.createElement("img");
-            img.src = visualFor(item).poster;
+            img.src = meta.poster;
             img.alt = itemTitle(item);
             img.loading = "lazy";
+            img.onerror = () => img.remove();
             poster.appendChild(img);
           } else {
             poster.innerHTML = '<div class="featured-poster-placeholder"><span>▶</span><strong>' +
@@ -570,7 +608,10 @@
         });
         row.append(title, track);
         featuredHome.appendChild(row);
-      }
+      };
+
+      renderFeaturedRow("FILMES", "Filmes em destaque");
+      renderFeaturedRow("SERIES", "Séries em destaque");
     }
 
     catalog.innerHTML = "";
@@ -800,9 +841,10 @@
     Object.entries(mergedItems).forEach(([id, meta]) => {
       if (!meta || typeof meta !== "object" || !/^FLM_\\d{6}$/i.test(id)) return;
       const key = normalizeVisualUrl(meta.url);
-      if (!key) return;
-      filmVisualByUrl.set(key, meta);
-      filmVisualIdByUrl.set(key, id);
+      const filename = normalizeFilmFile(meta.url);
+      if (key) filmVisualIdByUrl.set(key, id);
+      if (filename) filmVisualIdByUrl.set("file:" + filename, id);
+      filmVisualByUrl.set(id, meta);
     });
 
     const episodesRequest = requests[SPECIALIZED_VISUAL_FILES.length];
