@@ -552,7 +552,7 @@
         const poster = meta.poster
           ? '<img src="' + escapeHtml(meta.poster) + '" alt="' + escapeHtml(title) + '" loading="lazy" onerror="this.remove()">'
           : '<span class="poster-fallback">▶</span>';
-        return '<article class="video-card" data-collection-play="' + escapeHtml(item.key) + '"><div class="poster">' +
+        return '<article class="video-card" data-collection-play="' + escapeHtml(editorialId(item)) + '"><div class="poster">' +
           poster + '<div class="play-overlay"><span>▶</span></div></div><div class="video-meta"><h3>' +
           escapeHtml(title) + '</h3><p>' + escapeHtml(meta.category || meta.genre || "Conteúdo") + '</p></div></article>';
       }).join("");
@@ -567,7 +567,7 @@
         '<div class="collection-movie-grid">' + cards + '</div></section>';
       collectionDetail.querySelectorAll("[data-collection-play]").forEach(card => {
         card.addEventListener("click", () => {
-          const item = entries.find(entry => entry.key === card.dataset.collectionPlay);
+          const item = entries.find(entry => editorialId(entry) === card.dataset.collectionPlay);
           if (item) activateCatalogItem(item);
         });
       });
