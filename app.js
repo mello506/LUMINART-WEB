@@ -1494,6 +1494,7 @@
       player.setAttribute("controls", "");
       player.setAttribute("playsinline", "");
       player.setAttribute("preload", "metadata");
+      player.setAttribute("autoplay", "");
       player.setAttribute("theme", "dark");
       player.setAttribute("controlslist", "nocenterplay");
       player.setAttribute("title", item.title || "LUMINART");
