@@ -20,6 +20,16 @@
       "overview": "Acompanhe a família Dutton enquanto eles fogem da pobreza no Texas e embarcam em uma jornada pelas Grandes Planícies em busca de um futuro melhor em Montana.",
       "seasons": 1,
       "episodes": 10
+    },
+    "SRS_000000003": {
+      "name": "1923",
+      "year": 2022,
+      "genre": "Faroeste",
+      "poster": "https://image.tmdb.org/t/p/original/t2BpkYRH8GRX9sSDirXQGPz58aG.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/vIioWssbxRtEkIzgj8r0pCWYkYM.jpg",
+      "overview": "Siga uma nova geração da família Dutton durante o início do século XX, quando pandemias, secas históricas, o fim da Lei Seca e a Grande Depressão assolam o oeste montanhoso e os Duttons que o chamam de lar.",
+      "seasons": 2,
+      "episodes": 15
     }
   }
 }
