@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20270102-weekly-news-2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20270102-search-suggestions-1">
 
 <style>
 body.auth-locked > :not(#authGate) { display: none !important; }
@@ -53,7 +53,7 @@ body.auth-locked > :not(#authGate) { display: none !important; }
 <header class="topbar">
   <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
   <div class="top-actions">
-    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
+    <div class="search-wrap"><label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false"></label><div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="Sugestões de pesquisa" hidden></div></div>
     <button class="button button-outline" id="refreshButton" type="button">Atualizar catálogo</button>
     <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Central ADM</button>
   </div>
@@ -187,7 +187,7 @@ body.auth-locked > :not(#authGate) { display: none !important; }
       document.getElementById("authGate").remove();
 
       const app = document.createElement("script");
-      app.src = "./app.js?v=20270102-weekly-news-3";
+      app.src = "./app.js?v=20270102-search-suggestions-1";
       app.defer = true;
       app.onerror = () => {
         document.body.classList.add("auth-locked");
