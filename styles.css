@@ -1171,13 +1171,13 @@ body.collection-standalone .collection-hero-art-frame::before{
 body.series-standalone .collection-hero-art-frame .collection-hero-art,
 body.collection-standalone .collection-hero-art-frame .collection-hero-art{
   position:absolute!important;
-  inset:2.5%!important;
-  top:2.5%!important;
-  right:2.5%!important;
-  bottom:2.5%!important;
-  left:2.5%!important;
-  width:95%!important;
-  height:95%!important;
+  inset:1.5%!important;
+  top:1.5%!important;
+  right:1.5%!important;
+  bottom:1.5%!important;
+  left:1.5%!important;
+  width:97%!important;
+  height:97%!important;
   max-width:none!important;
   max-height:none!important;
   object-fit:contain!important;
