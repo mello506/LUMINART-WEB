@@ -1230,7 +1230,7 @@
       };
       try { await response.body?.cancel(); } catch {}
       console.info("LUMINART / WORKER / TESTE RANGE:", details);
-      const totalMatch = /\\/(\\d+)$/.exec(details.contentRange);
+      const totalMatch = /\/(\d+)$/.exec(details.contentRange);
       if (totalMatch) {
         probeWorkerRangeOffsets(source, requestId, Number(totalMatch[1]));
       }
@@ -1261,14 +1261,6 @@
       clearTimeout(timeout);
     }
 
-    // Testa pequenos blocos em diferentes posições do arquivo: Range inicial
-    // correto não garante que o Worker entregue os blocos usados durante o filme.
-    if (requestId === playerRequestId) {
-      const match = /\\/(\\d+)$/.exec(
-        (host && host.dataset && host.dataset.lastContentRange) || ""
-      );
-      void match;
-    }
   }
 
   async function probeWorkerRangeOffsets(source, requestId, totalBytes) {
