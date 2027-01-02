@@ -10,6 +10,16 @@
       "overview": "O jovem Winston Scott é arrastado para o cenário infernal da Nova York dos anos 70 para enfrentar um passado que ele pensava ter deixado para trás. Winston traça um caminho mortal através do misterioso submundo do hotel em uma tentativa angustiante de tomá-lo e finalmente assumir seu trono.",
       "seasons": 1,
       "episodes": 3
+    },
+    "SRS_000000002": {
+      "name": "1883",
+      "year": 2021,
+      "genre": "Faroeste",
+      "poster": "https://image.tmdb.org/t/p/original/i5DWo7jDb0iWGMGHUfm3ZOzMw9a.jpg",
+      "fanart": "https://image.tmdb.org/t/p/original/nMwc7s6YLmi1WHluEFmwHxdT8UW.jpg",
+      "overview": "Acompanhe a família Dutton enquanto eles fogem da pobreza no Texas e embarcam em uma jornada pelas Grandes Planícies em busca de um futuro melhor em Montana.",
+      "seasons": 1,
+      "episodes": 10
     }
   }
 }
