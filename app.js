@@ -1666,11 +1666,9 @@
   });
   $("playerDialog").addEventListener("close", destroyPlayer);
 
-  async function loadMap(manageButton = true) {
-    if (manageButton) {
-      $("refreshButton").disabled = true;
-      $("refreshButton").textContent = "Carregando...";
-    }
+  async function loadMap() {
+    $("refreshButton").disabled = true;
+    $("refreshButton").textContent = "Carregando...";
     message.className = "message";
     message.textContent = "";
     message.hidden = true;
@@ -1764,35 +1762,8 @@
       message.hidden = false;
       setStatus("error", "Falha ao conectar aos mapas");
     } finally {
-      if (manageButton) {
-        $("refreshButton").disabled = false;
-        $("refreshButton").textContent = "Atualizar catálogo";
-      }
-    }
-  }
-
-  async function refreshCatalog() {
-    const button = $("refreshButton");
-    button.disabled = true;
-    button.textContent = "Atualizando...";
-    message.hidden = true;
-    message.textContent = "";
-
-    try {
-      await Promise.all([
-        loadMap(false),
-        loadVisualCatalog(),
-        loadInterfaceConfig()
-      ]);
-    } catch (error) {
-      console.error("LUMINART / ATUALIZAÇÃO DO CATÁLOGO:", error);
-      message.className = "message error";
-      message.textContent = "Não foi possível concluir a atualização do catálogo. " +
-        (error && error.message ? error.message : String(error));
-      message.hidden = false;
-    } finally {
-      button.disabled = false;
-      button.textContent = "Atualizar catálogo";
+      $("refreshButton").disabled = false;
+      $("refreshButton").textContent = "Atualizar catálogo";
     }
   }
 
@@ -1899,7 +1870,7 @@
     }
     render();
   });
-  $("refreshButton").addEventListener("click", refreshCatalog);
+  $("refreshButton").addEventListener("click", loadMap);
   loadVisualDraft();
   if (ADMIN_MODE) {
     $("visualAdminOpen").hidden = false;
