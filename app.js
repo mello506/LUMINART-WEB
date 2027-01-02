@@ -1000,12 +1000,14 @@
 
     // Usa também o mapa publicado no cPanel quando catalog_series.json não estiver disponível.
     const seriesMapEntries = mapEntries.filter(entry =>
-      /^mapa_links_series[.]json$/i.test(entry.sourceMap || "") && cleanText(entry.target)
+      /mapa_links_series(?:\.json)?$/i.test(cleanText(entry.sourceMap || "")) && cleanText(entry.target)
     );
-    const seriesName = normalizeCatalogMatch(meta.name || meta.title || itemTitle(item));
+    const rawSeriesName = cleanText(meta.name || meta.title || itemTitle(item));
+    const seriesName = normalizeCatalogMatch(rawSeriesName);
     const seriesNameVariants = [...new Set([
       seriesName,
-      seriesName.replace(/\b(?:19|20)\d{2}\b/g, " ").replace(/\s+/g, " ").trim()
+      normalizeCatalogMatch(rawSeriesName.replace(/\b(?:19|20)\d{2}\b/g, " ")),
+      normalizeCatalogMatch(rawSeriesName + " " + cleanText(meta.year || ""))
     ].filter(Boolean))];
     const mapEpisodeRecords = seriesMapEntries.map(entry => {
       const fields = [entry.key, entry.title, entry.target].map(value => {
@@ -1014,22 +1016,27 @@
         return text;
       }).filter(Boolean);
       const combined = fields.join(" ");
-      const pathSegments = fields.flatMap(value => {
+      const rawPathSegments = fields.flatMap(value => {
         try {
           const parsed = new URL(value);
           return parsed.pathname.split("/").filter(Boolean).map(segment => {
             try { return decodeURIComponent(segment); } catch { return segment; }
           });
         } catch {
-          return value.replace(/\\/g, "/").split("/").filter(Boolean);
+          return value.split(/[?#]/)[0].replace(/\\/g, "/").split("/").filter(Boolean);
         }
-      }).map(normalizeCatalogMatch).filter(Boolean);
+      });
+      const pathSegments = rawPathSegments.map(normalizeCatalogMatch).filter(Boolean);
       const seriesPathMatches = !!seriesNameVariants.length && pathSegments.some(segment =>
         seriesNameVariants.some(name =>
           segment === name || segment.startsWith(name + " ") || name.startsWith(segment + " ")
         )
       );
-      const match = combined.match(/(?:^|[\s._\/-])(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:$|[\s._\/-])/i)
+      const episodeSegment = rawPathSegments
+        .map(segment => segment.match(/^(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:\.[a-z0-9]{2,5})?$/i))
+        .find(Boolean);
+      const match = episodeSegment
+        || combined.match(/(?:^|[\s._\/-])(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:$|[\s._\/-])/i)
         || combined.match(/_S(\d+)_EP(\d+)/i)
         || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
       if (!match || !seriesName || !seriesPathMatches) return null;
