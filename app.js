@@ -1313,6 +1313,8 @@
     player.addEventListener("pointerdown", markPlaybackGesture, true);
     player.addEventListener("keydown", markPlaybackGesture, true);
 
+    let mediaWatchTimer = null;
+    let shadowObserver = null;
     const report = (eventName, media) => {
       if (requestId !== playerRequestId) return;
       const state = media || player;
@@ -1326,7 +1328,31 @@
         paused: state.paused,
         errorCode: error && error.code,
         errorMessage: error && error.message,
-        src: state.currentSrc || player.getAttribute("src") || ""
+        src: state.currentSrc || player.getAttribute("src") || "",
+        buffered: (() => {
+          try {
+            const ranges = [];
+            for (let index = 0; index < state.buffered.length; index++) {
+              ranges.push([
+                Number(state.buffered.start(index).toFixed(2)),
+                Number(state.buffered.end(index).toFixed(2))
+              ]);
+            }
+            return ranges;
+          } catch { return []; }
+        })(),
+        seekable: (() => {
+          try {
+            const ranges = [];
+            for (let index = 0; index < state.seekable.length; index++) {
+              ranges.push([
+                Number(state.seekable.start(index).toFixed(2)),
+                Number(state.seekable.end(index).toFixed(2))
+              ]);
+            }
+            return ranges;
+          } catch { return []; }
+        })()
       };
       console.info("LUMINART / MOVI / DIAGNÓSTICO:", info);
       if (eventName === "error" || (error && error.code)) {
@@ -1372,8 +1398,18 @@
       console.info("LUMINART / MOVI: elemento de mídia interno identificado.", {
         tagName: media.tagName,
         crossOrigin: media.crossOrigin,
-        preload: media.preload
+        preload: media.preload,
+        autoplay: media.autoplay,
+        autoplayAttribute: media.hasAttribute("autoplay")
       });
+      if (mediaWatchTimer) {
+        clearInterval(mediaWatchTimer);
+        mediaWatchTimer = null;
+      }
+      if (shadowObserver) {
+        shadowObserver.disconnect();
+        shadowObserver = null;
+      }
     };
 
     ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing",
@@ -1404,6 +1440,27 @@
     });
     player.addEventListener("loadedmetadata", attachMedia, { once: true });
     player.addEventListener("canplay", attachMedia, { once: true });
+
+    // O MOVI cria o <video> dentro do shadowRoot após conectar o custom element.
+    // Observa desde o início para remover autoplay antes de o vídeo interno iniciar.
+    const watchShadowRoot = () => {
+      if (requestId !== playerRequestId) return;
+      attachMedia();
+      const root = player.shadowRoot;
+      if (root && !shadowObserver) {
+        shadowObserver = new MutationObserver(attachMedia);
+        shadowObserver.observe(root, { childList: true, subtree: true });
+        attachMedia();
+      }
+    };
+    watchShadowRoot();
+    mediaWatchTimer = setInterval(watchShadowRoot, 50);
+    setTimeout(() => {
+      if (mediaWatchTimer) {
+        clearInterval(mediaWatchTimer);
+        mediaWatchTimer = null;
+      }
+    }, 10000);
   }
 
   async function playVideo(item) {
