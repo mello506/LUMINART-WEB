@@ -1150,7 +1150,55 @@
   let shakaPromise = null;
   let activeShakaPlayer = null;
   let activeShakaUi = null;
+  let moviPlayerPromise = null;
+  let activeMoviPlayer = null;
+  let moviLoadTimer = null;
   let playerRequestId = 0;
+
+  function loadMoviPlayer() {
+    if (!moviPlayerPromise) {
+      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player@0.4.1/dist/element.js")
+        .then(() => customElements.whenDefined("movi-player"))
+        .catch(error => {
+          moviPlayerPromise = null;
+          throw error;
+        });
+    }
+    return moviPlayerPromise;
+  }
+
+  async function verifyWorkerRange(source) {
+    let response;
+    try {
+      response = await fetch(source, {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        headers: { Range: "bytes=0-1" }
+      });
+    } catch (error) {
+      throw new Error(
+        "O Worker não liberou a leitura por CORS para o MOVI. " +
+        "O endereço precisa permitir GET com Range e leitura entre origens. " +
+        (error && error.message ? error.message : String(error))
+      );
+    }
+
+    const status = response.status;
+    const contentRange = response.headers.get("content-range") || "";
+    try {
+      if (response.body) await response.body.cancel();
+    } catch {}
+
+    if (status !== 206 || !/^bytes\s+0-1\//i.test(contentRange)) {
+      throw new Error(
+        "O Worker não entregou uma resposta HTTP Range válida para o MOVI. " +
+        "Esperado: HTTP 206 e cabeçalho Content-Range: bytes 0-1/tamanho. " +
+        "Recebido: HTTP " + status + (contentRange ? " / Content-Range: " + contentRange : " / Content-Range não visível ao navegador") +
+        ". O Worker precisa encaminhar o cabeçalho Range e expor Content-Range no CORS."
+      );
+    }
+  }
 
   function loadShakaPlayer() {
     if (!shakaPromise) {
@@ -1186,6 +1234,18 @@
 
   function destroyPlayer() {
     playerRequestId += 1;
+    if (moviLoadTimer) {
+      clearTimeout(moviLoadTimer);
+      moviLoadTimer = null;
+    }
+    if (activeMoviPlayer) {
+      try {
+        activeMoviPlayer.pause();
+        activeMoviPlayer.removeAttribute("src");
+        activeMoviPlayer.load?.();
+      } catch {}
+      activeMoviPlayer = null;
+    }
     if (activeShakaUi) {
       try { activeShakaUi.destroy(); } catch {}
       activeShakaUi = null;
@@ -1229,6 +1289,18 @@
     });
   }
 
+  function showMoviStatus(host, message) {
+    let box = host.querySelector(".lumi-player-status");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "lumi-player-status";
+      box.style.cssText = "position:absolute;z-index:8;left:12px;right:12px;top:12px;padding:10px 12px;background:#4b1717e8;color:#fff;border-radius:6px;font-size:12px;line-height:1.5;white-space:pre-wrap";
+      host.appendChild(box);
+    }
+    box.textContent = message;
+    box.hidden = false;
+  }
+
   async function playVideo(item) {
     destroyPlayer();
     const requestId = playerRequestId;
@@ -1241,6 +1313,119 @@
       showPlayerMessage(error.message || "O endereço do Worker é inválido.");
       return;
     }
+
+    let isMkv = false;
+    try {
+      isMkv = /\.mkv$/i.test(decodeURIComponent(new URL(source).pathname));
+    } catch {}
+
+    if (isMkv) {
+      showPlayerMessage("Verificando leitura do MKV pelo Worker...");
+      try {
+        await verifyWorkerRange(source);
+        if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+        await loadMoviPlayer();
+        if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+        const host = $("playerHost");
+        host.innerHTML = "";
+        host.style.position = "relative";
+        const player = document.createElement("movi-player");
+        player.className = "lumi-movi-player";
+        player.setAttribute("controls", "");
+        player.setAttribute("autoplay", "");
+        player.setAttribute("playsinline", "");
+        player.setAttribute("preload", "metadata");
+        player.setAttribute("theme", "dark");
+        player.setAttribute("crossorigin", "anonymous");
+        player.setAttribute("probesize", "8mb");
+        player.setAttribute("title", item.title || "LUMINART");
+        player.style.cssText = [
+          "display:block",
+          "width:100%",
+          "height:100%",
+          "min-height:360px",
+          "aspect-ratio:16/9",
+          "--movi-primary-color:var(--accent)",
+          "--movi-bg-color:#05070b",
+          "--movi-text-color:#f4f6fb"
+        ].join(";");
+
+        const markReady = () => {
+          if (requestId !== playerRequestId) return;
+          if (moviLoadTimer) {
+            clearTimeout(moviLoadTimer);
+            moviLoadTimer = null;
+          }
+          const statusBox = host.querySelector(".lumi-player-status");
+          if (statusBox) statusBox.remove();
+        };
+
+        player.addEventListener("loadedmetadata", markReady, { once: true });
+        player.addEventListener("canplay", markReady, { once: true });
+        player.addEventListener("playing", markReady, { once: true });
+        player.addEventListener("trackschange", () => {
+          if (requestId !== playerRequestId || !player.player) return;
+          try {
+            console.info("LUMINART-WEB / MOVI / Faixas detectadas:", {
+              audio: player.player.getAudioTracks().length,
+              subtitles: player.player.getSubtitleTracks().length
+            });
+          } catch (error) {
+            console.warn("LUMINART-WEB / MOVI: não foi possível consultar as faixas.", error);
+          }
+        });
+
+        const onMoviError = event => {
+          if (requestId !== playerRequestId) return;
+          const detail = event && event.detail;
+          let reason = "";
+          if (typeof detail === "string") reason = detail;
+          else if (detail && typeof detail === "object") {
+            reason = detail.message || detail.title || detail.error || "";
+            if (!reason) {
+              try { reason = JSON.stringify(detail); } catch {}
+            }
+          }
+          console.error("LUMINART-WEB / MOVI / Worker:", detail || event);
+          showMoviStatus(
+            host,
+            "O MOVI recebeu o endereço do Worker, mas não conseguiu abrir o fluxo MKV. " +
+            "Verifique Range/CORS no Worker e a compatibilidade do codec. " +
+            (reason ? "Detalhe: " + String(reason).slice(0, 700) : "")
+          );
+        };
+        player.addEventListener("error", onMoviError);
+        player.addEventListener("errordisplay", onMoviError);
+
+        host.appendChild(player);
+        activeMoviPlayer = player;
+        player.src = source;
+
+        moviLoadTimer = setTimeout(() => {
+          if (requestId !== playerRequestId || !$("playerDialog").open) return;
+          if (player.readyState > 0 || player.currentTime > 0) return;
+          showMoviStatus(
+            host,
+            "O Worker não concluiu o carregamento do MKV. O MOVI precisa receber respostas HTTP 206 (Partial Content), " +
+            "Content-Range visível por CORS e suporte a requisições Range."
+          );
+        }, 30000);
+
+        console.info("LUMINART-WEB / MOVI / Worker iniciado:", source);
+      } catch (error) {
+        console.error("LUMINART-WEB / MOVI / Worker:", error);
+        if (requestId === playerRequestId) {
+          showPlayerMessage(
+            "Não foi possível iniciar o MOVI pelo Worker: " +
+            (error && error.message ? error.message : String(error))
+          );
+        }
+      }
+      return;
+    }
+
     showPlayerMessage("Conectando ao Worker...");
     try {
       const shaka = await loadShakaPlayer();
