@@ -1230,6 +1230,10 @@
       };
       try { await response.body?.cancel(); } catch {}
       console.info("LUMINART / WORKER / TESTE RANGE:", details);
+      const totalMatch = /\\/(\\d+)$/.exec(details.contentRange);
+      if (totalMatch) {
+        probeWorkerRangeOffsets(source, requestId, Number(totalMatch[1]));
+      }
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
       const contentRangeVisible = details.contentRange !== "(não informado)";
       const rangeOk = response.status === 206 &&
@@ -1256,9 +1260,67 @@
     } finally {
       clearTimeout(timeout);
     }
+
+    // Testa pequenos blocos em diferentes posições do arquivo: Range inicial
+    // correto não garante que o Worker entregue os blocos usados durante o filme.
+    if (requestId === playerRequestId) {
+      const match = /\\/(\\d+)$/.exec(
+        (host && host.dataset && host.dataset.lastContentRange) || ""
+      );
+      void match;
+    }
+  }
+
+  async function probeWorkerRangeOffsets(source, requestId, totalBytes) {
+    if (!Number.isFinite(totalBytes) || totalBytes < 1024 * 1024) return;
+    const offsets = [0.05, 0.10, 0.25, 0.50, 0.75, 0.90]
+      .map(fraction => Math.floor((totalBytes - 2) * fraction));
+    const results = await Promise.all(offsets.map(async offset => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      const started = performance.now();
+      try {
+        const response = await fetch(source, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          cache: "no-store",
+          headers: { Range: "bytes=" + offset + "-" + (offset + 1) },
+          signal: controller.signal
+        });
+        const item = {
+          offset,
+          status: response.status,
+          contentRange: response.headers.get("content-range") || "(não informado)",
+          elapsedMs: Math.round(performance.now() - started)
+        };
+        try { await response.body?.cancel(); } catch {}
+        return item;
+      } catch (error) {
+        return {
+          offset,
+          status: "ERRO",
+          error: error && error.message ? error.message : String(error),
+          elapsedMs: Math.round(performance.now() - started)
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
+    }));
+    if (requestId === playerRequestId) {
+      console.info("LUMINART / WORKER / TESTE RANGE EM PROFUNDIDADE:", results);
+    }
   }
 
   function moviDiagnostics(player, requestId, host) {
+    let playbackGestureUntil = 0;
+    const markPlaybackGesture = event => {
+      if (event && event.isTrusted) playbackGestureUntil = Date.now() + 1500;
+    };
+    // Só libera o evento play após interação real do usuário com os controles MOVI.
+    player.addEventListener("pointerdown", markPlaybackGesture, true);
+    player.addEventListener("keydown", markPlaybackGesture, true);
+
     const report = (eventName, media) => {
       if (requestId !== playerRequestId) return;
       const state = media || player;
@@ -1300,10 +1362,21 @@
         null;
       if (!media || media.dataset.luminartDiagnostics === "1") return;
       media.dataset.luminartDiagnostics = "1";
+      // Impede autoplay também no <video> interno criado pelo MOVI.
+      media.autoplay = false;
+      media.removeAttribute("autoplay");
       ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing",
        "waiting", "stalled", "suspend", "progress", "pause", "timeupdate", "ended", "error"].forEach(name => {
         media.addEventListener(name, () => report(name, media));
       });
+      media.addEventListener("play", () => {
+        if (Date.now() > playbackGestureUntil) {
+          console.warn("LUMINART / MOVI: início automático bloqueado; aguarde o clique em Play.");
+          media.pause();
+        } else {
+          playbackGestureUntil = 0;
+        }
+      }, true);
       console.info("LUMINART / MOVI: elemento de mídia interno identificado.", {
         tagName: media.tagName,
         crossOrigin: media.crossOrigin,
@@ -1366,10 +1439,11 @@
 
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
+      player.autoplay = false;
+      player.removeAttribute("autoplay");
       for (const attribute of ["controls", "playsinline"]) {
         player.setAttribute(attribute, "");
       }
-      // crossorigin é um atributo enumerado: valor vazio deixa o vídeo interno em crossOrigin=null.
       // O MOVI precisa de CORS anônimo para buscar os blocos do MKV pelo Worker.
       player.setAttribute("crossorigin", "anonymous");
       player.setAttribute("preload", "metadata");
