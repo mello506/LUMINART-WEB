@@ -1231,7 +1231,9 @@
       try { await response.body?.cancel(); } catch {}
       console.info("LUMINART / WORKER / TESTE RANGE:", details);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
-      const rangeOk = response.status === 206 && /^bytes\s+0-1\//i.test(details.contentRange);
+      const contentRangeVisible = details.contentRange !== "(não informado)";
+      const rangeOk = response.status === 206 &&
+        (!contentRangeVisible || /^bytes\s+0-1\//i.test(details.contentRange));
       if (!rangeOk) {
         const reason = response.status === 200
           ? "O Worker ignorou Range e respondeu HTTP 200; o MOVI pode ficar preso ao buscar partes do arquivo."
