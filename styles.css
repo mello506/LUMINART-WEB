@@ -1145,3 +1145,46 @@ body.collection-standalone .collection-hero-shade{
 body.series-standalone .collection-hero-shade{
   background:linear-gradient(90deg,#05070dd9 0%,#05070d70 42%,#05070d12 82%),linear-gradient(0deg,#080b12 0%,#080b1266 28%,transparent 65%)!important;
 }
+
+
+/* Correção da escala da fanart: prevalece sobre as regras de tela cheia */
+body.series-standalone .collection-hero-art-frame,
+body.collection-standalone .collection-hero-art-frame{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
+}
+body.series-standalone .collection-hero-art-frame::before,
+body.collection-standalone .collection-hero-art-frame::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-14px!important;
+  background-image:var(--fanart-image)!important;
+  background-size:cover!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  filter:blur(14px) brightness(.58)!important;
+  transform:scale(1.04)!important;
+}
+body.series-standalone .collection-hero-art-frame .collection-hero-art,
+body.collection-standalone .collection-hero-art-frame .collection-hero-art{
+  position:absolute!important;
+  inset:5%!important;
+  top:5%!important;
+  right:5%!important;
+  bottom:5%!important;
+  left:5%!important;
+  width:90%!important;
+  height:90%!important;
+  max-width:none!important;
+  max-height:none!important;
+  object-fit:contain!important;
+  object-position:center center!important;
+  background:transparent!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+  transform:none!important;
+}
