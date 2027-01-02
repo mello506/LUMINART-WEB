@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20261231-native-gear-restore-8">
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
+  <div class="top-actions">
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
+    <button class="button button-outline" id="refreshButton" type="button">Atualizar catálogo</button>
+    <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Central ADM</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">BIBLIOTECA DE VÍDEOS</p>
+      <h1>Bem-vindo ao <span>LUMINART</span></h1>
+      <p class="hero-subtitle">Filmes, séries, desenhos, animes e coleções em um só lugar.</p>
+    </div>
+    <div class="hero-symbol" aria-hidden="true"><span>▶</span></div>
+  </section>
+  <section class="library-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Desenhos</h2></div>
+      <span class="result-count" id="catalogCount">0 desenhos</span>
+    </div>
+    <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+    <nav id="mainNav" class="catalog-main-nav" aria-label="Tipo principal">
+      <button class="catalog-tab" type="button" data-main="FILMES">FILMES</button>
+      <button class="catalog-tab active" type="button" data-main="SERIES">SÉRIES</button>
+    </nav>
+    <nav id="subNav" class="catalog-sub-nav" aria-label="Categorias de séries">
+      <button class="catalog-chip" type="button" data-series-type="SERIES">Séries</button>
+      <button class="catalog-chip" type="button" data-series-type="NOVELAS">Novelas</button>
+      <button class="catalog-chip active" type="button" data-series-type="DESENHOS">Desenhos</button>
+      <button class="catalog-chip" type="button" data-series-type="ANIMES">Animes</button>
+    </nav>
+    <nav id="detailNav" class="catalog-detail-nav" aria-label="Filtros do catálogo">
+      <button class="catalog-chip" type="button" data-mode="collection">Coleções</button>
+      <button class="catalog-chip" type="button" data-mode="genre">Gêneros</button>
+      <button class="catalog-chip" type="button" data-mode="letter">Alfabético</button>
+    </nav>
+    <section id="featuredHome" class="featured-home" aria-label="Destaques do catálogo" hidden></section>
+    <section id="selectionView" class="selection-view" aria-live="polite"></section>
+    <div id="resultsToolbar" class="results-toolbar hidden">
+      <span id="selectionLabel">Catálogo</span>
+      <button class="button button-outline" id="backToSelection" type="button">← Voltar às opções</button>
+    </div>
+    <section id="catalog" class="video-grid" aria-live="polite"></section>
+    <section id="collectionDetail" class="collection-detail hidden" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <div class="empty-icon">▶</div>
+      <h3>Sua biblioteca está pronta</h3>
+      <p>Os conteúdos aparecerão aqui quando o mapa for carregado.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer"><span>LUMINART</span></footer>
+<dialog id="visualAdminDialog" class="visual-admin-dialog">
+      <div class="visual-admin-header"><div><p class="eyebrow">LUMINART · PERSONALIZAÇÃO</p><h2>Editar apresentação dos desenhos</h2></div><button id="visualAdminClose" type="button" aria-label="Fechar">✕</button></div>
+      <div class="visual-admin-content">
+        <label>Desenho<select id="visualItemSelect"></select></label>
+        <label>Título de exibição<input id="visualTitle" maxlength="140"></label>
+        <div class="visual-admin-grid">
+          <label>URL da capa vertical<input id="visualPoster" type="url" placeholder="https://..."></label>
+          <label>URL da fanart horizontal<input id="visualFanart" type="url" placeholder="https://..."></label>
+        </div>
+        <div id="visualPreview" class="visual-preview"></div>
+        <label>Descrição / sinopse<textarea id="visualDescription" rows="3" maxlength="1200"></textarea></label>
+        <div class="visual-admin-grid">
+          <label>Tipo de conteúdo<select id="visualType"><option value="FILMES">Filmes</option><option value="SERIES">Séries</option><option value="NOVELAS">Novelas</option><option value="DESENHOS" selected>Desenhos</option><option value="ANIMES">Animes</option></select></label>
+          <label>Gênero / categoria<input id="visualCategory" maxlength="80" placeholder="Aventura, comédia..."></label>
+          <label>Coleção<input id="visualCollection" maxlength="100" placeholder="Nome da coleção"></label>
+        </div>
+        <label class="visual-featured"><input id="visualFeatured" type="checkbox"> Exibir entre os destaques do catálogo</label>
+        <div class="visual-admin-actions"><button id="visualSaveItem" class="refresh" type="button">Salvar personalização</button></div>
+        <div class="visual-publish">
+          <label>Token GitHub para publicar<input id="visualGithubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+          <button id="publishVisualCatalog" class="refresh" type="button">Publicar personalizações</button>
+          <p class="small-note">O token é usado somente nesta publicação e não é armazenado. O arquivo visual é independente do mapa de links e do Worker.</p>
+        </div>
+        <p id="visualAdminStatus" class="visual-admin-status" role="status" aria-live="polite">As alterações ficam como rascunho neste navegador até serem publicadas.</p>
+      </div>
+    </dialog>
+<dialog id="playerDialog" class="player-dialog">
+      <div class="player-dialog-header">
+        <div><strong id="playerTitle">Reproduzindo</strong></div>
+        <button id="playerClose" type="button" aria-label="Fechar player">✕</button>
+      </div>
+      <div id="playerHost" class="player-host"></div>
+    </dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js?v=20261231-native-gear-restore-8" defer></script>
+</body>
+</html>
