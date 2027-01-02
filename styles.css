@@ -47,9 +47,6 @@
 
 /* Página inicial: duas fileiras de cartazes */
 .featured-home{display:grid;gap:30px;margin:14px 0 32px}
-.featured-home-title{margin:0 0 -10px}
-.featured-home-title h2{font-size:22px;font-weight:800;letter-spacing:.8px;margin:0;color:var(--text)}
-@media(max-width:650px){.featured-home-title h2{font-size:18px}}
 .featured-row{min-width:0}
 .featured-heading{display:flex;align-items:center;margin:0 0 13px}
 .featured-heading h2{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.5px}
