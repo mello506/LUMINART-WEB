@@ -119,7 +119,7 @@ async function loadEditorialData(){
  }catch(error){console.warn("Configuração editorial ainda não publicada:",error)}
  renderEditorialCollections();
  renderEditorialItems();
- $("editorialStatus").textContent=editorialItems.length+" obras carregadas. Configuração editorial independente.";
+ $("editorialStatus").textContent=editorialItems.length+" obras disponíveis para organizar coleções.";
 }
 function renderEditorialCollections(){
  const select=$("editorialCollection"),previous=select.value;
@@ -157,38 +157,30 @@ function escapeHtml(value){
 }
 function escapeAttr(value){return escapeHtml(value)}
 function renderEditorialItems(){
- const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
- if(!collection){$("editorialItems").innerHTML="";return}
- const category=$("editorialCategoryFilter").value,term=$("editorialSearch").value.trim().toLocaleLowerCase("pt-BR");
- const list=editorialItems.filter(item=>(category==="TODOS"||item.category===category)&&
-  (!term||(item.name+" "+item.category+" "+item.year).toLocaleLowerCase("pt-BR").includes(term)))
-  .sort((x,y)=>x.name.localeCompare(y.name,"pt-BR",{sensitivity:"base"}));
- if(!list.length){$("editorialItems").innerHTML='<div class="empty">Nenhum conteúdo encontrado com esse filtro.</div>';return}
- $("editorialItems").innerHTML=list.map(item=>{
-  const featured=editorialConfig.featured.includes(item.id),inCollection=collection.items.includes(item.id);
-  const image=item.poster?'<img src="'+escapeAttr(item.poster)+'" alt="" loading="lazy">':'<span class="editorial-no-poster">▶</span>';
-  return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small><div class="editorial-checks">'+
-   '<label><input type="checkbox" data-editorial-featured="'+escapeAttr(item.id)+'" '+(featured?"checked":"")+'> Destaque</label>'+
-   '<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Na coleção</label>'+
-   '</div></div></article>';
- }).join("");
-}
-function updateEditorialSelection(event){
- const feature=event.target.closest("[data-editorial-featured]");
- if(feature){
-  const id=feature.dataset.editorialFeatured;
-  editorialConfig.featured=editorialConfig.featured.filter(value=>value!==id);
-  if(feature.checked)editorialConfig.featured.push(id);
-  return;
- }
- const member=event.target.closest("[data-editorial-collection]");
- if(member){
   const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
-  if(!collection)return;
-  collection.items=collection.items.filter(value=>value!==member.dataset.editorialCollection);
-  if(member.checked)collection.items.push(member.dataset.editorialCollection);
+  if(!collection){$("editorialItems").innerHTML="";return}
+  const category=$("editorialCategoryFilter").value,term=$("editorialSearch").value.trim().toLocaleLowerCase("pt-BR");
+  const list=editorialItems.filter(item=>(category==="TODOS"||item.category===category)&&
+   (!term||(item.name+" "+item.category+" "+item.year).toLocaleLowerCase("pt-BR").includes(term)))
+   .sort((x,y)=>x.name.localeCompare(y.name,"pt-BR",{sensitivity:"base"}));
+  if(!list.length){$("editorialItems").innerHTML='<div class="empty">Nenhum conteúdo encontrado com esse filtro.</div>';return}
+  $("editorialItems").innerHTML=list.map(item=>{
+   const inCollection=collection.items.includes(item.id);
+   const image=item.poster?'<img src="'+escapeAttr(item.poster)+'" alt="" loading="lazy">':'<span class="editorial-no-poster">▶</span>';
+   return '<article class="editorial-item">'+image+'<div class="editorial-item-info"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml(item.category)+(item.year?" · "+escapeHtml(item.year):"")+'</small><div class="editorial-checks">'+
+    '<label><input type="checkbox" data-editorial-collection="'+escapeAttr(item.id)+'" '+(inCollection?"checked":"")+'> Na coleção</label>'+
+    '</div></div></article>';
+  }).join("");
  }
-}
+ function updateEditorialSelection(event){
+  const member=event.target.closest("[data-editorial-collection]");
+  if(member){
+   const collection=editorialConfig.collections.find(item=>item.id===$("editorialCollection").value);
+   if(!collection)return;
+   collection.items=collection.items.filter(value=>value!==member.dataset.editorialCollection);
+   if(member.checked)collection.items.push(member.dataset.editorialCollection);
+  }
+ }
 function createEditorialCollection(){
  const name=$("newCollectionName").value.trim();
  if(!name)throw Error("Informe o nome da coleção.");
@@ -225,11 +217,11 @@ async function saveEditorialConfig(){
  let binary="";
  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
  const response=await fetch(url,{method:"PUT",headers,body:JSON.stringify({
-  message:"Atualiza destaques e coleções pela Central LUMINART",
+  message:"Atualiza coleções pela Central LUMINART",
   content:btoa(binary),...(sha?{sha}:{})
  })});
  if(!response.ok){const result=await response.json().catch(()=>({}));throw Error("GitHub recusou "+EDITORIAL_FILE+": HTTP "+response.status+(result.message?" — "+result.message:""))}
- $("editorialStatus").textContent="Destaques e coleções publicados no GitHub.";
+ $("editorialStatus").textContent="Coleções publicadas no GitHub.";
  $("publicationToken").value="";
 }
 
@@ -288,7 +280,7 @@ $("editorialItems").addEventListener("input",updateEditorialSelection);
 $("createEditorialCollection").addEventListener("click",()=>action(async()=>createEditorialCollection()));
 $("deleteEditorialCollection").addEventListener("click",()=>action(async()=>deleteEditorialCollection()));
 $("saveEditorialConfig").addEventListener("click",()=>action(async()=>{
- setBusy(true,"Salvando destaques e coleções");
+ setBusy(true,"Salvando coleções");
  try{await saveEditorialConfig()}finally{setBusy(false)}
 }));
 loadEditorialData().catch(error=>{$("editorialStatus").textContent=error.message||String(error)});
