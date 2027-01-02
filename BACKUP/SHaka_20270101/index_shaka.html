@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20270101-shaka-caption-position-1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+
+<style>
+body.auth-locked > :not(#authGate) { display: none !important; }
+#authGate {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  background: radial-gradient(ellipse at top, #172b49 0%, transparent 55%), #090d16;
+  color: #edf2fa; font-family: Arial, Helvetica, sans-serif;
+}
+#authGate .auth-card {
+  width: min(100%, 420px); padding: 30px; border: 1px solid #29364c;
+  border-radius: 16px; background: rgba(17,24,39,.97);
+  box-shadow: 0 18px 60px rgba(0,0,0,.35);
+}
+#authGate .auth-brand { text-align:center; font-size:30px; font-weight:800; letter-spacing:5px; margin:0 0 8px; }
+#authGate .auth-subtitle { text-align:center; color:#9aa9bd; margin:0 0 26px; }
+#authGate h1 { font-size:21px; margin:0 0 20px; }
+#authGate label { display:block; color:#9aa9bd; font-size:13px; margin:15px 0 7px; }
+#authGate input {
+  width:100%; height:46px; box-sizing:border-box; border:1px solid #29364c;
+  border-radius:8px; padding:0 13px; background:#0c1422; color:#edf2fa;
+}
+#authGate button {
+  width:100%; height:46px; margin-top:22px; border:0; border-radius:8px;
+  background:#3584f6; color:white; font-weight:700; cursor:pointer;
+}
+#authGate button:disabled { opacity:.55; cursor:wait; }
+#authMessage { display:none; margin-top:15px; padding:12px; border-radius:8px; font-size:14px; line-height:1.5; }
+#authMessage.error { display:block; color:#ffb4bb; background:rgba(228,91,104,.13); border:1px solid rgba(228,91,104,.35); }
+</style>
+</head>
+
+<body class="auth-locked">
+
+<div id="authGate">
+  <section class="auth-card">
+    <div class="auth-brand">LUMINART</div>
+    <p class="auth-subtitle">Acesso à plataforma</p>
+    <h1>Entrar</h1>
+    <form id="authForm" autocomplete="on">
+      <label for="authUser">Usuário</label>
+      <input id="authUser" name="username" type="text" maxlength="50" autocomplete="username" required>
+      <label for="authPassword">Senha</label>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+      <button id="authSubmit" type="submit">ENTRAR</button>
+    </form>
+    <div id="authMessage" role="alert"></div>
+  </section>
+</div>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="LUMINART início"><span class="brand-mark">L</span><span>LUMI<span class="brand-light">NART</span></span></a>
+  <div class="top-actions">
+    <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Buscar vídeos..." autocomplete="off"></label>
+    <button class="button button-outline" id="refreshButton" type="button">Atualizar catálogo</button>
+    <button class="button button-outline" id="visualAdminOpen" type="button" hidden>Central ADM</button>
+  </div>
+</header>
+<main class="page">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">BIBLIOTECA DE VÍDEOS</p>
+      <h1>Bem-vindo ao <span>LUMINART</span></h1>
+      <p class="hero-subtitle">Filmes, séries, desenhos, animes e coleções em um só lugar.</p>
+    </div>
+    <div class="hero-symbol" aria-hidden="true"><span>▶</span></div>
+  </section>
+  <section class="library-section">
+    <div class="section-heading">
+      <div><p class="eyebrow">CATÁLOGO</p><h2 id="libraryTitle">Séries</h2></div>
+      <span class="result-count" id="catalogCount">0 desenhos</span>
+    </div>
+    <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+    <nav id="mainNav" class="catalog-main-nav" aria-label="Tipo principal">
+      <button class="catalog-tab" type="button" data-main="FILMES">FILMES</button>
+      <button class="catalog-tab active" type="button" data-main="SERIES">SÉRIES</button>
+    </nav>
+    <nav id="subNav" class="catalog-sub-nav" aria-label="Categorias de séries">
+      <button class="catalog-chip active" type="button" data-series-type="SERIES">Séries</button>
+      <button class="catalog-chip" type="button" data-series-type="NOVELAS">Novelas</button>
+      <button class="catalog-chip" type="button" data-series-type="DESENHOS">Desenhos</button>
+      <button class="catalog-chip" type="button" data-series-type="ANIMES">Animes</button>
+    </nav>
+    <nav id="detailNav" class="catalog-detail-nav" aria-label="Filtros do catálogo">
+      <button class="catalog-chip" type="button" data-mode="collection">Coleções</button>
+      <button class="catalog-chip" type="button" data-mode="genre">Gêneros</button>
+      <button class="catalog-chip" type="button" data-mode="letter">Alfabético</button>
+    </nav>
+    <section id="featuredHome" class="featured-home" aria-label="Destaques do catálogo" hidden></section>
+    <section id="selectionView" class="selection-view" aria-live="polite"></section>
+    <div id="resultsToolbar" class="results-toolbar hidden">
+      <span id="selectionLabel">Catálogo</span>
+      <button class="button button-outline" id="backToSelection" type="button">← Voltar às opções</button>
+    </div>
+    <section id="catalog" class="video-grid" aria-live="polite"></section>
+    <section id="collectionDetail" class="collection-detail hidden" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state" hidden>
+      <div class="empty-icon">▶</div>
+      <h3>Sua biblioteca está pronta</h3>
+      <p>Os conteúdos aparecerão aqui quando o mapa for carregado.</p>
+    </div>
+  </section>
+</main>
+<footer class="footer"><span>LUMINART</span></footer>
+<dialog id="visualAdminDialog" class="visual-admin-dialog">
+      <div class="visual-admin-header"><div><p class="eyebrow">LUMINART · PERSONALIZAÇÃO</p><h2>Editar apresentação dos desenhos</h2></div><button id="visualAdminClose" type="button" aria-label="Fechar">✕</button></div>
+      <div class="visual-admin-content">
+        <label>Desenho<select id="visualItemSelect"></select></label>
+        <label>Título de exibição<input id="visualTitle" maxlength="140"></label>
+        <div class="visual-admin-grid">
+          <label>URL da capa vertical<input id="visualPoster" type="url" placeholder="https://..."></label>
+          <label>URL da fanart horizontal<input id="visualFanart" type="url" placeholder="https://..."></label>
+        </div>
+        <div id="visualPreview" class="visual-preview"></div>
+        <label>Descrição / sinopse<textarea id="visualDescription" rows="3" maxlength="1200"></textarea></label>
+        <div class="visual-admin-grid">
+          <label>Tipo de conteúdo<select id="visualType"><option value="FILMES">Filmes</option><option value="SERIES">Séries</option><option value="NOVELAS">Novelas</option><option value="DESENHOS" selected>Desenhos</option><option value="ANIMES">Animes</option></select></label>
+          <label>Gênero / categoria<input id="visualCategory" maxlength="80" placeholder="Aventura, comédia..."></label>
+          <label>Coleção<input id="visualCollection" maxlength="100" placeholder="Nome da coleção"></label>
+        </div>
+        <label class="visual-featured"><input id="visualFeatured" type="checkbox"> Exibir entre os destaques do catálogo</label>
+        <div class="visual-admin-actions"><button id="visualSaveItem" class="refresh" type="button">Salvar personalização</button></div>
+        <div class="visual-publish">
+          <label>Token GitHub para publicar<input id="visualGithubToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."></label>
+          <button id="publishVisualCatalog" class="refresh" type="button">Publicar personalizações</button>
+          <p class="small-note">O token é usado somente nesta publicação e não é armazenado. O arquivo visual é independente do mapa de links e do Worker.</p>
+        </div>
+        <p id="visualAdminStatus" class="visual-admin-status" role="status" aria-live="polite">As alterações ficam como rascunho neste navegador até serem publicadas.</p>
+      </div>
+    </dialog>
+<dialog id="playerDialog" class="player-dialog">
+      <div class="player-dialog-header">
+        <div><strong id="playerTitle">Reproduzindo</strong></div>
+        <button id="playerClose" type="button" aria-label="Fechar player">✕</button>
+      </div>
+      <div id="playerHost" class="player-host"></div>
+    </dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/shaka-player.experimental.js" defer></script>
+  
+<script>
+(() => {
+  "use strict";
+  const API_LOGIN = "https://luminart.online/Add-on-v19/01-LUMITUBE/login/api.php?acao=login";
+  let sessionToken = "";
+  const form = document.getElementById("authForm");
+  const button = document.getElementById("authSubmit");
+  const message = document.getElementById("authMessage");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    message.className = "";
+    message.textContent = "";
+    button.disabled = true;
+    button.textContent = "AGUARDE...";
+
+    try {
+      const response = await fetch(API_LOGIN, {
+        method: "POST",
+        mode: "cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuario: document.getElementById("authUser").value.trim(),
+          senha: document.getElementById("authPassword").value
+        }),
+        cache: "no-store",
+        credentials: "omit"
+      });
+
+      let result;
+      try { result = await response.json(); }
+      catch { throw new Error("O servidor de autenticação retornou uma resposta inválida."); }
+
+      if (!response.ok || !result.ok) {
+        throw new Error(result.erro || "Usuário ou senha inválidos.");
+      }
+      if (!result.token || !result.usuario) {
+        throw new Error("O servidor não retornou uma sessão válida.");
+      }
+
+      sessionToken = result.token;
+      window.__LUMINART_AUTHENTICATED__ = true;
+      document.body.classList.remove("auth-locked");
+      document.getElementById("authGate").remove();
+
+      const app = document.createElement("script");
+      app.src = "./app.js?v=20270101-shaka-menu-refresh-after-load-2";
+      app.defer = true;
+      app.onerror = () => {
+        document.body.classList.add("auth-locked");
+        alert("Não foi possível carregar a plataforma.");
+      };
+      document.body.appendChild(app);
+    } catch (error) {
+      message.textContent = error.message || "Não foi possível autenticar.";
+      message.className = "error";
+    } finally {
+      button.disabled = false;
+      button.textContent = "ENTRAR";
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    sessionToken = "";
+    window.__LUMINART_AUTHENTICATED__ = false;
+  });
+})();
+</script>
+</body>
+</html>
