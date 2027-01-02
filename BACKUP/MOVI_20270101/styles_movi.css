@@ -1,0 +1,675 @@
+:root{color-scheme:dark;--bg:#10131b;--panel:#191e29;--panel2:#202736;--line:#30394b;--text:#f4f6fb;--muted:#9ba6ba;--accent:#e5a83b;--accent2:#f2c66d;--danger:#e36c6c;font-family:Inter,Segoe UI,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#293249 0,transparent 42%),var(--bg);color:var(--text);min-height:100vh}.topbar{height:76px;padding:0 clamp(18px,5vw,76px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#10131bd9;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text);font-size:21px;font-weight:900;letter-spacing:1.5px}.brand-mark{width:35px;height:35px;border-radius:11px;background:var(--accent);color:#17191f;display:grid;place-items:center;font-size:22px}.brand-light{font-weight:400;color:var(--accent2)}.top-actions{display:flex;align-items:center;gap:13px}.search-box{height:40px;width:min(32vw,290px);display:flex;align-items:center;gap:9px;padding:0 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--muted)}.search-box span{font-size:24px}.search-box input{width:100%;background:none;border:0;outline:0;color:var(--text);font:inherit}.page{max-width:1440px;margin:auto;padding:0 clamp(18px,5vw,76px)}.hero{min-height:260px;margin:28px 0 48px;padding:45px 52px;border:1px solid #ffffff12;border-radius:18px;background:linear-gradient(105deg,#252d3e 0%,#1b2230 53%,#252a36 100%);display:flex;align-items:center;justify-content:space-between;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff12;border-radius:50%;right:5%;top:-210px;box-shadow:0 0 0 35px #ffffff06,0 0 0 70px #ffffff04}.eyebrow{font-size:10px;font-weight:800;letter-spacing:2.2px;color:var(--accent);margin:0 0 12px}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.08;margin:0;font-weight:800}.hero h1 span{color:var(--accent2)}.hero-subtitle{margin:15px 0 0;color:#b7c0d0;font-size:16px}.hero-symbol{width:126px;height:126px;border:1px solid #ffffff25;border-radius:50%;display:grid;place-items:center;color:var(--accent2);font-size:48px;z-index:1;margin-right:7%}.library-section{min-height:300px}.section-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.section-heading h2{font-size:25px;margin:0}.catalog-tools{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}select,input,textarea{font:inherit}select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:10px 12px;border-radius:7px}.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:22px}.video-card{min-width:0;cursor:pointer;transition:transform .18s}.video-card:hover{transform:translateY(-4px)}.poster{aspect-ratio:2/3;background:linear-gradient(135deg,#2c3548,#171d29);border:1px solid #ffffff14;border-radius:10px;overflow:hidden;position:relative;display:grid;place-items:center}.poster img{width:100%;height:100%;object-fit:cover}.poster-fallback{font-size:34px;color:#69758c}.play-overlay{position:absolute;inset:0;background:#0008;display:grid;place-items:center;opacity:0;transition:opacity .18s}.video-card:hover .play-overlay{opacity:1}.play-overlay span{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#17191f;display:grid;place-items:center;font-size:20px;padding-left:3px}.video-meta{padding:11px 2px}.video-meta h3{font-size:14px;line-height:1.35;margin:0 0 6px;font-weight:700}.video-meta p{font-size:11px;color:var(--muted);margin:0}.empty-state{padding:62px 20px;text-align:center;border:1px dashed #465066;border-radius:13px;background:#ffffff03}.empty-state h3{font-size:19px;margin:12px 0 7px}.empty-state p{color:var(--muted);font-size:13px;margin:0 0 20px}.empty-icon{margin:auto;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e5a83b1c;color:var(--accent2);font-size:21px}.button{border:1px solid transparent;border-radius:7px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer;transition:filter .15s,background .15s;color:var(--text)}.button:hover{filter:brightness(1.12)}.button-primary{background:var(--accent);color:#1a1b20}.button-outline{background:#ffffff08;border-color:var(--line)}.footer{margin-top:70px;padding:22px clamp(18px,5vw,76px);border-top:1px solid #ffffff12;color:var(--muted);display:flex;justify-content:space-between;font-size:11px}.footer span:first-child{font-weight:900;letter-spacing:1.5px;color:var(--accent2)}.dialog{width:min(680px,calc(100% - 28px));max-height:90vh;overflow:auto;background:#171d28;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 25px 90px #000a}.dialog::backdrop{background:#05070bd9;backdrop-filter:blur(4px)}.dialog-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:17px}.dialog-header h2{margin:0;font-size:23px}.icon-button{width:34px;height:34px;border-radius:7px;border:1px solid var(--line);background:#ffffff08;color:var(--text);font-size:24px;cursor:pointer}.notice{padding:12px 14px;border:1px solid #b88a3b55;border-radius:8px;background:#b88a3b12;color:#e8d5ad;font-size:12px;line-height:1.5}.video-form{display:grid;gap:13px;margin-top:17px}.video-form label{display:grid;gap:6px;font-size:12px;color:#c4ccda}.video-form input,.video-form textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px 11px;background:#10151e;color:var(--text);outline:none}.video-form input:focus,.video-form textarea:focus{border-color:var(--accent)}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-actions,.data-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-list-heading{display:flex;justify-content:space-between;align-items:center;margin:24px 0 10px}.admin-list-heading h3{font-size:14px;margin:0}.admin-list-heading span{font-size:12px;color:var(--muted)}.admin-list{display:grid;gap:7px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;background:#ffffff06;border:1px solid #ffffff10;border-radius:8px}.admin-item strong{font-size:12px}.admin-item small{display:block;color:var(--muted);margin-top:3px}.admin-item-actions{display:flex;gap:6px}.admin-item-actions button{font-size:11px;padding:7px 9px}.data-actions{border-top:1px solid var(--line);padding-top:16px;margin-top:17px}.import-label{display:inline-flex;align-items:center}.small-note{color:#8d98ab;font-size:10px;line-height:1.5;margin:16px 0 0}.player-dialog{width:min(1000px,calc(100% - 28px))}.player-host{width:100%;aspect-ratio:16/9;background:#05070b;border-radius:9px;overflow:hidden}.player-host video,.player-host iframe{width:100%;height:100%;border:0;display:block}.player-host movi-player{display:block;width:100%;height:100%;aspect-ratio:16/9;--movi-primary-color:var(--accent);--movi-bg-color:#05070b;--movi-text-color:#f4f6fb}.player-loading{width:100%;height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px;background:#05070b}.player-description{color:#bdc6d5;font-size:13px;line-height:1.55}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#293548;border:1px solid #46536a;color:#fff;padding:11px 17px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}.hidden{display:none!important}@media(max-width:650px){.topbar{height:auto;min-height:70px;padding:13px 16px;gap:12px;align-items:flex-start;flex-direction:column}.top-actions{width:100%}.search-box{width:100%;flex:1}.page{padding:0 16px}.hero{min-height:210px;padding:30px 24px;margin:18px 0 34px}.hero-symbol{width:75px;height:75px;font-size:29px;margin:0}.hero h1{font-size:30px}.section-heading{align-items:flex-start;gap:15px;flex-direction:column}.catalog-tools{width:100%;justify-content:space-between}.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.video-meta h3{font-size:12px}.form-row{grid-template-columns:1fr}.dialog{padding:17px}.footer{padding:20px 16px;gap:10px;flex-direction:column}}
+
+/* Os controles do player são fornecidos pelo componente Movi-Player. */
+
+
+/* Avisos de publicação visíveis dentro da janela administrativa */
+.dialog .toast{position:static;display:none;opacity:0;transform:none;margin-top:12px;pointer-events:auto;}
+.dialog .toast.show{display:block;opacity:1;transform:none;}
+
+.publish-status{margin:10px 0 0;padding:12px 14px;min-height:42px;border:1px solid #e5a83b88;border-radius:8px;background:#e5a83b18;color:#ffe2a3;font-size:13px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+
+.catalog-main-nav,.catalog-sub-nav,.catalog-detail-nav,.catalog-value-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 13px}
+.catalog-main-nav{border-bottom:1px solid var(--line);padding-bottom:12px}
+.catalog-tab{border:1px solid var(--line);background:#ffffff08;color:var(--muted);padding:12px 24px;border-radius:8px;font-size:13px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.catalog-tab.active{background:var(--accent);border-color:var(--accent);color:#17191f}
+.catalog-chip{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 13px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+.catalog-chip.active{border-color:var(--accent);background:#e5a83b20;color:var(--accent2)}
+.catalog-value-nav{padding:0 0 12px}
+#videoType{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px 11px;background:#10151e;color:var(--text)}
+@media(max-width:650px){.catalog-tab{flex:1;padding:11px 12px}.catalog-main-nav{width:100%}.catalog-sub-nav,.catalog-detail-nav,.catalog-value-nav{gap:7px}.catalog-chip{padding:8px 10px}}
+
+.selection-view{padding:8px 0 28px}
+.selection-intro{margin:10px 0 18px}
+.selection-intro h3{font-size:19px;margin:10px 0 6px}
+.selection-intro p{font-size:12px;color:var(--muted);margin:0}
+.selection-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.selection-card{min-height:126px;padding:19px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:9px;background:linear-gradient(145deg,#202a3b,#171e2a);border:1px solid var(--line);border-radius:11px;color:var(--text);cursor:pointer;transition:border-color .18s,transform .18s}
+.selection-card:hover,.selection-choice:hover{border-color:var(--accent);transform:translateY(-2px)}
+.selection-card>span{font-size:22px;color:var(--accent2);font-weight:900}
+.selection-card strong{font-size:15px}
+.selection-card small{font-size:11px;color:var(--muted)}
+.selection-options-list{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.selection-choice{min-height:48px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:15px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);cursor:pointer;transition:border-color .18s,transform .18s}
+.selection-choice strong{font-size:13px}
+.selection-choice span{font-size:22px;color:var(--accent2)}
+.back-home{padding:0;border:0;background:none;color:var(--accent2);font-size:12px;cursor:pointer;margin-bottom:12px}
+.selection-empty{padding:24px;border:1px dashed var(--line);border-radius:9px;color:var(--muted);font-size:13px}
+.collection-choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.collection-choice-card{position:relative;isolation:isolate;display:flex;min-height:155px;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;overflow:hidden;padding:18px;text-align:left;border:1px solid var(--line);border-radius:11px;background:linear-gradient(135deg,#303e53,#111722);color:#fff;cursor:pointer;transition:transform .18s,border-color .18s}
+.collection-choice-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.collection-choice-card img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
+.collection-choice-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(0deg,#080b12ed 0%,#080b1266 75%,#080b1220 100%)}
+.collection-choice-card strong{font-size:17px;text-shadow:0 1px 6px #000}
+.collection-choice-card small{font-size:11px;color:#e0e5ee}
+@media(max-width:650px){.collection-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.collection-choice-card{min-height:125px;padding:12px}.collection-choice-card strong{font-size:13px}}
+.results-toolbar{display:flex;align-items:center;gap:15px;margin:4px 0 20px}
+.results-toolbar span{font-size:12px;color:var(--muted)}
+
+/* Página inicial: duas fileiras de cartazes */
+.featured-home{display:grid;gap:30px;margin:14px 0 32px}
+.featured-row{min-width:0}
+.featured-heading{display:flex;align-items:center;margin:0 0 13px}
+.featured-heading h2{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.5px}
+.featured-track{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(125px,14vw,170px);gap:15px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:2px 2px 12px}
+.featured-card{min-width:0;cursor:pointer;scroll-snap-align:start;transition:transform .18s}
+.featured-card:hover{transform:translateY(-4px)}
+.featured-card .poster{aspect-ratio:2/3;border-radius:9px}
+.featured-card .poster img{width:100%;height:100%;object-fit:cover}
+.featured-poster-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;background:linear-gradient(155deg,#34415a,#171d29 72%);color:#e8edf7}
+.featured-poster-placeholder span{font-size:27px;color:var(--accent2)}
+.featured-poster-placeholder strong{font-size:12px;line-height:1.35}
+.featured-card .video-meta{padding:8px 2px}
+.featured-card .video-meta h3{font-size:12px;line-height:1.35;margin:0}
+@media(max-width:650px){.featured-heading h2{font-size:15px}.featured-track{grid-auto-columns:minmax(112px,36vw);gap:11px}.featured-home{gap:22px}}
+
+/* ADM simplificado: pesquisa, paginação e destaques */
+.admin-dialog{width:min(960px,calc(100% - 24px));padding:clamp(16px,3vw,28px)}
+.admin-notice{margin:0 0 18px}
+.admin-dashboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 22px}
+.admin-stat{min-width:0;padding:15px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(145deg,#202938,#171d28);display:flex;flex-direction:column;gap:5px}
+.admin-stat>span{font-size:9px;font-weight:800;letter-spacing:1.1px;color:var(--muted)}
+.admin-stat strong{font-size:27px;line-height:1.2;color:var(--text);font-variant-numeric:tabular-nums}
+.admin-stat small{font-size:10px;color:var(--muted)}
+.admin-stat-accent{border-color:#e5a83b66;background:linear-gradient(145deg,#3b3020,#211d19)}
+.admin-stat-accent strong{color:var(--accent2)}
+.admin-section{margin:16px 0;padding:17px;border:1px solid var(--line);border-radius:11px;background:#ffffff04}
+.admin-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.admin-section-heading .eyebrow{margin-bottom:5px}
+.admin-section-heading h3{font-size:16px;margin:0}
+.admin-summary-count{font-size:11px;color:var(--muted);text-align:right}
+.admin-highlights{display:flex;flex-wrap:wrap;gap:7px;min-height:28px}
+.admin-highlight-chip{display:inline-flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e5a83b55;border-radius:20px;background:#e5a83b12;color:#f4d28f;font-size:11px}
+.admin-highlight-chip button{border:0;background:none;color:#f4d28f;font-size:16px;line-height:1;cursor:pointer;padding:0 1px}
+.admin-search-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,230px);gap:9px}
+.admin-search-row input,.admin-publish-panel input{min-width:0;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#10151e;color:var(--text);outline:none}
+.admin-search-row input:focus,.admin-publish-panel input:focus{border-color:var(--accent)}
+.admin-list-toolbar{display:flex;justify-content:space-between;gap:10px;margin:12px 0 9px;color:var(--muted);font-size:10px}
+.admin-list{display:grid;gap:7px}
+.admin-item{min-width:0;padding:10px 11px}
+.admin-item-main{min-width:0;flex:1}
+.admin-item-main strong{display:block;overflow-wrap:anywhere;font-size:12px}
+.admin-item-main small{overflow-wrap:anywhere;font-size:9px}
+.admin-item-actions{flex-wrap:wrap;justify-content:flex-end}
+.admin-item-actions button{white-space:nowrap}
+.button-featured{background:#e5a83b1c;border-color:#e5a83b77;color:#f3cb79}
+.button-delete{color:#ef9a9a}
+.admin-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.admin-pagination button:disabled{opacity:.35;cursor:not-allowed}
+.admin-no-results{padding:18px;text-align:center}
+.admin-collapsible{padding:0;overflow:hidden}
+.admin-collapsible summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;cursor:pointer}
+.admin-collapsible summary::-webkit-details-marker{display:none}
+.admin-collapsible summary span:first-child{display:grid;gap:4px}
+.admin-collapsible summary b{font-size:13px}
+.admin-collapsible summary small{font-size:10px;color:var(--muted)}
+.admin-summary-plus{font-size:22px;color:var(--accent2);transition:transform .15s}
+.admin-collapsible[open] .admin-summary-plus{transform:rotate(45deg)}
+.admin-collapsible .video-form,.admin-publish-panel,.admin-collapsible .data-actions{margin:0;padding:0 16px 16px}
+.admin-publish-panel{display:grid;gap:10px}
+.admin-publish-panel label{display:grid;gap:6px;color:#c4ccda;font-size:11px}
+.admin-publish-panel .publish-status{margin:0}
+.admin-collapsible .data-actions{border-top:0;padding-top:0}
+@media(max-width:680px){
+ .admin-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-search-row{grid-template-columns:1fr}
+ .admin-section{padding:13px}
+ .admin-item{align-items:flex-start;flex-direction:column}
+ .admin-item-actions{width:100%;justify-content:flex-start}
+ .admin-item-actions button{flex:1}
+ .admin-list-toolbar{flex-direction:column}
+ .admin-section-heading{align-items:flex-start;flex-direction:column}
+ .admin-summary-count{text-align:left}
+}
+
+/* Gerenciador de coleções do ADM */
+.collection-manager{display:grid;gap:11px;padding:0 16px 16px}
+.collection-name-label{display:grid;gap:6px;color:#c4ccda;font-size:11px}
+.collection-name-label input,.collection-search{min-width:0;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#10151e;color:var(--text);outline:none}
+.collection-name-label input:focus,.collection-search:focus{border-color:var(--accent)}
+.collection-manager>.small-note{margin:0}
+.collection-list-toolbar{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.collection-film-list{display:grid;gap:6px;max-height:340px;overflow:auto;padding:2px}
+.collection-assignment{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#ffffff05;cursor:pointer}
+.collection-assignment input{flex:0 0 auto;width:16px;height:16px;accent-color:var(--accent)}
+.collection-assignment>span{display:grid;gap:3px;min-width:0}
+.collection-assignment strong{font-size:11px;overflow-wrap:anywhere}
+.collection-assignment small{font-size:9px;color:var(--muted);overflow-wrap:anywhere}
+.collection-actions{padding:0;margin:0}
+.collection-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:680px){.collection-manager{padding:0 13px 13px}.collection-list-toolbar{flex-direction:column}}
+
+
+/* Páginas de coleção com fanart e cartazes verticais */
+.collection-detail{margin:8px 0 34px}
+.collection-hero{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(270px,36vw,440px);overflow:hidden;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#29364b,#111722)}
+.collection-hero-art,.collection-hero-placeholder{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.collection-hero-placeholder{background:radial-gradient(ellipse at 75% 25%,#56647a 0,transparent 42%),linear-gradient(135deg,#303e53,#111722 72%)}
+.collection-hero-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#080b12ed 0%,#080b12a8 48%,#080b1230 100%),linear-gradient(0deg,#080b12d9 0%,transparent 75%)}
+.collection-hero-copy{position:relative;z-index:2;max-width:760px;padding:clamp(22px,5vw,54px);color:#fff}
+.collection-hero-copy h2{font-size:clamp(28px,5vw,52px);line-height:1.05;margin:9px 0 12px;text-shadow:0 2px 12px #0008}
+.collection-hero-copy p{max-width:650px;margin:0;color:#e0e5ee;font-size:clamp(12px,1.4vw,15px);line-height:1.65;text-shadow:0 1px 8px #000}
+.collection-film-count{display:inline-block;margin-top:15px;padding:7px 11px;border:1px solid #ffffff55;border-radius:20px;background:#080b1266;color:#fff;font-size:11px;font-weight:800}
+.collection-movie-grid{margin-top:24px}
+.collection-art-editor{display:grid;gap:9px;padding:13px;border:1px solid var(--line);border-radius:9px;background:#ffffff04}
+
+.collection-art-editor input[type=url],.collection-art-editor textarea{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px 11px;background:#10151e;color:var(--text);outline:none}
+.collection-fanart-preview{width:100%;max-height:190px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+@media(max-width:650px){.collection-hero{min-height:260px;border-radius:10px}.collection-hero-shade{background:linear-gradient(0deg,#080b12ed 0%,#080b1270 70%,#080b1230 100%)}.collection-hero-copy{padding:22px}.collection-hero-copy h2{font-size:29px}}
+
+
+/* Página de coleção em aba própria */
+body.collection-standalone .topbar,
+body.collection-standalone .hero,
+body.collection-standalone .section-heading,
+body.collection-standalone #mainNav,
+body.collection-standalone #subNav,
+body.collection-standalone #detailNav,
+body.collection-standalone #featuredHome,
+body.collection-standalone #selectionView,
+body.collection-standalone #resultsToolbar,
+body.collection-standalone #videoGrid,
+body.collection-standalone #emptyState,
+body.collection-standalone .footer{display:none!important}
+body.collection-standalone .page{width:min(1600px,100%);padding:0 clamp(14px,3vw,48px)}
+body.collection-standalone .library-section{padding-top:18px}
+body.collection-standalone #collectionDetail{display:block!important;margin:0 0 36px}
+.collection-page-toolbar{display:flex;align-items:center;justify-content:flex-start;margin:0 0 14px}
+.collection-hero{width:100%;aspect-ratio:16/5;min-height:0;max-height:600px;border:0;border-radius:12px}
+.collection-hero-art,.collection-hero-placeholder{object-fit:contain;object-position:center center;background:#080b12}
+.collection-hero-shade{background:linear-gradient(90deg,#080b12d9 0%,#080b1266 42%,transparent 78%),linear-gradient(0deg,#080b12a8 0%,transparent 68%)}
+.collection-hero-copy{padding:clamp(20px,4vw,54px)}
+.collection-posters-section{margin:0;padding:18px 0 8px}
+.collection-posters-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
+.collection-posters-heading h2{margin:0;font-size:17px;letter-spacing:.2px}
+.collection-posters-heading span{color:var(--muted);font-size:11px}
+.collection-movie-grid{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(125px,14vw,185px);grid-template-columns:none;gap:15px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 14px;margin:0;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.collection-movie-grid .video-card{scroll-snap-align:start;min-width:0}
+.collection-movie-grid .poster{aspect-ratio:2/3}
+@media(max-width:650px){
+ body.collection-standalone .page{padding:0 12px}
+ body.collection-standalone .library-section{padding-top:12px}
+ .collection-hero{aspect-ratio:16/7;border-radius:8px}
+ .collection-hero-copy{padding:16px}
+ .collection-hero-copy h2{font-size:clamp(23px,7vw,32px)}
+ .collection-hero-copy p{font-size:11px;line-height:1.45}
+ .collection-posters-section{padding-top:14px}
+ .collection-posters-heading h2{font-size:15px}
+ .collection-movie-grid{grid-auto-columns:clamp(112px,36vw,150px);gap:11px}
+}
+
+
+/* Coleção em apresentação cinematográfica de tela inteira */
+body.collection-standalone{overflow-x:hidden}
+body.collection-standalone .page{width:100%;max-width:none;padding:0;margin:0}
+body.collection-standalone .library-section{width:100%;max-width:none;padding:0;margin:0}
+body.collection-standalone #collectionDetail{display:block!important;width:100%;margin:0;padding:0}
+body.collection-standalone .collection-page-toolbar{position:absolute;z-index:20;top:18px;left:clamp(16px,3vw,48px);margin:0}
+body.collection-standalone .collection-page-toolbar .button{background:#080b12a8;border-color:#ffffff55;backdrop-filter:blur(8px)}
+body.collection-standalone .collection-hero{width:100%;height:clamp(590px,82vh,980px);min-height:590px;max-height:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;overflow:hidden;background:#080b12}
+body.collection-standalone .collection-hero-art,
+body.collection-standalone .collection-hero-placeholder{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center}
+body.collection-standalone .collection-hero-shade{background:linear-gradient(90deg,#05070de8 0%,#05070d99 35%,#05070d12 78%),linear-gradient(0deg,#05070df2 0%,#05070d55 30%,transparent 70%)}
+body.collection-standalone .collection-hero-copy{max-width:850px;padding:clamp(30px,6vw,100px);padding-bottom:clamp(70px,11vh,130px)}
+body.collection-standalone .collection-hero-copy h2{font-size:clamp(38px,6vw,76px)}
+body.collection-standalone .collection-posters-section{position:relative;z-index:3;width:100%;margin:-100px 0 0;padding:0 clamp(18px,4vw,64px) 38px;background:linear-gradient(0deg,var(--bg) 0%,#10131bf2 80%,transparent 100%)}
+body.collection-standalone .collection-posters-heading{max-width:1500px;margin:0 auto 14px}
+body.collection-standalone .collection-movie-grid{max-width:1500px;margin:0 auto;grid-auto-columns:clamp(145px,13vw,205px);gap:18px;padding:0 0 18px;overflow-x:auto}
+body.collection-standalone .collection-movie-grid .poster{aspect-ratio:2/3;border-radius:9px;overflow:hidden}
+body.collection-standalone .collection-movie-grid .video-card{background:transparent}
+body.collection-standalone .collection-movie-grid .video-meta{padding:9px 2px}
+@media(max-width:650px){
+ body.collection-standalone .collection-page-toolbar{top:12px;left:12px}
+ body.collection-standalone .collection-hero{height:76vh;min-height:560px}
+ body.collection-standalone .collection-hero-art{object-position:center center}
+ body.collection-standalone .collection-hero-copy{padding:22px;padding-bottom:105px}
+ body.collection-standalone .collection-hero-copy h2{font-size:36px}
+ body.collection-standalone .collection-posters-section{margin-top:-78px;padding:0 13px 28px}
+ body.collection-standalone .collection-movie-grid{grid-auto-columns:clamp(125px,38vw,165px);gap:12px}
+}
+
+/* Correção definitiva: coleção em tela cheia e capas integradas */
+body.collection-standalone{overflow-x:hidden;background:#080b12}
+body.collection-standalone .page,body.collection-standalone .library-section{display:block;width:100vw!important;max-width:none!important;margin:0!important;padding:0!important}
+body.collection-standalone #collectionDetail{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body.collection-standalone .collection-hero{position:relative;width:100vw!important;height:100vh!important;min-height:680px!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;aspect-ratio:auto!important;overflow:hidden}
+body.collection-standalone .collection-hero-art,body.collection-standalone .collection-hero-placeholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important}
+body.collection-standalone .collection-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#05070df0 0%,#05070d99 38%,#05070d08 85%),linear-gradient(0deg,#080b12 0%,#080b1270 25%,transparent 68%)}
+body.collection-standalone .collection-hero-copy{position:absolute;left:0;bottom:clamp(115px,17vh,190px);max-width:900px;padding:clamp(24px,5vw,80px);z-index:2}
+body.collection-standalone .collection-posters-section{position:relative;z-index:4;width:100%;margin:-170px 0 0!important;padding:0 clamp(18px,4vw,64px) 42px!important;background:linear-gradient(0deg,#10131b 0%,#10131bf5 72%,#10131b00 100%)}
+body.collection-standalone .collection-movie-grid{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(145px,13vw,205px);grid-template-columns:none;max-width:1600px;margin:0 auto;gap:18px;overflow-x:auto;overflow-y:hidden;padding:0 0 18px}
+body.collection-standalone .collection-movie-grid .poster{aspect-ratio:2/3}
+body.collection-standalone .collection-posters-heading{max-width:1600px;margin:0 auto 14px}
+.admin-action-status{padding:12px 14px;margin:0 0 14px;border:1px solid #3b9b6b;background:#153b2b;color:#c9f7dc;border-radius:8px;font-size:13px;font-weight:800;line-height:1.45}
+.admin-action-status.status-error{border-color:#b85a5a;background:#421d23;color:#ffd5d5}
+.admin-dialog .toast{position:sticky;top:0;left:auto;display:none;opacity:0;transform:none;margin:0 0 14px;z-index:30}
+.admin-dialog .toast.show{display:block;opacity:1;transform:none}
+@media(max-width:650px){body.collection-standalone .collection-hero{height:100svh!important;min-height:620px!important}body.collection-standalone .collection-hero-copy{bottom:125px;padding:22px}body.collection-standalone .collection-posters-section{margin-top:-115px!important;padding:0 13px 28px!important}body.collection-standalone .collection-movie-grid{grid-auto-columns:clamp(125px,38vw,165px);gap:12px}}
+
+
+/* Coleção: fanart e cartazes ajustados para caber na primeira tela */
+body.collection-standalone .collection-hero{
+  height:68svh!important;
+  min-height:0!important;
+  max-height:none!important;
+}
+body.collection-standalone .collection-hero-copy{
+  bottom:clamp(95px,14svh,145px)!important;
+  padding:clamp(20px,3.5vw,54px)!important;
+}
+body.collection-standalone .collection-hero-copy h2{
+  font-size:clamp(28px,3.2vw,46px)!important;
+  line-height:1.08!important;
+  margin-bottom:10px!important;
+}
+body.collection-standalone .collection-hero-copy p{
+  font-size:clamp(12px,1.15vw,15px)!important;
+  line-height:1.4!important;
+  margin-top:7px!important;
+}
+body.collection-standalone .collection-posters-section{
+  margin-top:-15svh!important;
+  padding:0 clamp(16px,3.5vw,52px) 12px!important;
+}
+body.collection-standalone .collection-posters-heading{
+  margin-bottom:8px!important;
+  font-size:clamp(15px,1.5vw,20px)!important;
+}
+body.collection-standalone .collection-movie-grid{
+  grid-auto-columns:clamp(100px,min(12vw,12svh),165px)!important;
+  gap:clamp(10px,1.2vw,17px)!important;
+  padding-bottom:5px!important;
+}
+body.collection-standalone .collection-movie-grid .poster{
+  aspect-ratio:2/3!important;
+}
+body.collection-standalone .collection-movie-grid .video-meta{
+  padding:6px 2px 0!important;
+}
+body.collection-standalone .collection-movie-grid .video-meta h3{
+  font-size:clamp(10px,.9vw,12px)!important;
+  line-height:1.25!important;
+}
+@media(max-width:650px){
+  body.collection-standalone .collection-hero{
+    height:60svh!important;
+    min-height:0!important;
+  }
+  body.collection-standalone .collection-hero-copy{
+    bottom:clamp(90px,13svh,125px)!important;
+    padding:18px!important;
+  }
+  body.collection-standalone .collection-hero-copy h2{
+    font-size:clamp(25px,7vw,34px)!important;
+  }
+  body.collection-standalone .collection-posters-section{
+    margin-top:-13svh!important;
+    padding:0 12px 8px!important;
+  }
+  body.collection-standalone .collection-movie-grid{
+    grid-auto-columns:clamp(92px,min(34vw,12svh),135px)!important;
+    gap:10px!important;
+  }
+}
+
+
+/* Ajuste final: fanart ocupa 90% da altura da tela */
+body.collection-standalone .collection-hero{height:90svh!important;min-height:0!important}
+body.collection-standalone .collection-hero-copy{bottom:clamp(105px,15svh,155px)!important}
+body.collection-standalone .collection-posters-section{margin-top:-17svh!important;padding-bottom:16px!important}
+body.collection-standalone .collection-movie-grid{grid-auto-columns:clamp(125px,min(13vw,16svh),180px)!important;gap:clamp(11px,1.25vw,18px)!important}
+@media(max-width:650px){
+ body.collection-standalone .collection-hero{height:72svh!important}
+ body.collection-standalone .collection-hero-copy{bottom:clamp(95px,14svh,130px)!important}
+ body.collection-standalone .collection-posters-section{margin-top:-15svh!important}
+ body.collection-standalone .collection-movie-grid{grid-auto-columns:clamp(105px,min(36vw,15svh),145px)!important}
+}
+.collection-manager .admin-action-status{display:block;margin:4px 0 0;min-height:44px;font-size:13px}
+.collection-manager .admin-action-status.hidden{display:none!important}
+
+
+/* Redimensionamento da fanart da coleção: proporção mais compacta */
+body.collection-standalone .collection-hero{
+  height:75svh!important;
+  min-height:0!important;
+}
+body.collection-standalone .collection-hero-copy{
+  bottom:clamp(90px,12svh,135px)!important;
+}
+body.collection-standalone .collection-posters-section{
+  margin-top:-12svh!important;
+}
+@media(max-width:650px){
+  body.collection-standalone .collection-hero{
+    height:62svh!important;
+    min-height:0!important;
+  }
+  body.collection-standalone .collection-hero-copy{
+    bottom:clamp(82px,11svh,112px)!important;
+  }
+  body.collection-standalone .collection-posters-section{
+    margin-top:-11svh!important;
+  }
+}
+
+
+/* Coleção: remover o escurecimento sobre a parte inferior da fanart */
+body.collection-standalone .collection-hero-shade{
+  background:linear-gradient(90deg,#05070df0 0%,#05070d99 38%,#05070d08 85%)!important;
+}
+body.collection-standalone .collection-posters-section{
+  background:transparent!important;
+}
+
+
+/* Correção: remover completamente a camada sobre a fanart da coleção */
+body.collection-standalone .collection-hero-shade{
+  display:none!important;
+  opacity:0!important;
+  background:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+}
+body.collection-standalone .collection-hero-art{
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+body.collection-standalone .collection-posters-section{
+  background:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+
+
+/* Coleção: fanart inteira como fundo e cartazes totalmente sobre ela */
+body.collection-standalone .collection-hero{
+  height:100svh!important;
+  min-height:100svh!important;
+  max-height:100svh!important;
+  overflow:hidden!important;
+}
+body.collection-standalone .collection-hero-art,
+body.collection-standalone .collection-hero-placeholder{
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center center!important;
+}
+body.collection-standalone .collection-posters-section{
+  position:relative!important;
+  z-index:4!important;
+  margin-top:-34svh!important;
+  padding:0 clamp(18px,4vw,64px) 12px!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body.collection-standalone .collection-posters-heading{
+  margin:0 auto 9px!important;
+  text-shadow:0 2px 8px #000;
+}
+body.collection-standalone .collection-movie-grid{
+  grid-auto-columns:clamp(125px,min(13vw,16svh),180px)!important;
+  gap:clamp(11px,1.25vw,18px)!important;
+  padding:0 0 5px!important;
+}
+body.collection-standalone .collection-movie-grid .poster{
+  aspect-ratio:2/3!important;
+}
+@media(max-width:650px){
+  body.collection-standalone .collection-hero{
+    height:100svh!important;
+    min-height:100svh!important;
+    max-height:100svh!important;
+  }
+  body.collection-standalone .collection-posters-section{
+    margin-top:-32svh!important;
+    padding:0 12px 8px!important;
+  }
+  body.collection-standalone .collection-movie-grid{
+    grid-auto-columns:clamp(105px,min(36vw,15svh),145px)!important;
+    gap:10px!important;
+  }
+}
+
+
+/* Ajuste solicitado: textos pretos mais altos e capas menores na coleção */
+body.collection-standalone .collection-hero-copy{
+  bottom:clamp(190px,25svh,290px)!important;
+  color:#000!important;
+  text-shadow:none!important;
+}
+body.collection-standalone .collection-hero-copy h2,
+body.collection-standalone .collection-hero-copy p{
+  color:#000!important;
+  text-shadow:0 1px 1px #ffffff55!important;
+}
+body.collection-standalone .collection-film-count{
+  color:#000!important;
+  border-color:#0008!important;
+  background:#ffffff55!important;
+}
+body.collection-standalone .collection-posters-heading{
+  transform:translateY(-12px);
+  text-shadow:0 1px 3px #ffffff88!important;
+}
+body.collection-standalone .collection-posters-heading h2,
+body.collection-standalone .collection-posters-heading span{
+  color:#000!important;
+}
+body.collection-standalone .collection-movie-grid{
+  grid-auto-columns:clamp(105px,min(10vw,13svh),145px)!important;
+  gap:clamp(9px,1vw,14px)!important;
+}
+@media(max-width:650px){
+  body.collection-standalone .collection-hero-copy{
+    bottom:clamp(155px,22svh,220px)!important;
+  }
+  body.collection-standalone .collection-posters-heading{
+    transform:translateY(-8px);
+  }
+  body.collection-standalone .collection-movie-grid{
+    grid-auto-columns:clamp(88px,min(29vw,12svh),120px)!important;
+    gap:9px!important;
+  }
+}
+
+
+/* Coleção: textos brancos para melhor leitura sobre fanarts escuras */
+body.collection-standalone .collection-hero-copy,
+body.collection-standalone .collection-hero-copy .eyebrow,
+body.collection-standalone .collection-hero-copy h2,
+body.collection-standalone .collection-hero-copy p,
+body.collection-standalone .collection-film-count,
+body.collection-standalone .collection-posters-heading,
+body.collection-standalone .collection-posters-heading h2,
+body.collection-standalone .collection-posters-heading span,
+body.collection-standalone .collection-movie-grid .video-meta,
+body.collection-standalone .collection-movie-grid .video-meta h3,
+body.collection-standalone .collection-movie-grid .video-meta p{
+  color:#fff!important;
+  text-shadow:0 2px 5px #000!important;
+}
+body.collection-standalone .collection-film-count{
+  border-color:#ffffff99!important;
+  background:#00000055!important;
+}
+
+/* Catálogo público de séries: temporadas e episódios */
+.series-catalog-card{cursor:pointer}
+.series-episodes-section{margin:0!important;padding:18px 0 8px}
+.series-season-picker{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
+.series-season-picker h2{margin:0;color:#fff;font-size:clamp(16px,2vw,22px);text-shadow:0 2px 8px #000}
+.series-season-picker select{min-width:190px;padding:10px 12px;border:1px solid #ffffff55;border-radius:8px;background:#10131bdc;color:#fff;font:inherit}
+.series-episode-posters{margin-top:0!important}
+.series-episode-poster{display:block;width:100%;min-width:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.series-episode-poster .poster{aspect-ratio:2/3}
+.series-episode-poster .poster img{width:100%;height:100%;object-fit:cover}
+.series-episode-poster .video-meta{padding:8px 2px}
+.series-episode-poster .video-meta h3{font-size:12px;line-height:1.4}
+@media(max-width:650px){.series-season-picker{align-items:flex-start;flex-direction:column}.series-season-picker select{width:100%}}
+
+/* Capas de episódios: miniaturas compactas, preservando o formato quadrado 600x600 */
+body.collection-standalone .collection-movie-grid.series-episode-posters{
+  grid-auto-columns:clamp(92px,8vw,112px)!important;
+  gap:clamp(9px,1vw,13px)!important;
+}
+body.collection-standalone .series-episode-posters .series-episode-poster .poster{
+  aspect-ratio:1/1!important;
+}
+body.collection-standalone .series-episode-posters .series-episode-poster .poster img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+@media(max-width:650px){
+  body.collection-standalone .collection-movie-grid.series-episode-posters{
+    grid-auto-columns:clamp(78px,24vw,96px)!important;
+    gap:8px!important;
+  }
+}
+
+/* Correção: reduzir capas de episódios em qualquer tela do catálogo */
+.collection-movie-grid.series-episode-posters{
+  display:grid!important;
+  grid-auto-flow:column!important;
+  grid-template-columns:none!important;
+  grid-auto-columns:104px!important;
+  gap:12px!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+}
+.series-episode-posters .series-episode-poster{
+  width:104px!important;
+  min-width:104px!important;
+}
+.series-episode-posters .series-episode-poster .poster{
+  width:104px!important;
+  height:104px!important;
+  aspect-ratio:1/1!important;
+}
+.series-episode-posters .series-episode-poster .poster img{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+}
+@media(max-width:650px){
+  .collection-movie-grid.series-episode-posters{
+    grid-auto-columns:88px!important;
+    gap:9px!important;
+  }
+  .series-episode-posters .series-episode-poster{
+    width:88px!important;
+    min-width:88px!important;
+  }
+  .series-episode-posters .series-episode-poster .poster{
+    width:88px!important;
+    height:88px!important;
+  }
+}
+
+/* Episódios: alinhar todos os títulos pela mesma altura, reservando duas linhas */
+.series-episode-posters .series-episode-poster .video-meta{
+  display:block!important;
+  min-height:calc(2.8em + 16px)!important;
+  padding:8px 2px!important;
+  text-align:left!important;
+}
+.series-episode-posters .series-episode-poster .video-meta h3{
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  overflow:hidden!important;
+  height:2.8em!important;
+  min-height:2.8em!important;
+  line-height:1.4!important;
+  margin:0!important;
+  text-align:left!important;
+  vertical-align:top!important;
+}
+
+/* Detalhe de séries, desenhos e animes com a mesma apresentação cinematográfica das coleções */
+body.series-standalone{overflow-x:hidden;background:#080b12}
+body.series-standalone .topbar,
+body.series-standalone .hero,
+body.series-standalone .section-heading,
+body.series-standalone #mainNav,
+body.series-standalone #subNav,
+body.series-standalone #detailNav,
+body.series-standalone #featuredHome,
+body.series-standalone #selectionView,
+body.series-standalone #resultsToolbar,
+body.series-standalone #videoGrid,
+body.series-standalone #emptyState,
+body.series-standalone .footer{display:none!important}
+body.series-standalone .page,
+body.series-standalone .library-section{display:block;width:100vw!important;max-width:none!important;margin:0!important;padding:0!important}
+body.series-standalone #collectionDetail{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body.series-standalone .collection-page-toolbar{position:absolute;z-index:20;top:18px;left:clamp(16px,3vw,48px);margin:0}
+body.series-standalone .collection-page-toolbar .button{background:#080b12a8;border-color:#ffffff55;backdrop-filter:blur(8px)}
+body.series-standalone .collection-hero{position:relative;width:100vw!important;height:100vh!important;min-height:680px!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;aspect-ratio:auto!important;overflow:hidden;background:#080b12}
+body.series-standalone .collection-hero-art,
+body.series-standalone .collection-hero-placeholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important}
+body.series-standalone .collection-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#05070df0 0%,#05070d99 38%,#05070d08 85%),linear-gradient(0deg,#080b12 0%,#080b1270 25%,transparent 68%)}
+body.series-standalone .collection-hero-copy{position:absolute;left:0;bottom:clamp(115px,17vh,190px);max-width:900px;padding:clamp(24px,5vw,80px);z-index:2}
+body.series-standalone .collection-hero-copy h2{font-size:clamp(38px,6vw,76px)}
+body.series-standalone .series-episodes-section{position:relative;z-index:4;width:100%;margin:-170px 0 0!important;padding:0 clamp(18px,4vw,64px) 42px!important;background:linear-gradient(0deg,#10131b 0%,#10131bf5 72%,#10131b00 100%)}
+body.series-standalone .series-season-picker{max-width:1600px;margin:0 auto 14px}
+body.series-standalone .collection-movie-grid.series-episode-posters{max-width:1600px;margin:0 auto;overflow-x:auto;overflow-y:hidden;padding:0 0 18px}
+@media(max-width:650px){
+  body.series-standalone .collection-page-toolbar{top:12px;left:12px}
+  body.series-standalone .collection-hero{height:100svh!important;min-height:620px!important}
+  body.series-standalone .collection-hero-copy{bottom:125px;padding:22px}
+  body.series-standalone .collection-hero-copy h2{font-size:36px}
+  body.series-standalone .series-episodes-section{margin-top:-115px!important;padding:0 13px 28px!important}
+  body.series-standalone .series-season-picker{gap:10px}
+}
+
+/* Ajuste de enquadramento: detalhe de séries ocupa exatamente a área visível */
+body.series-standalone{overflow:hidden!important;background:#080b12}
+body.series-standalone .page,
+body.series-standalone .library-section{height:100svh!important;overflow:hidden!important}
+body.series-standalone #collectionDetail{position:relative;height:100svh!important;overflow:hidden!important}
+body.series-standalone .collection-hero{position:absolute!important;inset:0!important;width:100vw!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;overflow:hidden!important}
+body.series-standalone .collection-hero-art,
+body.series-standalone .collection-hero-placeholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important}
+body.series-standalone .collection-hero-copy{bottom:clamp(190px,27vh,290px)!important}
+body.series-standalone .series-episodes-section{position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-height:34vh!important;margin:0!important;padding:12px clamp(18px,4vw,64px) 12px!important;overflow:hidden!important}
+body.series-standalone .series-season-picker{margin:0 auto 10px!important}
+body.series-standalone .collection-movie-grid.series-episode-posters{margin:0 auto!important;padding:0 0 8px!important}
+@media(max-width:650px){
+ body.series-standalone .collection-hero-copy{bottom:clamp(190px,30vh,250px)!important}
+ body.series-standalone .series-episodes-section{max-height:38vh!important;padding:10px 13px 8px!important}
+ body.series-standalone .series-season-picker{margin-bottom:8px!important}
+}
+
+
+/* Integração do mapa atual ao catálogo visual original */
+.source-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px;white-space:nowrap}.source-status i{width:8px;height:8px;border-radius:50%;background:#d5a43e;display:inline-block}.source-status.ok i{background:#52bd83}.source-status.error i{background:#df6868}.message{margin:0 0 18px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px;background:#ffffff05}.video-card.is-featured .poster{border-color:var(--accent);box-shadow:0 0 0 1px #e5a83b55}.video-card{background-size:cover;background-position:center;border-radius:10px;padding:5px}.video-card .poster{cursor:pointer}.visual-admin-dialog{width:min(760px,calc(100% - 28px));max-height:90vh;overflow:auto;background:#171d28;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px}.visual-admin-dialog::backdrop{background:#05070bd9;backdrop-filter:blur(4px)}.visual-admin-header{display:flex;justify-content:space-between;align-items:start;margin-bottom:18px}.visual-admin-header h2{margin:0}.visual-admin-content{display:grid;gap:14px}.visual-admin-content label{display:grid;gap:6px;color:var(--muted);font-size:12px}.visual-admin-content input,.visual-admin-content textarea,.visual-admin-content select{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text)}.visual-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.visual-preview img{max-width:130px;max-height:190px;object-fit:cover;border-radius:8px}.visual-featured{display:flex!important;align-items:center}.visual-featured input{width:auto!important}.visual-admin-actions,.visual-publish{display:grid;gap:10px}.visual-publish{padding-top:14px;border-top:1px solid var(--line)}.visual-admin-status,.small-note{font-size:12px;color:var(--muted)}.player-dialog{width:min(1000px,calc(100% - 28px));max-height:92vh;background:#171d28;color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px}.player-dialog::backdrop{background:#05070bd9}.player-dialog-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.player-dialog-header strong{font-size:18px}.player-dialog-header small{display:block;color:var(--muted);font-size:11px}.player-host{min-height:220px;background:#05070b;border-radius:8px;overflow:hidden}.player-host video,.player-host iframe{width:100%;height:min(68vh,620px);display:block;border:0}.lumi-player{position:relative;width:100%;background:#000}.lumi-video{width:100%;height:auto;max-height:70vh;display:block}.lumi-controls{display:flex;align-items:center;gap:10px;padding:10px;background:#171d28;flex-wrap:wrap}.lumi-controls select,.lumi-controls input{max-width:180px}.lumi-time{font-size:11px;color:var(--muted)}.lumi-control-button{background:#252d3e;color:#fff;border:1px solid var(--line);padding:8px 12px;border-radius:6px;cursor:pointer}.lumi-track,.lumi-volume{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}.lumi-seek{flex:1;min-width:100px}.player-message{padding:25px;color:var(--text);font-size:13px}.toast{position:fixed;bottom:18px;right:18px;z-index:20;padding:12px 16px;background:#202736;border:1px solid var(--line);border-radius:8px;color:var(--text);display:none}.toast.show{display:block}@media(max-width:760px){.topbar{height:auto;min-height:76px;flex-wrap:wrap;padding:12px 18px;gap:10px}.top-actions{width:100%;flex-wrap:wrap}.search-box{width:100%}.source-status{flex:1}.visual-admin-grid{grid-template-columns:1fr}.hero{padding:30px 24px;min-height:200px}.hero-symbol{width:75px;height:75px;font-size:30px}}
+
+
+/* Ajustes responsivos da interface LUMITUBE aplicada ao LUMINART */
+.top-actions{flex-wrap:wrap;justify-content:flex-end}
+.source-status{max-width:230px;overflow:hidden;text-overflow:ellipsis}
+.source-status span{overflow:hidden;text-overflow:ellipsis}
+.message{line-height:1.5;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .top-actions{justify-content:flex-start;gap:9px}
+  .source-status{order:3;max-width:100%;white-space:normal}
+  .top-actions .button{flex:0 0 auto}
+}
+@media(max-width:650px){
+  .top-actions{display:flex;flex-wrap:wrap}
+  .search-box{flex:1 1 100%;width:100%}
+  .source-status{flex:1 1 100%}
+  .featured-track{grid-auto-columns:minmax(112px,36vw)}
+}
+
+
+/* Player Movi: controles próprios, áudio e legendas de MKV */
+.player-host{position:relative;min-height:220px;aspect-ratio:16/9;background:#05070b}
+.player-host movi-player.lumi-movi-player{display:block!important;width:100%!important;height:100%!important;min-height:220px!important;aspect-ratio:16/9!important}
+.player-host .lumi-player-status{position:absolute;z-index:20;left:12px;right:12px;top:12px;padding:12px 14px;border:1px solid #d66b6b;background:#401b1bf2;color:#fff;border-radius:7px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.player-host .lumi-player-status[hidden]{display:none!important}
