@@ -1265,8 +1265,26 @@
         if (status) status.remove();
       };
 
+      let playbackStartRequested = false;
+      const startPlayback = () => {
+        if (requestId !== playerRequestId || playbackStartRequested) return;
+        playbackStartRequested = true;
+        try {
+          Promise.resolve(player.play()).catch(error => {
+            playbackStartRequested = false;
+            console.warn("LUMINART-WEB / Não foi possível iniciar automaticamente; nova tentativa ao liberar o vídeo:", error);
+          });
+        } catch (error) {
+          playbackStartRequested = false;
+          console.warn("LUMINART-WEB / Falha ao solicitar início da reprodução:", error);
+        }
+      };
+
       player.addEventListener("loadedmetadata", markReady, { once: true });
-      player.addEventListener("canplay", markReady, { once: true });
+      player.addEventListener("canplay", () => {
+        markReady();
+        startPlayback();
+      }, { once: true });
       player.addEventListener("playing", markReady, { once: true });
 
       player.addEventListener("trackschange", () => {
@@ -1305,6 +1323,10 @@
       host.appendChild(player);
       activeMoviPlayer = player;
       player.src = source;
+      // O MOVI aceita a intenção de play() durante o carregamento e a executa
+      // assim que houver dados suficientes. O evento canplay funciona como
+      // segunda tentativa caso o navegador recuse a primeira chamada.
+      startPlayback();
 
       playerLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
