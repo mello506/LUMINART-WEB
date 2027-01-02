@@ -584,8 +584,9 @@
         .map(id => entries.find(item => editorialId(item) === id))
         .filter(Boolean);
 
-      const renderFeaturedRow = (type, heading) => {
-        const featured = featuredItems.filter(item => contentType(item) === type);
+      const renderFeaturedRow = (types, heading) => {
+        const acceptedTypes = Array.isArray(types) ? types : [types];
+        const featured = featuredItems.filter(item => acceptedTypes.includes(contentType(item)));
         if (!featured.length) return;
         const row = document.createElement("div");
         row.className = "featured-row";
@@ -622,8 +623,8 @@
         featuredHome.appendChild(row);
       };
 
-      renderFeaturedRow("FILMES", "Filmes em destaque");
-      renderFeaturedRow("SERIES", "Séries em destaque");
+      renderFeaturedRow(["FILMES"], "Filmes em destaque");
+      renderFeaturedRow(["SERIES", "NOVELAS", "DESENHOS", "ANIMES"], "Séries em destaque");
     }
 
     catalog.innerHTML = "";
