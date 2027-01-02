@@ -1287,9 +1287,22 @@
       const isMkv = /\.mkv$/i.test(path);
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
+      // Atualiza o menu depois que o Shaka terminar de identificar as faixas do arquivo.
+      // Em MKV, as faixas de áudio podem ser disponibilizadas somente após player.load().
+      if (activeShakaUi) {
+        activeShakaUi.configure({
+          controlPanelElements: ["play_pause", "time_and_duration", "spacer", "mute", "volume", "fullscreen", "overflow_menu"],
+          overflowMenuButtons: ["language", "captions", "playback_rate", "picture_in_picture"],
+          enableTooltips: true
+        });
+      }
+
       await video.play().catch(() => {});
+      const audioTracks = player.getAudioTracks();
       console.info("LUMINART-WEB / Player:", {
-        audioTracks: player.getVariantTracks().filter(track => track.audioId != null).length,
+        audioTracks: audioTracks.length,
+        audioLanguages: audioTracks.map(track => track.language || track.label || "Áudio"),
         videoTracks: player.getVariantTracks().filter(track => track.videoId != null).length,
         textTracks: player.getTextTracks().length
       });
