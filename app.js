@@ -1488,19 +1488,14 @@
 
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
-      // Sem autoplay: o início continua dependendo do clique do usuário.
-      // Mantém áudio e vídeo sincronizados e remove apenas o botão central.
-      player.removeAttribute("autoplay");
-      player.removeAttribute("bindav");
-      player.setAttribute("controlslist", "nocenterplay");
-      for (const attribute of ["controls", "playsinline"]) {
-        player.setAttribute(attribute, "");
-      }
-      // O MOVI precisa de CORS anônimo para buscar os blocos do MKV pelo Worker.
-      player.setAttribute("crossorigin", "anonymous");
+
+      // Inicialização alinhada ao MOVI validado no LUMITUBE.
+      // A reprodução permanece manual; o centro é ocultado sem alterar o Play da barra.
+      player.setAttribute("controls", "");
+      player.setAttribute("playsinline", "");
       player.setAttribute("preload", "metadata");
       player.setAttribute("theme", "dark");
-      player.setAttribute("probesize", "8mb");
+      player.setAttribute("controlslist", "nocenterplay");
       player.setAttribute("title", item.title || "LUMINART");
       player.style.cssText = [
         "display:block", "width:100%", "height:100%", "min-height:360px",
@@ -1508,57 +1503,12 @@
         "--movi-bg-color:#05070b", "--movi-text-color:#f4f6fb"
       ].join(";");
 
-      // O MOVI já escolhe automaticamente a faixa padrão do arquivo.
-      // Não forçamos troca de faixa durante a inicialização: apenas registramos
-      // os dados reais para identificar falhas no decoder ou na saída de áudio.
-      const reportAudioState = reason => {
-        if (requestId !== playerRequestId || !player.player) return;
-        try {
-          const core = player.player;
-          const audioTracks = typeof core.getAudioTracks === "function"
-            ? core.getAudioTracks()
-            : [];
-          const subtitles = typeof core.getSubtitleTracks === "function"
-            ? core.getSubtitleTracks()
-            : [];
-          console.info("LUMINART / MOVI / DIAGNÓSTICO DE ÁUDIO:", {
-            event: reason,
-            state: typeof core.getState === "function" ? core.getState() : null,
-            volume: typeof core.getVolume === "function" ? core.getVolume() : null,
-            muted: typeof core.muted === "boolean" ? core.muted : null,
-            hasAudibleSource: typeof core.hasAudibleSource === "function"
-              ? core.hasAudibleSource()
-              : null,
-            audioTracks: audioTracks.map(track => ({
-              id: track.id,
-              codec: track.codec || "",
-              language: track.language || "",
-              title: track.title || "",
-              channels: track.channels || null,
-              sampleRate: track.sampleRate || null,
-              active: track.active
-            })),
-            subtitleTracks: subtitles.map(track => ({
-              id: track.id,
-              codec: track.codec || "",
-              language: track.language || "",
-              title: track.title || ""
-            }))
-          });
-        } catch (error) {
-          console.warn("LUMINART / MOVI: falha ao consultar o estado do áudio.", error);
-        }
-      };
-
-      ["trackschange", "audiotrackchange", "volumechange", "statechange"].forEach(eventName => {
-        player.addEventListener(eventName, event => {
-          reportAudioState(eventName + (event && event.detail ? ": " + String(
-            typeof event.detail === "object" ? JSON.stringify(event.detail) : event.detail
-          ) : ""));
-        });
+      player.addEventListener("error", event => {
+        console.error("LUMINART / MOVI / ERRO:", event.detail || event);
       });
-      player.addEventListener("loadedmetadata", () => reportAudioState("loadedmetadata"));
-      player.addEventListener("canplay", () => reportAudioState("canplay"));
+      player.addEventListener("errordisplay", event => {
+        console.error("LUMINART / MOVI / ERRO DE EXIBIÇÃO:", event.detail || event);
+      });
 
       const markReady = () => {
         if (requestId !== playerRequestId) return;
@@ -1569,35 +1519,15 @@
         const statusBox = host.querySelector(".lumi-player-status");
         if (statusBox) statusBox.remove();
       };
-
       player.addEventListener("loadedmetadata", markReady, { once: true });
       player.addEventListener("canplay", markReady, { once: true });
       player.addEventListener("playing", markReady, { once: true });
 
-      // Reprodução manual, seguindo o ciclo de inicialização do LUMITUBE.
-      // Primeiro conecta o componente ao DOM; depois entrega a URL da mídia.
+      // Primeiro conecta o componente; depois entrega a URL do Worker,
+      // como no fluxo de montagem do LUMITUBE.
       activeMoviPlayer = player;
       host.appendChild(player);
-      player.setAttribute("src", source);
-
-      moviLoadTimer = setTimeout(() => {
-        if (requestId !== playerRequestId || !$("playerDialog").open) return;
-        if (player.readyState > 0 || player.currentTime > 0) return;
-        const internalVideo = player.shadowRoot && player.shadowRoot.querySelector("video");
-        const mediaError = internalVideo && internalVideo.error;
-        const code = mediaError && mediaError.code;
-        const explanation = {
-          1: "reprodução interrompida",
-          2: "falha de rede",
-          3: "falha de decodificação/codec",
-          4: "formato ou origem não suportados"
-        }[code] || "o MOVI ainda não recebeu metadados";
-        showMoviStatus(host,
-          "Diagnóstico: " + explanation + ".\n" +
-          "readyState=" + (internalVideo ? internalVideo.readyState : player.readyState) +
-          " | networkState=" + (internalVideo ? internalVideo.networkState : player.networkState) +
-          " | URL: " + source);
-      }, 30000);
+      player.src = source;
 
       console.info("LUMINART / MOVI / INICIADO:", {
         title: item.title || decodeName(item.target),
