@@ -1233,7 +1233,6 @@
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
       player.setAttribute("controls", "");
-      player.setAttribute("autoplay", "");
       player.setAttribute("playsinline", "");
       player.setAttribute("preload", "metadata");
       player.setAttribute("theme", "dark");
@@ -1266,25 +1265,38 @@
       };
 
       let playbackStartRequested = false;
-      const startPlayback = () => {
-        if (requestId !== playerRequestId || playbackStartRequested) return;
-        playbackStartRequested = true;
+      let playbackStartInFlight = false;
+      const startPlayback = async () => {
+        if (requestId !== playerRequestId || playbackStartRequested || playbackStartInFlight) return;
+        const core = player.player;
+        if (!core || typeof core.play !== "function") return;
         try {
-          Promise.resolve(player.play()).catch(error => {
-            playbackStartRequested = false;
-            console.warn("LUMINART-WEB / Não foi possível iniciar automaticamente; nova tentativa ao liberar o vídeo:", error);
+          const state = typeof core.getState === "function" ? core.getState() : "";
+          if (state === "playing") {
+            playbackStartRequested = true;
+            return;
+          }
+          playbackStartInFlight = true;
+          // Aciona o motor interno somente depois que o MOVI terminou
+          // de carregar e disponibilizou a instância principal.
+          await core.play();
+          if (requestId === playerRequestId) playbackStartRequested = true;
+          console.info("LUMINART-WEB / Reprodução iniciada pelo motor MOVI:", {
+            state: typeof core.getState === "function" ? core.getState() : "indisponível"
           });
         } catch (error) {
-          playbackStartRequested = false;
-          console.warn("LUMINART-WEB / Falha ao solicitar início da reprodução:", error);
+          console.warn("LUMINART-WEB / O motor MOVI recusou o início automático:", error);
+        } finally {
+          playbackStartInFlight = false;
         }
       };
 
       player.addEventListener("loadedmetadata", markReady, { once: true });
+      player.addEventListener("loadeddata", startPlayback);
       player.addEventListener("canplay", () => {
         markReady();
         startPlayback();
-      }, { once: true });
+      });
       player.addEventListener("playing", markReady, { once: true });
 
       player.addEventListener("trackschange", () => {
@@ -1322,11 +1334,9 @@
 
       host.appendChild(player);
       activeMoviPlayer = player;
+      // Atribui a fonte depois de registrar os eventos: o início será
+      // solicitado quando o MOVI disponibilizar o primeiro quadro e o motor.
       player.src = source;
-      // O MOVI aceita a intenção de play() durante o carregamento e a executa
-      // assim que houver dados suficientes. O evento canplay funciona como
-      // segunda tentativa caso o navegador recuse a primeira chamada.
-      startPlayback();
 
       playerLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
