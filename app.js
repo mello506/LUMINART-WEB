@@ -1003,7 +1003,10 @@
       /^mapa_links_series[.]json$/i.test(entry.sourceMap || "") && cleanText(entry.target)
     );
     const seriesName = normalizeCatalogMatch(meta.name || meta.title || itemTitle(item));
-    const seriesNameKey = " " + seriesName + " ";
+    const seriesNameVariants = [...new Set([
+      seriesName,
+      seriesName.replace(/\b(?:19|20)\d{2}\b/g, " ").replace(/\s+/g, " ").trim()
+    ].filter(Boolean))];
     const mapEpisodeRecords = seriesMapEntries.map(entry => {
       const fields = [entry.key, entry.title, entry.target].map(value => {
         let text = cleanText(value);
@@ -1011,11 +1014,25 @@
         return text;
       }).filter(Boolean);
       const combined = fields.join(" ");
-      const normalizedCombined = " " + normalizeCatalogMatch(combined) + " ";
+      const pathSegments = fields.flatMap(value => {
+        try {
+          const parsed = new URL(value);
+          return parsed.pathname.split("/").filter(Boolean).map(segment => {
+            try { return decodeURIComponent(segment); } catch { return segment; }
+          });
+        } catch {
+          return value.replace(/\\/g, "/").split("/").filter(Boolean);
+        }
+      }).map(normalizeCatalogMatch).filter(Boolean);
+      const seriesPathMatches = !!seriesNameVariants.length && pathSegments.some(segment =>
+        seriesNameVariants.some(name =>
+          segment === name || segment.startsWith(name + " ") || name.startsWith(segment + " ")
+        )
+      );
       const match = combined.match(/(?:^|[\s._\/-])(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:$|[\s._\/-])/i)
         || combined.match(/_S(\d+)_EP(\d+)/i)
         || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
-      if (!match || !seriesName || !normalizedCombined.includes(seriesNameKey)) return null;
+      if (!match || !seriesName || !seriesPathMatches) return null;
 
       const season = Number(match[1]);
       const number = Number(match[2]);
