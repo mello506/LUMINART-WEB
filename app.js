@@ -579,15 +579,34 @@
     featuredHome.hidden = !showHome;
     featuredHome.classList.toggle("hidden", !showHome);
     if (showHome) {
-      const featuredIds = Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured : [];
-      const featuredItems = featuredIds
-        .map(id => entries.find(item => editorialId(item) === id))
-        .filter(Boolean);
+      const recentSequence = item => {
+        const type = contentType(item);
+        const identity = type === "FILMES"
+          ? (resolveFilmVisual(item) || {}).id
+          : item.seriesId || item.key;
+        const match = String(identity || "").match(/(\\d+)$/);
+        return match ? Number(match[1]) : 0;
+      };
 
-      const renderFeaturedRow = (types, heading) => {
-        const acceptedTypes = Array.isArray(types) ? types : [types];
-        const featured = featuredItems.filter(item => acceptedTypes.includes(contentType(item)));
-        if (!featured.length) return;
+      const recentItems = type => entries
+        .map((item, index) => ({ item, index }))
+        .filter(record => contentType(record.item) === type)
+        .sort((a, b) => recentSequence(b.item) - recentSequence(a.item) || b.index - a.index)
+        .slice(0, 10)
+        .map(record => record.item);
+
+      const filmRecent = recentItems("FILMES");
+      const seriesRecent = recentItems("SERIES");
+
+      if (filmRecent.length || seriesRecent.length) {
+        const mainTitle = document.createElement("div");
+        mainTitle.className = "featured-home-title";
+        mainTitle.innerHTML = "<h2>NOVIDADES DA SEMANA</h2>";
+        featuredHome.appendChild(mainTitle);
+      }
+
+      const renderFeaturedRow = (items, heading) => {
+        if (!items.length) return;
         const row = document.createElement("div");
         row.className = "featured-row";
         const title = document.createElement("div");
@@ -595,7 +614,7 @@
         title.innerHTML = "<h2>" + heading + "</h2>";
         const track = document.createElement("div");
         track.className = "featured-track";
-        featured.forEach(item => {
+        items.forEach(item => {
           const card = document.createElement("article");
           card.className = "featured-card";
           const poster = document.createElement("div");
@@ -623,11 +642,8 @@
         featuredHome.appendChild(row);
       };
 
-      renderFeaturedRow(["FILMES"], "Filmes em destaque");
-      renderFeaturedRow(["SERIES"], "Séries em destaque");
-      renderFeaturedRow(["NOVELAS"], "Novelas em destaque");
-      renderFeaturedRow(["DESENHOS"], "Desenhos em destaque");
-      renderFeaturedRow(["ANIMES"], "Animes em destaque");
+      renderFeaturedRow(filmRecent, "FILMES");
+      renderFeaturedRow(seriesRecent, "SÉRIES");
     }
 
     catalog.innerHTML = "";
@@ -640,11 +656,11 @@
             : (activeMain === "FILMES" ? "Filmes" : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]));
     $("backToSelection").textContent = searching ? "← Voltar ao catálogo"
       : activeMode !== "catalog" ? "← Voltar às opções" : "← Início";
-    $("libraryTitle").textContent = !searching && activeView === "home" ? "Destaques"
+    $("libraryTitle").textContent = !searching && activeView === "home" ? "Novidades da semana"
       : activeMain === "FILMES" ? "Filmes"
         : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]);
     const homeFeaturedCount = !searching && activeView === "home"
-      ? (Array.isArray(interfaceConfig.featured) ? interfaceConfig.featured.length : 0)
+      ? featuredHome.querySelectorAll(".featured-card").length
       : filtered.length;
     $("catalogCount").textContent = homeFeaturedCount + (homeFeaturedCount === 1 ? " conteúdo" : " conteúdos");
 
