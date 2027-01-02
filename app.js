@@ -624,7 +624,10 @@
       };
 
       renderFeaturedRow(["FILMES"], "Filmes em destaque");
-      renderFeaturedRow(["SERIES", "NOVELAS", "DESENHOS", "ANIMES"], "Séries em destaque");
+      renderFeaturedRow(["SERIES"], "Séries em destaque");
+      renderFeaturedRow(["NOVELAS"], "Novelas em destaque");
+      renderFeaturedRow(["DESENHOS"], "Desenhos em destaque");
+      renderFeaturedRow(["ANIMES"], "Animes em destaque");
     }
 
     catalog.innerHTML = "";
