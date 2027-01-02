@@ -1287,9 +1287,10 @@
       const isMkv = /\.mkv$/i.test(path);
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
-      await video.play().catch(() => {});
+      // Mantém a inicialização idêntica à versão Shaka funcional do LUMITUBE:
+      // não força video.play() após o carregamento, deixando os controles Shaka gerir a reprodução.
       console.info("LUMINART-WEB / Player:", {
-        audioTracks: player.getVariantTracks().filter(track => track.audioId != null).length,
+        audioTracks: player.getVariantTracks().filter(track => track.audioId !== null).length,
         videoTracks: player.getVariantTracks().filter(track => track.videoId != null).length,
         textTracks: player.getTextTracks().length
       });
