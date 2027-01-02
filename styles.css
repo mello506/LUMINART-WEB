@@ -1188,3 +1188,15 @@ body.collection-standalone .collection-hero-art-frame .collection-hero-art{
   -webkit-filter:none!important;
   transform:none!important;
 }
+
+
+/* Mantém as legendas acima da barra de progresso do Shaka. */
+.player-host .shaka-controls-container[shown="true"] ~ .shaka-text-container{
+  bottom:20%!important;
+  transition-delay:0ms!important;
+}
+@media(max-width:650px){
+  .player-host .shaka-controls-container[shown="true"] ~ .shaka-text-container{
+    bottom:25%!important;
+  }
+}
