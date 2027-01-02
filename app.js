@@ -654,15 +654,19 @@
         return match ? Number(match[1]) : 0;
       };
 
-      const recentItems = type => entries
+      const recentItems = isFilm => entries
         .map((item, index) => ({ item, index }))
-        .filter(record => contentType(record.item) === type)
+        .filter(record => isFilm
+          ? contentType(record.item) === "FILMES"
+          : contentType(record.item) !== "FILMES")
         .sort((a, b) => recentSequence(b.item) - recentSequence(a.item) || b.index - a.index)
         .slice(0, 10)
         .map(record => record.item);
 
-      const filmRecent = recentItems("FILMES");
-      const seriesRecent = recentItems("SERIES");
+      const filmRecent = recentItems(true);
+      // A fila SÉRIES reúne todas as categorias não cinematográficas:
+      // séries, desenhos, novelas e animes, sempre limitada aos 10 IDs mais recentes.
+      const seriesRecent = recentItems(false);
 
       if (filmRecent.length || seriesRecent.length) {
         const heading = document.createElement("div");
