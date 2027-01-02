@@ -1300,8 +1300,8 @@
         null;
       if (!media || media.dataset.luminartDiagnostics === "1") return;
       media.dataset.luminartDiagnostics = "1";
-      ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing",
-       "waiting", "stalled", "suspend", "progress", "pause", "ended", "error"].forEach(name => {
+      ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing",
+       "waiting", "stalled", "suspend", "progress", "pause", "timeupdate", "ended", "error"].forEach(name => {
         media.addEventListener(name, () => report(name, media));
       });
       console.info("LUMINART / MOVI: elemento de mídia interno identificado.", {
@@ -1311,8 +1311,8 @@
       });
     };
 
-    ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing",
-     "waiting", "stalled", "suspend", "progress", "pause", "ended"].forEach(name => {
+    ["loadstart", "loadedmetadata", "loadeddata", "canplay", "play", "playing",
+     "waiting", "stalled", "suspend", "progress", "pause", "timeupdate", "ended"].forEach(name => {
       player.addEventListener(name, () => {
         report(name, player);
         attachMedia();
@@ -1395,6 +1395,44 @@
       player.addEventListener("loadedmetadata", markReady, { once: true });
       player.addEventListener("canplay", markReady, { once: true });
       player.addEventListener("playing", markReady, { once: true });
+
+      // Recupera autoplay bloqueado pelo navegador: tenta áudio normal primeiro;
+      // se a política exigir, inicia silencioso para permitir ao usuário ativar o som.
+      let playbackRecoveryStarted = false;
+      player.addEventListener("canplay", async () => {
+        if (playbackRecoveryStarted || requestId !== playerRequestId) return;
+        playbackRecoveryStarted = true;
+        if (player.paused === false) return;
+        try {
+          await player.play();
+          console.info("LUMINART / MOVI / PLAY:", {
+            result: "iniciado com áudio",
+            paused: player.paused,
+            muted: player.muted
+          });
+        } catch (playError) {
+          console.warn("LUMINART / MOVI / PLAY BLOQUEADO:", {
+            name: playError && playError.name,
+            message: playError && playError.message
+          });
+          if (playError && playError.name === "NotAllowedError") {
+            try {
+              player.muted = true;
+              await player.play();
+              console.info("LUMINART / MOVI / PLAY RECUPERADO:", {
+                result: "iniciado sem áudio; som pode ser ativado nos controles",
+                paused: player.paused,
+                muted: player.muted
+              });
+            } catch (mutedError) {
+              console.error("LUMINART / MOVI / PLAY FALHOU:", {
+                name: mutedError && mutedError.name,
+                message: mutedError && mutedError.message
+              });
+            }
+          }
+        }
+      }, { once: true });
       moviDiagnostics(player, requestId, host);
 
       // O teste Range roda em paralelo e não bloqueia nem substitui a reprodução.
