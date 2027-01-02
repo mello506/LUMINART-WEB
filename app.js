@@ -1508,6 +1508,47 @@
         "--movi-bg-color:#05070b", "--movi-text-color:#f4f6fb"
       ].join(";");
 
+      let initialAudioConfigured = false;
+      const configureInitialAudio = () => {
+        if (requestId !== playerRequestId || initialAudioConfigured || !player.player) return;
+        try {
+          const core = player.player;
+          const audioTracks = typeof core.getAudioTracks === "function"
+            ? core.getAudioTracks()
+            : [];
+          if (!audioTracks.length) return;
+
+          // Garante uma faixa ativa e saída de áudio audível no primeiro carregamento.
+          const firstTrack = audioTracks[0];
+          if (typeof core.selectAudioTrack === "function") {
+            core.selectAudioTrack(firstTrack.id);
+          } else if (typeof core.setAudioTrack === "function") {
+            core.setAudioTrack(firstTrack.id);
+          }
+          if (typeof core.setMuted === "function") core.setMuted(false);
+          if (typeof core.setVolume === "function") core.setVolume(1);
+          player.removeAttribute("muted");
+          initialAudioConfigured = true;
+
+          console.info("LUMINART / MOVI / ÁUDIO INICIAL:", {
+            selectedTrack: firstTrack.id,
+            codec: firstTrack.codec || "",
+            language: firstTrack.language || "",
+            title: firstTrack.title || firstTrack.label || "",
+            channels: firstTrack.channels || null,
+            totalTracks: audioTracks.length,
+            muted: false,
+            volume: 1
+          });
+        } catch (error) {
+          console.warn("LUMINART / MOVI: falha ao ativar a faixa inicial de áudio.", error);
+        }
+      };
+
+      player.addEventListener("trackschange", configureInitialAudio);
+      player.addEventListener("loadedmetadata", configureInitialAudio);
+      player.addEventListener("canplay", configureInitialAudio);
+
       const markReady = () => {
         if (requestId !== playerRequestId) return;
         if (moviLoadTimer) {
