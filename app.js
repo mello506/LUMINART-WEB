@@ -1488,8 +1488,10 @@
 
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
-      player.autoplay = false;
+      // Sem autoplay: o início continua dependendo do clique do usuário.
+      // Evita que a espera de uma faixa congele áudio e vídeo em conjunto.
       player.removeAttribute("autoplay");
+      player.setAttribute("bindav", "false");
       for (const attribute of ["controls", "playsinline"]) {
         player.setAttribute(attribute, "");
       }
