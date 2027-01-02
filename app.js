@@ -10,6 +10,7 @@
   const message = $("message");
   const status = document.querySelector(".source-status");
   const search = $("searchInput");
+  const searchSuggestions = $("searchSuggestions");
   let entries = [];
   let mapEntries = [];
   let visualCatalog = { version: 2, items: {} };
@@ -437,6 +438,71 @@
     activeValue = "";
     activeView = "chooser";
     render();
+  }
+
+  function renderSearchSuggestions() {
+    if (!searchSuggestions) return;
+
+    const term = normalizeCatalogMatch(search.value);
+    searchSuggestions.innerHTML = "";
+
+    if (!term) {
+      searchSuggestions.hidden = true;
+      return;
+    }
+
+    const typeLabels = {
+      FILMES: "Filme",
+      SERIES: "Série",
+      NOVELAS: "Novela",
+      DESENHOS: "Desenho",
+      ANIMES: "Anime"
+    };
+
+    const seen = new Set();
+    const suggestions = entries
+      .map((item, index) => ({ item, index, title: itemTitle(item) }))
+      .filter(record => {
+        const title = normalizeCatalogMatch(record.title);
+        const meta = visualFor(record.item);
+        const searchable = normalizeCatalogMatch([
+          record.title,
+          record.item.key,
+          record.item.target,
+          meta.category,
+          meta.genre
+        ].join(" "));
+        if (!searchable.includes(term) || !title || seen.has(title)) return false;
+        seen.add(title);
+        return true;
+      })
+      .sort((a, b) => {
+        const aTitle = normalizeCatalogMatch(a.title);
+        const bTitle = normalizeCatalogMatch(b.title);
+        const aStarts = aTitle.startsWith(term) ? 0 : 1;
+        const bStarts = bTitle.startsWith(term) ? 0 : 1;
+        return aStarts - bStarts || a.title.localeCompare(b.title, "pt-BR", { sensitivity: "base" });
+      })
+      .slice(0, 8);
+
+    suggestions.forEach(record => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "search-suggestion";
+      button.dataset.searchSuggestion = String(record.index);
+      button.setAttribute("role", "option");
+
+      const title = document.createElement("strong");
+      title.textContent = record.title;
+
+      const category = document.createElement("span");
+      category.textContent = typeLabels[contentType(record.item)] || "Conteúdo";
+
+      button.append(title, category);
+      searchSuggestions.appendChild(button);
+    });
+
+    searchSuggestions.hidden = suggestions.length === 0;
   }
 
   function render() {
@@ -1671,7 +1737,48 @@
     }
   }
 
-  search.addEventListener("input", render);
+  search.addEventListener("input", () => {
+    renderSearchSuggestions();
+    render();
+  });
+
+  search.addEventListener("focus", renderSearchSuggestions);
+  search.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" && !searchSuggestions.hidden) {
+      const first = searchSuggestions.querySelector(".search-suggestion");
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
+    } else if (event.key === "Escape") {
+      searchSuggestions.hidden = true;
+    }
+  });
+
+  searchSuggestions.addEventListener("click", event => {
+    const option = event.target.closest("[data-search-suggestion]");
+    if (!option) return;
+
+    const item = entries[Number(option.dataset.searchSuggestion)];
+    if (!item) return;
+
+    const type = contentType(item);
+    activeMain = type === "FILMES" ? "FILMES" : "SERIES";
+    if (type !== "FILMES") activeSeriesType = type;
+    activeMode = "catalog";
+    activeValue = "";
+    activeView = "results";
+    search.value = itemTitle(item);
+    searchSuggestions.hidden = true;
+    render();
+    search.focus();
+  });
+
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".search-wrap")) {
+      searchSuggestions.hidden = true;
+    }
+  });
   $("mainNav").addEventListener("click", event => {
     const button = event.target.closest("[data-main]");
     if (button) selectMain(button.dataset.main);
