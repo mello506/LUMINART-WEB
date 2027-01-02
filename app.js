@@ -598,6 +598,13 @@
       const filmRecent = recentItems("FILMES");
       const seriesRecent = recentItems("SERIES");
 
+      if (filmRecent.length || seriesRecent.length) {
+        const heading = document.createElement("div");
+        heading.className = "featured-heading featured-home-heading";
+        heading.innerHTML = "<h2>NOVIDADES DA SEMANA</h2>";
+        featuredHome.appendChild(heading);
+      }
+
       const renderFeaturedRow = (items, heading) => {
         if (!items.length) return;
         const row = document.createElement("div");
@@ -649,7 +656,7 @@
             : (activeMain === "FILMES" ? "Filmes" : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]));
     $("backToSelection").textContent = searching ? "← Voltar ao catálogo"
       : activeMode !== "catalog" ? "← Voltar às opções" : "← Início";
-    $("libraryTitle").textContent = !searching && activeView === "home" ? "NOVIDADES DA SEMANA"
+    $("libraryTitle").textContent = !searching && activeView === "home" ? ""
       : activeMain === "FILMES" ? "Filmes"
         : ({ SERIES: "Séries", NOVELAS: "Novelas", DESENHOS: "Desenhos", ANIMES: "Animes" }[activeSeriesType]);
     const homeFeaturedCount = !searching && activeView === "home"
