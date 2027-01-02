@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20270101-fanart-align-right-1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10131b"><meta name="description" content="LUMINART — biblioteca de vídeos."><title>LUMINART · Biblioteca de vídeos</title><link rel="stylesheet" href="./styles.css?v=20270101-shaka-caption-position-1"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shaka-player@5.4.0/dist/controls.css">
 
 <style>
 body.auth-locked > :not(#authGate) { display: none !important; }
@@ -186,7 +186,7 @@ body.auth-locked > :not(#authGate) { display: none !important; }
       document.getElementById("authGate").remove();
 
       const app = document.createElement("script");
-      app.src = "./app.js?v=20270101-shaka-audio-menu-refresh-1";
+      app.src = "./app.js?v=20270101-shaka-gear-restore-1";
       app.defer = true;
       app.onerror = () => {
         document.body.classList.add("auth-locked");
