@@ -1203,11 +1203,148 @@
     box.hidden = false;
   }
 
+  async function probeWorkerMedia(source, requestId, host) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    const startedAt = performance.now();
+    try {
+      const response = await fetch(source, {
+        method: "GET",
+        mode: "cors",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Range: "bytes=0-1" },
+        signal: controller.signal
+      });
+      const elapsed = Math.round(performance.now() - startedAt);
+      const details = {
+        status: response.status,
+        ok: response.ok,
+        elapsedMs: elapsed,
+        contentType: response.headers.get("content-type") || "(ausente)",
+        contentLength: response.headers.get("content-length") || "(não informado)",
+        acceptRanges: response.headers.get("accept-ranges") || "(não informado)",
+        contentRange: response.headers.get("content-range") || "(não informado)",
+        allowOrigin: response.headers.get("access-control-allow-origin") || "(não exposto)",
+        exposeHeaders: response.headers.get("access-control-expose-headers") || "(não informado)"
+      };
+      try { await response.body?.cancel(); } catch {}
+      console.info("LUMINART / WORKER / TESTE RANGE:", details);
+      if (requestId !== playerRequestId || !$("playerDialog").open) return;
+      const rangeOk = response.status === 206 && /^bytes\s+0-1\//i.test(details.contentRange);
+      if (!rangeOk) {
+        const reason = response.status === 200
+          ? "O Worker ignorou Range e respondeu HTTP 200; o MOVI pode ficar preso ao buscar partes do arquivo."
+          : "O Worker não confirmou uma resposta parcial HTTP 206 com Content-Range correto.";
+        showMoviStatus(host, reason + "\n" +
+          "Resposta: HTTP " + response.status +
+          " | Content-Type: " + details.contentType +
+          " | Accept-Ranges: " + details.acceptRanges +
+          " | Content-Range: " + details.contentRange);
+      }
+    } catch (error) {
+      if (requestId !== playerRequestId || !$("playerDialog").open) return;
+      const reason = error && error.name === "AbortError"
+        ? "O teste Range do Worker excedeu 12 segundos."
+        : "Não foi possível testar o Worker por fetch/CORS: " +
+          (error && error.message ? error.message : String(error));
+      console.warn("LUMINART / WORKER / TESTE RANGE:", reason);
+      showMoviStatus(host, reason +
+        "\nA reprodução MOVI continua ativa; este teste serve apenas para identificar a resposta do Worker.");
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function moviDiagnostics(player, requestId, host) {
+    const report = (eventName, media) => {
+      if (requestId !== playerRequestId) return;
+      const state = media || player;
+      const error = state.error || player.error || null;
+      const info = {
+        event: eventName,
+        readyState: state.readyState,
+        networkState: state.networkState,
+        currentTime: Number.isFinite(state.currentTime) ? state.currentTime : null,
+        duration: Number.isFinite(state.duration) ? state.duration : null,
+        paused: state.paused,
+        errorCode: error && error.code,
+        errorMessage: error && error.message,
+        src: state.currentSrc || player.getAttribute("src") || ""
+      };
+      console.info("LUMINART / MOVI / DIAGNÓSTICO:", info);
+      if (eventName === "error" || (error && error.code)) {
+        const mediaErrors = {
+          1: "reprodução interrompida",
+          2: "falha de rede ao receber a mídia",
+          3: "falha ao decodificar o arquivo ou codec",
+          4: "formato ou origem não suportados"
+        };
+        const explanation = mediaErrors[error && error.code] || "erro de mídia sem código disponível";
+        showMoviStatus(host,
+          "MOVI: " + explanation + ".\n" +
+          "readyState=" + info.readyState +
+          " | networkState=" + info.networkState +
+          " | erro=" + (info.errorCode || "não informado") +
+          (info.errorMessage ? " | " + info.errorMessage : ""));
+      }
+    };
+
+    const attachMedia = () => {
+      if (requestId !== playerRequestId) return;
+      const media = (player.shadowRoot && player.shadowRoot.querySelector("video")) ||
+        player.querySelector("video") ||
+        (player.player && (player.player.video || player.player.videoElement)) ||
+        null;
+      if (!media || media.dataset.luminartDiagnostics === "1") return;
+      media.dataset.luminartDiagnostics = "1";
+      ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing",
+       "waiting", "stalled", "suspend", "progress", "pause", "ended", "error"].forEach(name => {
+        media.addEventListener(name, () => report(name, media));
+      });
+      console.info("LUMINART / MOVI: elemento de mídia interno identificado.", {
+        tagName: media.tagName,
+        crossOrigin: media.crossOrigin,
+        preload: media.preload
+      });
+    };
+
+    ["loadstart", "loadedmetadata", "loadeddata", "canplay", "playing",
+     "waiting", "stalled", "suspend", "progress", "pause", "ended"].forEach(name => {
+      player.addEventListener(name, () => {
+        report(name, player);
+        attachMedia();
+      });
+    });
+    player.addEventListener("error", () => report("error", player));
+    player.addEventListener("errordisplay", event => {
+      const detail = event && event.detail;
+      console.error("LUMINART / MOVI / ERROR DISPLAY:", detail || event);
+      const message = typeof detail === "string" ? detail :
+        detail && (detail.message || detail.title || detail.error) || "Falha interna do MOVI.";
+      showMoviStatus(host, "MOVI: " + String(message).slice(0, 700));
+    });
+    player.addEventListener("trackschange", () => {
+      if (requestId !== playerRequestId || !player.player) return;
+      try {
+        console.info("LUMINART / MOVI / FAIXAS:", {
+          audio: player.player.getAudioTracks().length,
+          subtitles: player.player.getSubtitleTracks().length
+        });
+      } catch (error) {
+        console.warn("LUMINART / MOVI: não foi possível consultar as faixas.", error);
+      }
+    });
+    player.addEventListener("loadedmetadata", attachMedia, { once: true });
+    player.addEventListener("canplay", attachMedia, { once: true });
+  }
+
   async function playVideo(item) {
     destroyPlayer();
     const requestId = playerRequestId;
     $("playerTitle").textContent = item.title || decodeName(item.target);
     $("playerDialog").showModal();
+
     let source;
     try {
       source = workerAddress(item.target);
@@ -1215,78 +1352,83 @@
       showPlayerMessage(error.message || "O endereço do Worker é inválido.");
       return;
     }
-    showPlayerMessage("Conectando o MOVI diretamente ao Worker...");
+
+    showPlayerMessage("Preparando o MOVI...");
     try {
       await loadMoviPlayer();
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
+
       const host = $("playerHost");
       host.innerHTML = "";
       host.style.position = "relative";
+
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
-      for (const attribute of ["controls", "autoplay", "playsinline", "crossorigin"]) player.setAttribute(attribute, "");
+      for (const attribute of ["controls", "autoplay", "playsinline", "crossorigin"]) {
+        player.setAttribute(attribute, "");
+      }
       player.setAttribute("preload", "metadata");
       player.setAttribute("theme", "dark");
       player.setAttribute("probesize", "8mb");
       player.setAttribute("title", item.title || "LUMINART");
       player.style.cssText = [
-        "display:block","width:100%","height:100%","min-height:360px","aspect-ratio:16/9",
-        "--movi-primary-color:var(--accent)","--movi-bg-color:#05070b","--movi-text-color:#f4f6fb"
+        "display:block", "width:100%", "height:100%", "min-height:360px",
+        "aspect-ratio:16/9", "--movi-primary-color:var(--accent)",
+        "--movi-bg-color:#05070b", "--movi-text-color:#f4f6fb"
       ].join(";");
+
       const markReady = () => {
         if (requestId !== playerRequestId) return;
-        if (moviLoadTimer) { clearTimeout(moviLoadTimer); moviLoadTimer = null; }
+        if (moviLoadTimer) {
+          clearTimeout(moviLoadTimer);
+          moviLoadTimer = null;
+        }
         const statusBox = host.querySelector(".lumi-player-status");
         if (statusBox) statusBox.remove();
       };
+
       player.addEventListener("loadedmetadata", markReady, { once: true });
       player.addEventListener("canplay", markReady, { once: true });
       player.addEventListener("playing", markReady, { once: true });
-      player.addEventListener("trackschange", () => {
-        if (requestId !== playerRequestId || !player.player) return;
-        try {
-          console.info("LUMINART-WEB / MOVI / Faixas detectadas:", {
-            audio: player.player.getAudioTracks().length,
-            subtitles: player.player.getSubtitleTracks().length
-          });
-        } catch (error) {
-          console.warn("LUMINART-WEB / MOVI: não foi possível consultar as faixas.", error);
-        }
-      });
-      const onMoviError = event => {
-        if (requestId !== playerRequestId) return;
-        const detail = event && event.detail;
-        let reason = "";
-        if (typeof detail === "string") reason = detail;
-        else if (detail && typeof detail === "object") {
-          reason = detail.message || detail.title || detail.error || "";
-          if (!reason) { try { reason = JSON.stringify(detail); } catch {} }
-        }
-        console.error("LUMINART-WEB / MOVI / Worker:", detail || event);
-        showMoviStatus(host,
-          "O MOVI recebeu o endereço do Worker, mas não conseguiu abrir o arquivo. " +
-          "Verifique a entrega HTTP Range pelo Worker e a compatibilidade do codec. " +
-          (reason ? "Detalhe: " + String(reason).slice(0, 700) : ""));
-      };
-      player.addEventListener("error", onMoviError);
-      player.addEventListener("errordisplay", onMoviError);
-      // MOVI é o único player do LUMINART. O endereço do Worker é definido antes do append.
+      moviDiagnostics(player, requestId, host);
+
+      // O teste Range roda em paralelo e não bloqueia nem substitui a reprodução.
       player.setAttribute("src", source);
       activeMoviPlayer = player;
       host.appendChild(player);
+      probeWorkerMedia(source, requestId, host);
+
       moviLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
         if (player.readyState > 0 || player.currentTime > 0) return;
+        const internalVideo = player.shadowRoot && player.shadowRoot.querySelector("video");
+        const mediaError = internalVideo && internalVideo.error;
+        const code = mediaError && mediaError.code;
+        const explanation = {
+          1: "reprodução interrompida",
+          2: "falha de rede",
+          3: "falha de decodificação/codec",
+          4: "formato ou origem não suportados"
+        }[code] || "o MOVI ainda não recebeu metadados";
         showMoviStatus(host,
-          "O MOVI não recebeu dados do Worker dentro do prazo. Verifique se o Worker encaminha requisições Range e responde com HTTP 206 (Partial Content).");
+          "Diagnóstico: " + explanation + ".\n" +
+          "readyState=" + (internalVideo ? internalVideo.readyState : player.readyState) +
+          " | networkState=" + (internalVideo ? internalVideo.networkState : player.networkState) +
+          " | URL: " + source);
       }, 30000);
-      console.info("LUMINART-WEB / MOVI / Worker iniciado:", source);
+
+      console.info("LUMINART / MOVI / INICIADO:", {
+        title: item.title || decodeName(item.target),
+        source,
+        type: /\.mkv(?:[?#]|$)/i.test(source) ? "MKV" :
+          /\.mp4(?:[?#]|$)/i.test(source) ? "MP4" : "outro"
+      });
     } catch (error) {
-      console.error("LUMINART-WEB / MOVI / Worker:", error);
-      if (requestId === playerRequestId) showPlayerMessage(
-        "Não foi possível iniciar o MOVI pelo Worker: " +
-        (error && error.message ? error.message : String(error))
-      );
+      console.error("LUMINART / MOVI / FALHA AO INICIAR:", error);
+      if (requestId === playerRequestId) {
+        showPlayerMessage("Não foi possível iniciar o MOVI: " +
+          (error && error.message ? error.message : String(error)));
+      }
     }
   }
   $("playerClose").addEventListener("click", () => {
