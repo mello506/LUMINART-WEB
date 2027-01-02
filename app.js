@@ -1366,9 +1366,12 @@
 
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
-      for (const attribute of ["controls", "autoplay", "playsinline", "crossorigin"]) {
+      for (const attribute of ["controls", "autoplay", "playsinline"]) {
         player.setAttribute(attribute, "");
       }
+      // crossorigin é um atributo enumerado: valor vazio deixa o vídeo interno em crossOrigin=null.
+      // O MOVI precisa de CORS anônimo para buscar os blocos do MKV pelo Worker.
+      player.setAttribute("crossorigin", "anonymous");
       player.setAttribute("preload", "metadata");
       player.setAttribute("theme", "dark");
       player.setAttribute("probesize", "8mb");
