@@ -1492,7 +1492,7 @@
       // Mantém áudio e vídeo sincronizados e remove apenas o botão central.
       player.removeAttribute("autoplay");
       player.removeAttribute("bindav");
-      player.setAttribute("nocenterplay", "");
+      player.setAttribute("controlslist", "nocenterplay");
       for (const attribute of ["controls", "playsinline"]) {
         player.setAttribute(attribute, "");
       }
@@ -1508,46 +1508,57 @@
         "--movi-bg-color:#05070b", "--movi-text-color:#f4f6fb"
       ].join(";");
 
-      let initialAudioConfigured = false;
-      const configureInitialAudio = () => {
-        if (requestId !== playerRequestId || initialAudioConfigured || !player.player) return;
+      // O MOVI já escolhe automaticamente a faixa padrão do arquivo.
+      // Não forçamos troca de faixa durante a inicialização: apenas registramos
+      // os dados reais para identificar falhas no decoder ou na saída de áudio.
+      const reportAudioState = reason => {
+        if (requestId !== playerRequestId || !player.player) return;
         try {
           const core = player.player;
           const audioTracks = typeof core.getAudioTracks === "function"
             ? core.getAudioTracks()
             : [];
-          if (!audioTracks.length) return;
-
-          // Garante uma faixa ativa e saída de áudio audível no primeiro carregamento.
-          const firstTrack = audioTracks[0];
-          if (typeof core.selectAudioTrack === "function") {
-            core.selectAudioTrack(firstTrack.id);
-          } else if (typeof core.setAudioTrack === "function") {
-            core.setAudioTrack(firstTrack.id);
-          }
-          if (typeof core.setMuted === "function") core.setMuted(false);
-          if (typeof core.setVolume === "function") core.setVolume(1);
-          player.removeAttribute("muted");
-          initialAudioConfigured = true;
-
-          console.info("LUMINART / MOVI / ÁUDIO INICIAL:", {
-            selectedTrack: firstTrack.id,
-            codec: firstTrack.codec || "",
-            language: firstTrack.language || "",
-            title: firstTrack.title || firstTrack.label || "",
-            channels: firstTrack.channels || null,
-            totalTracks: audioTracks.length,
-            muted: false,
-            volume: 1
+          const subtitles = typeof core.getSubtitleTracks === "function"
+            ? core.getSubtitleTracks()
+            : [];
+          console.info("LUMINART / MOVI / DIAGNÓSTICO DE ÁUDIO:", {
+            event: reason,
+            state: typeof core.getState === "function" ? core.getState() : null,
+            volume: typeof core.getVolume === "function" ? core.getVolume() : null,
+            muted: typeof core.muted === "boolean" ? core.muted : null,
+            hasAudibleSource: typeof core.hasAudibleSource === "function"
+              ? core.hasAudibleSource()
+              : null,
+            audioTracks: audioTracks.map(track => ({
+              id: track.id,
+              codec: track.codec || "",
+              language: track.language || "",
+              title: track.title || "",
+              channels: track.channels || null,
+              sampleRate: track.sampleRate || null,
+              active: track.active
+            })),
+            subtitleTracks: subtitles.map(track => ({
+              id: track.id,
+              codec: track.codec || "",
+              language: track.language || "",
+              title: track.title || ""
+            }))
           });
         } catch (error) {
-          console.warn("LUMINART / MOVI: falha ao ativar a faixa inicial de áudio.", error);
+          console.warn("LUMINART / MOVI: falha ao consultar o estado do áudio.", error);
         }
       };
 
-      player.addEventListener("trackschange", configureInitialAudio);
-      player.addEventListener("loadedmetadata", configureInitialAudio);
-      player.addEventListener("canplay", configureInitialAudio);
+      ["trackschange", "audiotrackchange", "volumechange", "statechange"].forEach(eventName => {
+        player.addEventListener(eventName, event => {
+          reportAudioState(eventName + (event && event.detail ? ": " + String(
+            typeof event.detail === "object" ? JSON.stringify(event.detail) : event.detail
+          ) : ""));
+        });
+      });
+      player.addEventListener("loadedmetadata", () => reportAudioState("loadedmetadata"));
+      player.addEventListener("canplay", () => reportAudioState("canplay"));
 
       const markReady = () => {
         if (requestId !== playerRequestId) return;
