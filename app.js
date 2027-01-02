@@ -584,7 +584,7 @@
         const identity = type === "FILMES"
           ? (resolveFilmVisual(item) || {}).id
           : item.seriesId || item.key;
-        const match = String(identity || "").match(/(\\d+)$/);
+        const match = String(identity || "").match(/(\d+)$/);
         return match ? Number(match[1]) : 0;
       };
 
