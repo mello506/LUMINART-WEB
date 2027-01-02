@@ -999,21 +999,23 @@
       .filter(episode => episode.url);
 
     // Usa também o mapa publicado no cPanel quando catalog_series.json não estiver disponível.
-    const seriesIds = Object.keys(seriesVisualCatalog && seriesVisualCatalog.items || {});
     const seriesMapEntries = mapEntries.filter(entry =>
       /^mapa_links_series[.]json$/i.test(entry.sourceMap || "") && cleanText(entry.target)
     );
+    const seriesName = normalizeCatalogMatch(meta.name || meta.title || itemTitle(item));
+    const seriesNameKey = " " + seriesName + " ";
     const mapEpisodeRecords = seriesMapEntries.map(entry => {
-      const fields = [entry.key, entry.title, entry.target].map(cleanText);
+      const fields = [entry.key, entry.title, entry.target].map(value => {
+        let text = cleanText(value);
+        try { text = decodeURIComponent(text); } catch {}
+        return text;
+      }).filter(Boolean);
       const combined = fields.join(" ");
-      const match = combined.match(/(?:^|[\s._-])(?:S|T)(\d{1,2})[\s._-]*E(?:P)?(\d{1,3})(?:$|[\s._-])/i)
-        || combined.match(/_S(\d+)_EP(\d+)/i)
-        || combined.match(/temporada[\s._-]*(\d+).*epis[oó]dio[\s._-]*(\d+)/i);
-      if (!match) return null;
-
-      const belongsToSeries = fields.some(value => value.toUpperCase().includes(id.toUpperCase()))
-        || seriesIds.length === 1;
-      if (!belongsToSeries) return null;
+      const normalizedCombined = " " + normalizeCatalogMatch(combined) + " ";
+      const match = combined.match(/(?:^|[\\s._-])(?:S|T)(\\d{1,2})[\\s._-]*E(?:P)?(\\d{1,3})(?:$|[\\s._-])/i)
+        || combined.match(/_S(\\d+)_EP(\\d+)/i)
+        || combined.match(/temporada[\\s._-]*(\\d+).*epis[oó]dio[\\s._-]*(\\d+)/i);
+      if (!match || !seriesName || !normalizedCombined.includes(seriesNameKey)) return null;
 
       const season = Number(match[1]);
       const number = Number(match[2]);
