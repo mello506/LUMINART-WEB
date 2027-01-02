@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10131b">
   <title>Central de Publicação | LUMINART</title>
   <link rel="stylesheet" href="./admin.css?v=20270101-collection-editor-3">
-  <script src="./admin.js?v=20270101-collection-editor-3" defer></script>
+  <script src="./admin.js?v=20270102-collections-only-1" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -25,7 +25,7 @@
     </section>
     <nav class="admin-tabs" role="tablist" aria-label="Seções da Central ADM">
       <button class="admin-tab active" type="button" role="tab" aria-selected="true" aria-controls="catalogPublishPanel" data-admin-tab="catalogPublishPanel">Publicação de catálogos</button>
-      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="editorialPanel" data-admin-tab="editorialPanel">Destaques e Coleções</button>
+      <button class="admin-tab" type="button" role="tab" aria-selected="false" aria-controls="editorialPanel" data-admin-tab="editorialPanel">Coleções</button>
     </nav>
     <div id="catalogPublishPanel" class="admin-tab-panel" role="tabpanel">
     <section class="panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
@@ -67,7 +67,7 @@
     </div>
     <div id="editorialPanel" class="admin-tab-panel" role="tabpanel" hidden>
     <section class="panel editorial-panel" style="margin-top:14px;border-top:1px solid var(--line);border-radius:12px">
-      <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO EDITORIAL</p><h2>Destaques e Coleções</h2><p>Estas escolhas ficam em arquivo separado. Atualizar os catálogos visuais não altera suas seleções.</p></div></div>
+      <div class="panel-heading"><div><p class="eyebrow">ORGANIZAÇÃO EDITORIAL</p><h2>Coleções</h2><p>Organize filmes e séries em coleções independentes das novidades automáticas.</p></div></div>
       <div class="editorial-create">
         <input id="newCollectionName" type="text" maxlength="80" placeholder="Nome da nova coleção">
         <button class="btn btn-ghost" id="createEditorialCollection" type="button">Criar coleção</button>
@@ -96,8 +96,8 @@
       </section>
       <div id="editorialItems" class="editorial-items" hidden><div class="empty">Carregando catálogos...</div></div>
       <div class="editorial-actions">
-        <button class="btn btn-primary" id="saveEditorialConfig" type="button">Salvar Destaques e Coleções no GitHub</button>
-        <span id="editorialStatus" class="status" role="status" aria-live="polite">As configurações ainda não foram carregadas.</span>
+        <button class="btn btn-primary" id="saveEditorialConfig" type="button">Salvar Coleções no GitHub</button>
+        <span id="editorialStatus" class="status" role="status" aria-live="polite">As configurações de coleções ainda não foram carregadas.</span>
       </div>
     </section>
 
