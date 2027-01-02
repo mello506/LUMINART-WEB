@@ -1181,7 +1181,7 @@ body.collection-standalone .collection-hero-art-frame .collection-hero-art{
   max-width:none!important;
   max-height:none!important;
   object-fit:contain!important;
-  object-position:center center!important;
+  object-position:right center!important;
   background:transparent!important;
   opacity:1!important;
   filter:none!important;
