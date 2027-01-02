@@ -1157,7 +1157,7 @@
 
   function loadMoviPlayer() {
     if (!moviPlayerPromise) {
-      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player@0.4.1/dist/element.js")
+      moviPlayerPromise = import("https://cdn.jsdelivr.net/npm/movi-player/dist/element.js")
         .then(() => customElements.whenDefined("movi-player"))
         .catch(error => {
           moviPlayerPromise = null;
@@ -1281,10 +1281,15 @@
       return;
     }
 
-    let isMkv = false;
-    try {
-      isMkv = /\.mkv$/i.test(decodeURIComponent(new URL(source).pathname));
-    } catch {}
+    const mkvCandidates = [
+      item.target, item.sourceUrl, item.driveUrl, item.key, item.title,
+      item.fileName, item.filename, item.originalName, item.original, item.path
+    ].filter(Boolean).map(value => {
+      let text = String(value).trim();
+      try { text = decodeURIComponent(text); } catch {}
+      return text.split(/[?#]/)[0].replace(/\\\\/g, "/");
+    });
+    const isMkv = mkvCandidates.some(value => /\.mkv$/i.test(value));
 
     if (isMkv) {
       showPlayerMessage("Conectando o MOVI diretamente ao Worker...");
@@ -1365,9 +1370,11 @@
         player.addEventListener("error", onMoviError);
         player.addEventListener("errordisplay", onMoviError);
 
-        host.appendChild(player);
+        // O MOVI deve receber a URL como atributo antes de entrar no DOM.
+        // Esse é o fluxo usado pelo LUMITUBE e dispara a inicialização do componente.
+        player.setAttribute("src", source);
         activeMoviPlayer = player;
-        player.src = source;
+        host.appendChild(player);
 
         moviLoadTimer = setTimeout(() => {
           if (requestId !== playerRequestId || !$("playerDialog").open) return;
