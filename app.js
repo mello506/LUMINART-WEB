@@ -1519,15 +1519,11 @@
       player.addEventListener("canplay", markReady, { once: true });
       player.addEventListener("playing", markReady, { once: true });
 
-      // Reprodução manual: o usuário inicia pelo botão Play do próprio MOVI.
-
-      moviDiagnostics(player, requestId, host);
-
-      // O teste Range roda em paralelo e não bloqueia nem substitui a reprodução.
-      player.setAttribute("src", source);
+      // Reprodução manual, seguindo o ciclo de inicialização do LUMITUBE.
+      // Primeiro conecta o componente ao DOM; depois entrega a URL da mídia.
       activeMoviPlayer = player;
       host.appendChild(player);
-      probeWorkerMedia(source, requestId, host);
+      player.setAttribute("src", source);
 
       moviLoadTimer = setTimeout(() => {
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
