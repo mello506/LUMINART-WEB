@@ -1287,10 +1287,22 @@
       const isMkv = /\.mkv$/i.test(path);
       await player.load(source, 0, isMkv ? "video/x-matroska" : undefined);
       if (requestId !== playerRequestId || !$("playerDialog").open) return;
-      // Mantém a inicialização idêntica à versão Shaka funcional do LUMITUBE:
-      // não força video.play() após o carregamento, deixando os controles Shaka gerir a reprodução.
+
+      // Atualiza o menu nativo depois que as faixas do arquivo foram identificadas.
+      // Mantém exatamente os mesmos controles e a mesma ordem da roda dentada original.
+      if (activeShakaUi) {
+        activeShakaUi.configure({
+          controlPanelElements: ["play_pause", "time_and_duration", "spacer", "mute", "volume", "fullscreen", "overflow_menu"],
+          overflowMenuButtons: ["captions", "language", "playback_rate", "picture_in_picture"],
+          enableTooltips: true
+        });
+      }
+
+      // Não força video.play(): a reprodução continua sob controle da interface Shaka.
+      const audioTracks = player.getAudioTracks();
       console.info("LUMINART-WEB / Player:", {
-        audioTracks: player.getVariantTracks().filter(track => track.audioId !== null).length,
+        audioTracks: audioTracks.length,
+        audioLanguages: audioTracks.map(track => track.language || track.label || "Áudio"),
         videoTracks: player.getVariantTracks().filter(track => track.videoId != null).length,
         textTracks: player.getTextTracks().length
       });
