@@ -1167,39 +1167,6 @@
     return moviPlayerPromise;
   }
 
-  async function verifyWorkerRange(source) {
-    let response;
-    try {
-      response = await fetch(source, {
-        method: "GET",
-        mode: "cors",
-        cache: "no-store",
-        headers: { Range: "bytes=0-1" }
-      });
-    } catch (error) {
-      throw new Error(
-        "O Worker não liberou a leitura por CORS para o MOVI. " +
-        "O endereço precisa permitir GET com Range e leitura entre origens. " +
-        (error && error.message ? error.message : String(error))
-      );
-    }
-
-    const status = response.status;
-    const contentRange = response.headers.get("content-range") || "";
-    try {
-      if (response.body) await response.body.cancel();
-    } catch {}
-
-    if (status !== 206 || !/^bytes\s+0-1\//i.test(contentRange)) {
-      throw new Error(
-        "O Worker não entregou uma resposta HTTP Range válida para o MOVI. " +
-        "Esperado: HTTP 206 e cabeçalho Content-Range: bytes 0-1/tamanho. " +
-        "Recebido: HTTP " + status + (contentRange ? " / Content-Range: " + contentRange : " / Content-Range não visível ao navegador") +
-        ". O Worker precisa encaminhar o cabeçalho Range e expor Content-Range no CORS."
-      );
-    }
-  }
-
   function loadShakaPlayer() {
     if (!shakaPromise) {
       shakaPromise = new Promise((resolve, reject) => {
@@ -1320,9 +1287,8 @@
     } catch {}
 
     if (isMkv) {
-      showPlayerMessage("Verificando leitura do MKV pelo Worker...");
+      showPlayerMessage("Conectando o MOVI diretamente ao Worker...");
       try {
-        await verifyWorkerRange(source);
         if (requestId !== playerRequestId || !$("playerDialog").open) return;
 
         await loadMoviPlayer();
@@ -1392,7 +1358,7 @@
           showMoviStatus(
             host,
             "O MOVI recebeu o endereço do Worker, mas não conseguiu abrir o fluxo MKV. " +
-            "Verifique Range/CORS no Worker e a compatibilidade do codec. " +
+            "Verifique a entrega HTTP Range pelo Worker e a compatibilidade do codec. " +
             (reason ? "Detalhe: " + String(reason).slice(0, 700) : "")
           );
         };
@@ -1408,8 +1374,7 @@
           if (player.readyState > 0 || player.currentTime > 0) return;
           showMoviStatus(
             host,
-            "O Worker não concluiu o carregamento do MKV. O MOVI precisa receber respostas HTTP 206 (Partial Content), " +
-            "Content-Range visível por CORS e suporte a requisições Range."
+            "O MOVI não recebeu dados do Worker dentro do prazo. Verifique se o Worker encaminha requisições Range e responde com HTTP 206 (Partial Content)."
           );
         }, 30000);
 
