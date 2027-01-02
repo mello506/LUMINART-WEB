@@ -1366,7 +1366,7 @@
 
       const player = document.createElement("movi-player");
       player.className = "lumi-movi-player";
-      for (const attribute of ["controls", "autoplay", "playsinline"]) {
+      for (const attribute of ["controls", "playsinline"]) {
         player.setAttribute(attribute, "");
       }
       // crossorigin é um atributo enumerado: valor vazio deixa o vídeo interno em crossOrigin=null.
@@ -1396,43 +1396,8 @@
       player.addEventListener("canplay", markReady, { once: true });
       player.addEventListener("playing", markReady, { once: true });
 
-      // Recupera autoplay bloqueado pelo navegador: tenta áudio normal primeiro;
-      // se a política exigir, inicia silencioso para permitir ao usuário ativar o som.
-      let playbackRecoveryStarted = false;
-      player.addEventListener("canplay", async () => {
-        if (playbackRecoveryStarted || requestId !== playerRequestId) return;
-        playbackRecoveryStarted = true;
-        if (player.paused === false) return;
-        try {
-          await player.play();
-          console.info("LUMINART / MOVI / PLAY:", {
-            result: "iniciado com áudio",
-            paused: player.paused,
-            muted: player.muted
-          });
-        } catch (playError) {
-          console.warn("LUMINART / MOVI / PLAY BLOQUEADO:", {
-            name: playError && playError.name,
-            message: playError && playError.message
-          });
-          if (playError && playError.name === "NotAllowedError") {
-            try {
-              player.muted = true;
-              await player.play();
-              console.info("LUMINART / MOVI / PLAY RECUPERADO:", {
-                result: "iniciado sem áudio; som pode ser ativado nos controles",
-                paused: player.paused,
-                muted: player.muted
-              });
-            } catch (mutedError) {
-              console.error("LUMINART / MOVI / PLAY FALHOU:", {
-                name: mutedError && mutedError.name,
-                message: mutedError && mutedError.message
-              });
-            }
-          }
-        }
-      }, { once: true });
+      // Reprodução manual: o usuário inicia pelo botão Play do próprio MOVI.
+
       moviDiagnostics(player, requestId, host);
 
       // O teste Range roda em paralelo e não bloqueia nem substitui a reprodução.
